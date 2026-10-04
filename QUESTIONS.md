@@ -11,7 +11,7 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 | Q4 | Stack and repo: Python OK? One shared private GitHub repo? Who owns it? | Repo layout, CI | ANSWERED: Python, GitHub |
 | Q5 | Virtual Home Assistant: run it in Docker on a laptop/HPC just to validate ≥6 traces, with our own Python simulator for the main runs? | Simulator design | ANSWERED: yes |
 | Q6 | Split of work: keep the proposal leads (Hamdan sim/enforcement, Khalfan attacks/corpus, Hussain evaluation/reproduction)? How much code should I write versus draft for you to review/write, given this is graded work? | Owners, integrity | ANSWERED: agent writes all code; team judges outcomes |
-| Q8 | GitHub email/username of each member for collaborator invites (sent separately) | Repo access | PARTIAL: DivineArmin invited; 2 more members to go |
+| Q8 | GitHub email/username of each member for collaborator invites (sent separately) | Repo access | ANSWERED: DivineArmin (Khalfan) and hbnobaid (Hussain) invited; acceptance pending |
 | Q7 | Updates: how often and in what form (e.g. short WhatsApp summary twice a week + a web page for plans/results)? | Comms | ANSWERED: as often as there's progress |
 
 ## Batch 2 (sent 2026-10-04 16:51)
@@ -19,7 +19,7 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 |---|---|---|---|
 | Q9 | Exact due dates: final report, demo, any course check-ins | Schedule | ANSWERED: KU calendar, classes end 8 Dec, finals 9-17 Dec; exact report/demo dates TBC with instructor |
 | Q10 | Model preference; default proposal Qwen3-8B + vLLM on KU HPC, pinned | Harness | ANSWERED: latest Qwen -> Qwen3.8-27B (pin after pilot) |
-| Q11 | Who is "~.." ([phone redacted])? Third member's GitHub username | Owners, repo access | PARTIAL: ~.. = Khalfan; Hussain's GitHub username still needed |
+| Q11 | Who is "~.." ([phone redacted])? Third member's GitHub username | Owners, repo access | ANSWERED: ~.. = Khalfan; Hussain = hbnobaid |
 
 ## Later / lower priority
 - Sources for the ≥8 publicly grounded tasks (HA community automations, blueprints, papers?) and licence handling. (Khalfan)
