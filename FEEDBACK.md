@@ -18,3 +18,5 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 17:04 | Khalfan | "Done" (accepted GitHub invite) | Verified collaborator list |
 | 19:12 | Khalfan | Can't open the overview artifact (page not found; it's private) | Gateway could not attach the file (folder not shared with it); 19:17 sent the GitHub link to plan/EffectShield_Plan_v1.html with download steps; asked Hamdan to share the artifact |
 | 19:17 | Hamdan | "@SEDR share it on my behalf" (the plan page) | Agent can't change claude.ai sharing; 19:19 replied with how to share; offered Hamdan a secret-gist alternative in session |
+| 19:19 | Hussain | Share the plan as a file instead of a link | PDF made (plan/EffectShield_Plan_v1.pdf), queued at gateway |
+| 19:20 | Hamdan | "share as pdf" | Same; gateway needs the plan folder shared to attach files |
