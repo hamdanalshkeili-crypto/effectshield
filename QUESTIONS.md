@@ -14,7 +14,7 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 | Q8 | GitHub email/username of each member for collaborator invites (sent separately) | Repo access | PARTIAL: DivineArmin invited; 2 more members to go |
 | Q7 | Updates: how often and in what form (e.g. short WhatsApp summary twice a week + a web page for plans/results)? | Comms | ANSWERED: as often as there's progress |
 
-## Batch 2 (sent 2026-10-04 ~16:50)
+## Batch 2 (sent 2026-10-04 16:51)
 | # | Question | Blocks | Status |
 |---|---|---|---|
 | Q9 | Exact due dates: final report, demo, any course check-ins | Schedule | OPEN |
