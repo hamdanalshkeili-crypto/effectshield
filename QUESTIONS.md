@@ -25,4 +25,4 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 | # | Question | Status |
 |---|---|---|
 | H1 | Where to push this repo (container is ephemeral)? e.g. private GitHub repo name/owner | OPEN |
-| H2 | OK to send the batch-1 intro and questions to DavorProject? | OPEN |
+| H2 | OK to send the batch-1 intro and questions to DavorProject? | Sent to gateway 2026-10-04, awaiting Hamdan approval there |
