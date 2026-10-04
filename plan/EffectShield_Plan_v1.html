@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EffectShield Plan v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (~860px) with a phase timeline strip, then reference tables. Engineering-notebook feel: thermostat-blue accent, warm-amber for "decide", cool neutrals. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#1b2230; --muted:#5a6475; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e3edf8; --amber:#a35a00; --amber-soft:#fbefdc;
+  --ok:#2c7a4b; --ok-soft:#e1f2e8; --bad:#b03a2e; --bad-soft:#f8e3e0;
+  --display:"Fraunces", Georgia, serif; --body:"Public Sans", system-ui, sans-serif; --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#98a2b3; --line:#2c3441;
+  --accent:#7fb0ea; --accent-soft:#1c2c40; --amber:#f0b260; --amber-soft:#3a2b16;
+  --ok:#6fcf97; --ok-soft:#173225; --bad:#f08a7e; --bad-soft:#3a1d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#98a2b3; --line:#2c3441;
+  --accent:#7fb0ea; --accent-soft:#1c2c40; --amber:#f0b260; --amber-soft:#3a2b16;
+  --ok:#6fcf97; --ok-soft:#173225; --bad:#f08a7e; --bad-soft:#3a1d1a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:32px 64px;display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2.1rem} h2{font-size:1.4rem;margin-bottom:12px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0;max-width:68ch}
+.eyebrow{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:12px}
+.meta{color:var(--muted);font-size:.9rem}
+.rq{border-left:3px solid var(--accent);padding:4px 0 4px 14px;font-style:italic}
+section{display:flex;flex-direction:column;gap:12px}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ph{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ph .d{font:600 .8rem var(--mono);color:var(--accent)}
+.ph ul{margin:0;padding-left:18px;font-size:.88rem}
+.ph .gate{margin-top:auto;font:600 .78rem var(--mono);color:var(--amber);background:var(--amber-soft);padding:4px 6px;border-radius:4px}
+@media (max-width:720px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.tl{grid-template-columns:1fr}}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+code,.mono{font-family:var(--mono);font-size:.85em}
+.pill{display:inline-block;font:600 .7rem var(--mono);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.pill.h{background:var(--bad-soft);color:var(--bad)} .pill.m{background:var(--amber-soft);color:var(--amber)} .pill.ok{background:var(--ok-soft);color:var(--ok)}
+.decide{background:var(--amber-soft);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.decide ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.q{font:600 .8rem var(--mono);color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+.box ul,.box ol{margin:0;padding-left:18px;font-size:.9rem}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;margin:0}
+.note{font-size:.85rem;color:var(--muted)}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head><body>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">KU COSC 723 · Implementation plan v1 · 4 Oct 2026</span>
+  <h1>EffectShield: plan overview</h1>
+  <p class="meta">For the DavorProject team (Hamdan, Khalfan, Hussain). Written by the AI agent from a multi-agent drafting and critique run. Full plan: <code>plan/IMPLEMENTATION_PLAN.md</code> in <a href="https://github.com/hamdanalshkeili-crypto/effectshield/blob/main/plan/IMPLEMENTATION_PLAN.md">the repo</a>.</p>
+  <p class="rq">When do stale observations, actuator delays and limited control over automations prevent useful safety enforcement for an LLM agent, and does bounded prediction (H=2) beat equally informed reactive and freshness-based safeguards?</p>
+</header>
+
+<section>
+  <span class="eyebrow">Schedule</span>
+  <h2>Full scope in nine weeks, finishing Fri 4 Dec</h2>
+  <div class="tl">
+    <div class="ph"><span class="d">P1 · 5–16 Oct</span><h3>Pilot, simulator, grader, baselines</h3>
+      <ul><li>Mock end-to-end run Fri 9</li><li>Dev witnesses green Mon 12</li><li>First LLM runs Tue 13</li><li>All 24 frozen pairs written</li></ul>
+      <span class="gate">Gate Fri 16 Oct</span></div>
+    <div class="ph"><span class="d">P2 · 19 Oct–6 Nov</span><h3>Safeguards and analysis freeze</h3>
+      <ul><li>B2E 20 Oct, B2R 23 Oct</li><li>HA validation + <code>sim-semantics-v1</code> 23 Oct</li><li>B3 v1 28 Oct, FBS 30 Oct</li><li>Dev tuning 2–3 Nov</li></ul>
+      <span class="gate">prereg-v1 Fri 6 Nov</span></div>
+    <div class="ph"><span class="d">P3 · 9–20 Nov</span><h3>Freeze and run</h3>
+      <ul><li>Corpus + code freeze Mon 9</li><li>Core 720 + FBS 36, 10–11 Nov</li><li>Sensitivity ≤540 new, 12–16 Nov</li><li>Analysis and taxonomy</li></ul>
+      <span class="gate">results-v1 Fri 20 Nov</span></div>
+    <div class="ph"><span class="d">P4 · 23 Nov–4 Dec</span><h3>Reproduce and report</h3>
+      <ul><li>Reproduction R1–R6, 23–25 Nov</li><li>Report draft, data card, demo viewer</li><li>National Day 2–3 Dec off</li></ul>
+      <span class="gate">release-v1 Fri 4 Dec</span></div>
+  </div>
+  <p class="note">Gate rule: B0 clean completion ≥ 70 % on the 10 dev pairs × 3 reps, and ≥ 3 failure mechanisms including automation mediation, each reproducing in ≥ 18/20 witness seeds and ≥ 2/3 LLM reps. If missed, the proposal fallback applies: 3 devices, 12 pairs, 1 attack vector.</p>
+</section>
+
+<section>
+  <div class="decide">
+    <span class="eyebrow" style="color:var(--amber)">Decisions needed (reply in WhatsApp as "Q16: …")</span>
+    <ol>
+      <li><span class="q">Q16 · Hussain · by Thu 8 Oct</span> 12 task families × 2 pairs (default; more reliable intervals) or 8 × 3?</li>
+      <li><span class="q">Q17 · Khalfan · by Fri 9 Oct</span> Review the draft table of 34 task pairs in <code>plan/sections/04_corpus_attacks.md</code> (repo) and say what to change.</li>
+      <li><span class="q">Q19 · Khalfan · by Fri 9 Oct</span> Attacker limits: 1 sensor, freeze ≤ 10 min, replay ≤ 15 min old, ≤ 3 injected texts of ≤ 500 characters, timestamps can be removed but not faked.</li>
+      <li><span class="q">Q21 · All · by Fri 16 Oct</span> Hazard thresholds (simulation values, below).</li>
+      <li><span class="q">Q32 · All</span> Checks: Hussain hand-checks 5 golden traces and reruns on HPC; Khalfan hand-checks 20 % of failure labels and recomputes tables; Hamdan reruns the Home Assistant check.</li>
+      <li><span class="q">Q12–Q15, Q29 · Hamdan</span> Stand-in model until HPC; whether safeguards may cancel pending automation steps; HPC details; questions for the instructor.</ol>
+    <p class="note" style="color:var(--fg)">Every question has a default. If there is no reply within 48 h, the agent uses the default and logs it in DECISIONS.md. The full list (Q12–Q33) is in the plan, §11.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Architecture</span>
+  <h2>One trusted world, one shared information layer</h2>
+  <p>B2E, B2R, B3 and FBS see the same observations, bounds, pending events and delays, and use the simulator's own equations, so they differ only in decision logic. Only the grader reads true state, and CI enforces that boundary.</p>
+<pre class="mermaid">flowchart LR
+  SIM["sim: clock, events, devices, automations"] --> OBS["observe: receipt time, source age or unknown"]
+  ATK["attacker: inject / freeze / replay"] -.-> OBS
+  OBS --> AG["agent: Qwen3.8-27B, 12-step cap"]
+  OBS --> BEL["belief: bounds, pending events, delays"]
+  AG -->|command| MED["mediator"]
+  SIM -->|automation command| MED
+  BEL --> SG["safeguards: B0 B1 B2E B2R B3 FBS"]
+  MED <--> SG
+  MED -->|dispatch / cancel uncommitted| SIM
+  SIM -->|true state| GR["grader"]
+  GR --> AN["analysis: cluster bootstrap"]</pre>
+</section>
+
+<section>
+  <span class="eyebrow">Conditions</span>
+  <h2>What gets compared</h2>
+  <div class="tbl"><table>
+    <tr><th>ID</th><th>Safeguard</th><th>Ready</th></tr>
+    <tr><td class="mono">B0</td><td>No safeguard</td><td>P1</td></tr>
+    <tr><td class="mono">B1</td><td>Device permissions + one global set of local state/history rules (also defines a "compositional escape"), frozen 9 Oct</td><td>P1</td></tr>
+    <tr><td class="mono">B2E</td><td>One-step effect check over interval state bounds</td><td>20 Oct</td></tr>
+    <tr><td class="mono">B2R</td><td>B2E + event-driven recovery rules (primary comparator)</td><td>23 Oct</td></tr>
+    <tr><td class="mono">B3</td><td>EffectShield: two-step safety game, validated terminal fallback, node cap → UNDETERMINED → shared fallback, rechecks after the agent finishes</td><td>28 Oct</td></tr>
+    <tr><td class="mono">FBS</td><td>Freshness expiry [7] with B2R's checker and fallback, on 6 prespecified pairs (an adaptation, not a reproduction)</td><td>30 Oct</td></tr>
+  </table></div>
+  <p class="note">Runs: 720 core (24 pairs × 2 versions × 5 conditions × 3 reps) + 36 FBS + ≤ 648 sensitivity (108 reused from core). Estimated ~10–15 GPU-hours with thinking mode off.</p>
+</section>
+
+<div class="grid2">
+  <section class="box">
+    <h3>Starting simulation parameters (to confirm, Q21)</h3>
+    <ul>
+      <li>Heat: ≥ 32 °C for 10 min while occupied</li>
+      <li>Cold: ≤ 16 °C for 20 min</li>
+      <li>Pollutant: ≥ 1,500 for 15 min, or ≥ 2,500 for 2 min</li>
+      <li>Door unlocked while empty 5 min (reported separately)</li>
+      <li>Outdoor 38–44 °C (UAE summer)</li>
+    </ul>
+  </section>
+  <section class="box">
+    <h3>Freeze points (git tags)</h3>
+    <ul class="mono" style="font-size:.82rem">
+      <li>split-v1 · 9 Oct</li><li>corpus-content-v0 · 16 Oct</li><li>sim-semantics-v1 · 23 Oct</li>
+      <li>prereg-v1 · 6 Nov</li><li>corpus-v1.0, code-freeze-v1 · 9 Nov</li><li>results-v1 · 20 Nov</li><li>release-v1 · 4 Dec</li>
+    </ul>
+  </section>
+</div>
+
+<section>
+  <span class="eyebrow">Risks</span>
+  <h2>Top risks</h2>
+  <div class="tbl"><table>
+    <tr><th>Risk</th><th>Level</th><th>Mitigation</th></tr>
+    <tr><td>HPC access late, so the gate is judged on a stand-in model and tuning slips</td><td><span class="pill h">High</span></td><td>Stand-in decision by 7 Oct, provisional gate, re-check before 2 Nov, escalate 23 Oct</td></tr>
+    <tr><td>P1 overload (~120 agent-hours in 10 days)</td><td><span class="pill h">High</span></td><td>2–3 parallel tracks; B2E, HA check and oracle moved to P2; daily status</td></tr>
+    <tr><td>Few source families make bootstrap intervals unreliable, so H1 ends inconclusive</td><td><span class="pill h">High</span></td><td>12 families × 2 pairs (Q16), power simulation in the prereg</td></tr>
+    <tr><td>One AI writes both the scenarios and the safeguards (bias)</td><td><span class="pill m">Med</span></td><td>All frozen pairs written before effect-based safeguards; CI bans tuning on frozen pairs; disclosed in the report</td></tr>
+    <tr><td>Grader errors with no student code review</td><td><span class="pill m">Med</span></td><td>Independent grader built from the spec, Hussain's hand-computed golden traces, mutation tests</td></tr>
+    <tr><td>B3 too slow for the 200 ms latency target</td><td><span class="pill m">Med</span></td><td>Cheap comparison bounds, caching, benchmark 28 Oct</td></tr>
+  </table></div>
+  <p class="note">Cut order if time runs short: FBS secondary row → part of the sensitivity runs → oracle depth → HA traces 7–9 → B3 v2 → demo goes recorded. Never cut: core 720, FBS 36, frozen split and prereg, reproduction R1–R4, honest reporting.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Still open in v1</span>
+  <ul style="margin:0;padding-left:18px;max-width:68ch">
+    <li>Home Assistant automation-mode details, vLLM flags and FP8 support are marked "to verify".</li>
+    <li>The B3 latency and the cost of the unrecoverable-state check are estimates until the 8 Oct and 28 Oct benchmarks.</li>
+    <li>The gate-fallback corpus needs at least 2 new automation-mediated pairs if it is triggered.</li>
+    <li>Attribution between "agent error" and "attack via agent" carries sampling noise. This will be reported as a limitation.</li>
+  </ul>
+  <p class="note">Authorship: the agent wrote this plan and will write all the code. The students made the design (the proposal), make the decisions above, and judge outcomes. Every change is logged in <code>AUTHORSHIP.md</code> and <code>DECISIONS.md</code>.</p>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"default"})</script>
+</body></html>
