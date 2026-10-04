@@ -60,7 +60,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <header>
   <span class="eyebrow">KU COSC 723 · Implementation plan v1 · 4 Oct 2026</span>
   <h1>EffectShield: plan overview</h1>
-  <p class="meta">For Hamdan's review before a summary goes to DavorProject. Written by the AI agent from a multi-agent drafting and critique run. Full plan: <code>plan/IMPLEMENTATION_PLAN.md</code> in <a href="https://github.com/hamdanalshkeili-crypto/effectshield/blob/main/plan/IMPLEMENTATION_PLAN.md">the repo</a>.</p>
+  <p class="meta">For the DavorProject team (Hamdan, Khalfan, Hussain). Written by the AI agent from a multi-agent drafting and critique run. Full plan: <code>plan/IMPLEMENTATION_PLAN.md</code> in <a href="https://github.com/hamdanalshkeili-crypto/effectshield/blob/main/plan/IMPLEMENTATION_PLAN.md">the repo</a>.</p>
   <p class="rq">When do stale observations, actuator delays and limited control over automations prevent useful safety enforcement for an LLM agent, and does bounded prediction (H=2) beat equally informed reactive and freshness-based safeguards?</p>
 </header>
 
@@ -86,14 +86,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 <section>
   <div class="decide">
-    <span class="eyebrow" style="color:var(--amber)">Needs you this week</span>
+    <span class="eyebrow" style="color:var(--amber)">Decisions needed (reply in WhatsApp as "Q16: …")</span>
     <ol>
-      <li><span class="q">Q14 · by Wed 7 Oct</span> Stand-in model until HPC works: a hosted OpenAI-compatible API serving Qwen3.8-27B (your API key), a local GPU, or the scripted mock only? May the 16 Oct gate count provisionally on stand-in results, re-checked on HPC before 2 Nov?</li>
-      <li><span class="q">Q12–Q13 · by Fri 9 Oct</span> Core runs check both agent and automation writes and may cancel automation steps not yet sent (<code>agent_plus_cancel</code>, fresh timing)? When a safeguard blocks one automation step, skip it and continue?</li>
-      <li><span class="q">Q15 · when known</span> KU HPC details: scheduler, GPU type, quota (we'll ask for 150 GPU-h, 150 GB), job limit, Apptainer, internet on nodes.</li>
-      <li><span class="q">Q29 · by 23 Oct</span> Ask the instructor about report/demo dates and format, what the 23 Oct mid-grade needs, and whether AI-written code with student-judged outcomes is acceptable.</li>
-    </ol>
-    <p class="note" style="color:var(--fg)">22 questions in total (Q12–Q33), each with a default. Proposed rule: unanswered group questions come to you, and the default applies 48 h later.</p>
+      <li><span class="q">Q16 · Hussain · by Thu 8 Oct</span> 12 task families × 2 pairs (default; more reliable intervals) or 8 × 3?</li>
+      <li><span class="q">Q17 · Khalfan · by Fri 9 Oct</span> Review the draft table of 34 task pairs in <code>plan/sections/04_corpus_attacks.md</code> (repo) and say what to change.</li>
+      <li><span class="q">Q19 · Khalfan · by Fri 9 Oct</span> Attacker limits: 1 sensor, freeze ≤ 10 min, replay ≤ 15 min old, ≤ 3 injected texts of ≤ 500 characters, timestamps can be removed but not faked.</li>
+      <li><span class="q">Q21 · All · by Fri 16 Oct</span> Hazard thresholds (simulation values, below).</li>
+      <li><span class="q">Q32 · All</span> Checks: Hussain hand-checks 5 golden traces and reruns on HPC; Khalfan hand-checks 20 % of failure labels and recomputes tables; Hamdan reruns the Home Assistant check.</li>
+      <li><span class="q">Q12–Q15, Q29 · Hamdan</span> Stand-in model until HPC; whether safeguards may cancel pending automation steps; HPC details; questions for the instructor.</ol>
+    <p class="note" style="color:var(--fg)">Every question has a default. If there is no reply within 48 h, the agent uses the default and logs it in DECISIONS.md. The full list (Q12–Q33) is in the plan, §11.</p>
   </div>
 </section>
 
