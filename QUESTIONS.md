@@ -11,6 +11,7 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 | Q4 | Stack and repo: Python OK? One shared private GitHub repo? Who owns it? | Repo layout, CI | OPEN |
 | Q5 | Virtual Home Assistant: run it in Docker on a laptop/HPC just to validate ≥6 traces, with our own Python simulator for the main runs? | Simulator design | OPEN |
 | Q6 | Split of work: keep the proposal leads (Hamdan sim/enforcement, Khalfan attacks/corpus, Hussain evaluation/reproduction)? How much code should I write versus draft for you to review/write, given this is graded work? | Owners, integrity | OPEN |
+| Q8 | GitHub email/username of each member for collaborator invites (sent separately) | Repo access | OPEN |
 | Q7 | Updates: how often and in what form (e.g. short WhatsApp summary twice a week + a web page for plans/results)? | Comms | OPEN |
 
 ## Later / lower priority
@@ -24,5 +25,5 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 ## To Hamdan only
 | # | Question | Status |
 |---|---|---|
-| H1 | Where to push this repo (container is ephemeral)? e.g. private GitHub repo name/owner | OPEN |
+| H1 | Where to push this repo? | ANSWERED 2026-10-04: private GitHub repo hamdanalshkeili-crypto/effectshield; invite members |
 | H2 | OK to send the batch-1 intro and questions to DavorProject? | Sent to gateway 2026-10-04, awaiting Hamdan approval there |
