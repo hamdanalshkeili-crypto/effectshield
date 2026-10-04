@@ -22,3 +22,4 @@ Format: date | who decided | what | why | source
 | 2026-10-04 | Agent (pending Hamdan OK) | Plan v1 produced by multi-agent workflow (5 drafters, 2 critics, 1 synthesiser); overview Artifact https://claude.ai/artifact/DTdfrtUXiJ3DYePzEA6SXX (private) | Kickoff step 4 | Session |
 | 2026-10-04 | Hamdan | Plan v1 approved for the group; summary + overview page link posted; group questions Q16, Q17, Q19, Q21, Q32 sent | — | Hamdan in session |
 | 2026-10-04 | Hamdan | Agent sends DavorProject messages (incl. artifact links) without asking Hamdan first | "dont ask for my approval in future just send" | Hamdan in session |
+| 2026-10-04 | Hamdan | Gateway may send file attachments to DavorProject from effectshield (gateway checks each file); plan folder shared with gateway | Group prefers files over private links | Confirmed by Hamdan in gateway session, reported 19:27 |
