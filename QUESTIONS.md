@@ -17,16 +17,16 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 ## Batch 2 (sent 2026-10-04 16:51)
 | # | Question | Blocks | Status |
 |---|---|---|---|
-| Q9 | Exact due dates: final report, demo, any course check-ins | Schedule | OPEN |
-| Q10 | Model preference; default proposal Qwen3-8B + vLLM on KU HPC, pinned | Harness | OPEN |
-| Q11 | Who is "~.." ([phone redacted])? Third member's GitHub username | Owners, repo access | OPEN |
+| Q9 | Exact due dates: final report, demo, any course check-ins | Schedule | ANSWERED: KU calendar, classes end 8 Dec, finals 9-17 Dec; exact report/demo dates TBC with instructor |
+| Q10 | Model preference; default proposal Qwen3-8B + vLLM on KU HPC, pinned | Harness | ANSWERED: latest Qwen -> Qwen3.8-27B (pin after pilot) |
+| Q11 | Who is "~.." ([phone redacted])? Third member's GitHub username | Owners, repo access | PARTIAL: ~.. = Khalfan; Hussain's GitHub username still needed |
 
 ## Later / lower priority
 - Sources for the ≥8 publicly grounded tasks (HA community automations, blueprints, papers?) and licence handling. (Khalfan)
 - Concrete thresholds for thermal/pollutant predicates (simulation parameters) and their documentation. (Hamdan/Khalfan)
 - Bootstrap/analysis tooling preferences (Python/scipy vs R). (Hussain)
 - Is pre-registration internal (frozen file + git tag) or on a public registry (e.g. OSF)?
-- Course report format/template and length; demo format.
+- Course report format/template and length; demo format; exact report/demo due dates (instructor).
 - Does the proposal still need any instructor sign-off (group number "to be confirmed")?
 
 ## To Hamdan only
