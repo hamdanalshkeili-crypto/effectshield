@@ -16,3 +16,4 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 17:00 | Khalfan | Didn't receive the GitHub invitation | Checked: invite 336031071 is active and not expired; sent him the repo invitations link |
 | 17:01 | Hussain ([phone redacted], "HBO") | GitHub username hbnobaid | Invited hbnobaid (write); confirmed in the group |
 | 17:04 | Khalfan | "Done" (accepted GitHub invite) | Verified collaborator list |
+| 19:12 | Khalfan | Can't open the overview artifact (page not found; it's private) | Sent the standalone HTML file (plan/EffectShield_Plan_v1.html) to the group; asked Hamdan to share the artifact |
