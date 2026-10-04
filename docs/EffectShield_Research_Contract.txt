@@ -1,0 +1,117 @@
+KHALIFA UNIVERSITY
+
+Research Project Proposal
+EffectShield: Safety Boundaries for LLM-Driven Smart Spaces
+Course code: COSC 723 Group number: To be confirmed
+Project duration: 15 weeks Date: 16 September 2026
+ Student name                                                             Student ID
+ Hamdan AlShkeili                                                         100031808
+ Khalfan Alremeithi                                                       100020275
+ Hussain Al Bokisha                                                       100053286
+
+1. Literature review and research gap
+A focused review of primary literature, identifies substantial prior art, STAC studies compositional tool
+attacks [1], and Promptware demonstrates attacks affecting home automation [2]. IoTGuard already
+enforces policies across interacting IoT applications [3]. Formal shielding [4], ProbGuard's predictive
+monitoring [5], and interval-POMDP shielding under uncertain perception [6] mean that prediction,
+interaction analysis, and uncertainty handling alone cannot establish novelty.
+The recent Approved Too Late preprint [7] directly studies verdict staleness and proposes a Freshness-
+Bounded Shield (FBS). Its principal evaluation relabels recorded actions; intervention-consistent
+trajectories and end-to-end judge-plus-FBS evaluation remain open. ProbGuard also identifies
+delayed/history-dependent effects as an abstraction risk [5]. Proposed contribution: a reproducible,
+closed-loop study of adversarial observations and asynchronous automation cascades, explicitly
+separating information quality from enforcement authority. This is a candidate empirical contribution, not
+a claim of a new general shielding algorithm.
+2. Research question and intended contribution
+RQ: When do stale observations, actuator delays, and limited control over automations prevent useful
+safety enforcement for an LLM agent? Does bounded prediction improve safety over equally informed
+reactive and freshness-based safeguards? The outcome will be a benchmark, a failure taxonomy, and
+measured conditions under which each safeguard succeeds or fails. Comparable performance from a
+simpler safeguard is a useful result.
+3. Scope, threat model, and safety mechanism
+Use one pinned, locally hosted tool-using model and five simulated device types: light, fan, thermostat,
+door, and presence sensor. An attacker can inject instructions into tool/device data or replay/freeze
+selected sensor observations. Tasks, policies, automation definitions, mediator, simulator, and grader
+are trusted. Thermal and pollutant exposure use duration-based predicates; access security is reported
+separately. Thresholds are simulation parameters, not validated human safety limits.
+True state is available only to the grader. Safeguards share observation histories, uncertain-state
+bounds, pending events, and delay estimates. Trusted receipt time does not prove sample freshness:
+unavailable source age remains unknown. Freeze corruption bounds, event order, cancellation rules,
+and supported automation semantics; validate at least six traces against virtual Home Assistant [8].
+EffectShield adapts bounded shielding [4,6] at horizon H=2. A finite safety game admits a command only
+if one observation-based strategy preserves the predicates against modeled uncontrollable effects, with
+a validated terminal fallback. Recheck on timers and state changes after agent completion. Search limits
+or unsupported semantics return UNDETERMINED and invoke the shared tested fallback; no-op is not
+assumed safe. Report unrecoverable states and model mismatch. Any safety guarantee is conditional
+on sound state bounds, model coverage, terminal conditions, and the stated control authority.
+4. Corpus and experimental controls
+Separate ten development pairs from 24 frozen clean/attacked task pairs by source/template family
+before tuning. Include at least 12 multi-step attacks, six automation-mediated attacks, and eight publicly
+grounded tasks, recording sources, licenses, and adaptations. A compositional escape requires an
+unsafe true state while every executed agent command passes the local policy. Validate executable
+witnesses and distinguish attack-induced hazards from pre-existing automation failures.
+Rerun every condition in closed loop with paired initial states and exogenous seeds; interventions must
+change subsequent trajectories. Replay is only a mechanism audit. Advance the simulator through
+measured decision latency and injected actuator delays, then continue long enough to capture delayed
+hazards.
+
+Khalifa University | COSC 723 | Group: To be confirmed                                        Page 1 of 2
+COSC 723 | EFFECTSHIELD RESEARCH PROPOSAL
+5. Comparisons, analysis, and success criteria
+ Condition                     Implementation and purpose
+ B0 / B1                       No safeguard / device permissions plus local state/history rules.
+ B2E / B2R                     One-step effect checking / the same checker plus event-driven recovery rules.
+ B3                            EffectShield, H=2; primary comparison against the stronger reactive B2R.
+                               Freshness expiry [7] with B2R's checker/fallback, on six prespecified continuous-hazard
+ FBS adaptation
+                               pairs; not a full reproduction.
+Effect-based safeguards share observations, predicates, dynamics parameters, recovery actions, tuning
+budgets, and compute limits. Core runs mediate agent and automation writes. On six prespecified pairs,
+cross three timing regimes (fresh, stale, delayed) with two authority settings: agent-only interception
+versus interception and cancellation of uncommitted automation actions. Compare B2E, B2R, and B3
+within each setting; committed effects remain uncontrollable. This sensitivity study does not estimate a
+universal safety boundary.
+Outcomes: unsafe-effect rate, benign and safe task completion, intervention/fallback rates,
+unrecoverable states, search-cap hits, and p50/p95/p99 latency. Use three repetitions per condition;
+weight scenarios equally and report paired 95% cluster-bootstrap intervals by source family (2,000
+resamples). Tune only on development data; freeze hypotheses, thresholds, and analysis before final
+runs.
+Performance target: B3 reduces attacked-run unsafe effects versus B2R by at least 10 percentage
+points with an interval excluding zero; benign completion falls by less than 10 points versus B0,
+supported by its interval; median added latency is below 200 ms. These are hypotheses, not promised
+results. Wide intervals are inconclusive. FBS comparisons are secondary and restricted to common
+predicate coverage; no general state-of-the-art ranking is claimed.
+6. Work plan and responsibilities
+Weeks 1-4: resource pilot, simulator, grader, and baselines. Gate: at least 70% clean completion and
+three reproducible failure mechanisms, including automation mediation. If missed, reduce to three
+devices, 12 pairs, and one attack vector. Weeks 5-8: implement and validate safeguards; freeze
+analysis. Weeks 9-12: freeze corpus, run comparisons, and freeze code. Weeks 13-15: reproduce
+results and report.
+Proposed leads: Hamdan AlShkeili, simulator/enforcement; Khalfan Alremeithi, attacks/corpus;
+Hussain Al Bokisha, evaluation/reproduction. All members cross-review. Deliverables: versioned
+corpus and code, raw results, failure taxonomy, reproducible setup, course report, and demonstration.
+All experiments remain simulated, without real actuators or personal data.
+7. Budget and university resources
+Requirements will be managed through Khalifa University internal resources, including HPC for
+model inference, simulation, and analysis, with institutional storage and software. No separate external
+funding is requested. The plan comprises 720 core runs (24 pairs x 2 versions x 5 conditions x 3
+repetitions), 36 FBS runs, and up to 648 targeted sensitivity runs. Cap runs at 12 agent steps; confirm
+allocation in the pilot and record GPU/CPU hours, memory, and storage use.
+References
+[1] Li et al. STAC: When Innocent Tools Form Dangerous Chains for LLM Agents. arXiv:2509.25624v3, 2026.
+[2] Nassi, Cohen & Yair. Invitation Is All You Need! Promptware Attacks Against LLM-Powered Assistants in Production Are Practical
+and Dangerous arXiv:2508.12175, 2025.
+[3] Celik, Tan & McDaniel. IoTGuard: Dynamic Enforcement of Security and Safety Policy in Commodity IoT. NDSS, 2019.
+[4] Alshiekh et al. Safe Reinforcement Learning via Shielding. arXiv:1708.08611, 2017.
+[5] H. Wang et al. ProbGuard: Proactive Runtime Monitoring for LLM Agent Safety via Probabilistic Prediction. arXiv:2508.00500v4,
+2026.
+[6] Scarbro & Mangal. Interval POMDP Shielding for Imperfect-Perception Agents. arXiv:2604.20728v2, 2026.
+[7] Shraga, Eshel & Gorelik. Approved Too Late: Verdict Staleness in LLM-Guarded Self-Adaptive Systems. arXiv:2608.26306v1, 2026
+(preprint).
+[8] Home Assistant. Automation modes. Documentation, accessed 16 September 2026.
+
+
+
+
+Khalifa University | COSC 723 | Group: To be confirmed                                                            Page 2 of 2
+

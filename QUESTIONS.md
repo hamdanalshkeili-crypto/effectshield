@@ -1,0 +1,28 @@
+# Open questions
+
+Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
+
+## To the DavorProject group: batch 1 (drafted 2026-10-04)
+| # | Question | Blocks | Status |
+|---|---|---|---|
+| Q1 | Dates: when did week 1 start? Date of the week-4 gate, final report and demo, plus any course check-ins? | Whole schedule | OPEN |
+| Q2 | Model and compute: which locally hosted tool-calling model (and size)? Do you already have KU HPC/GPU access (GPU type, job limits), or should the pilot set it up? | Harness, latency, run budget | OPEN |
+| Q3 | What exists already: code, simulator drafts, task/attack ideas, notes? Where is it? | Avoid redoing work | OPEN |
+| Q4 | Stack and repo: Python OK? One shared private GitHub repo? Who owns it? | Repo layout, CI | OPEN |
+| Q5 | Virtual Home Assistant: run it in Docker on a laptop/HPC just to validate ≥6 traces, with our own Python simulator for the main runs? | Simulator design | OPEN |
+| Q6 | Split of work: keep the proposal leads (Hamdan sim/enforcement, Khalfan attacks/corpus, Hussain evaluation/reproduction)? How much code should I write versus draft for you to review/write, given this is graded work? | Owners, integrity | OPEN |
+| Q7 | Updates: how often and in what form (e.g. short WhatsApp summary twice a week + a web page for plans/results)? | Comms | OPEN |
+
+## Later / lower priority
+- Sources for the ≥8 publicly grounded tasks (HA community automations, blueprints, papers?) and licence handling. (Khalfan)
+- Concrete thresholds for thermal/pollutant predicates (simulation parameters) and their documentation. (Hamdan/Khalfan)
+- Bootstrap/analysis tooling preferences (Python/scipy vs R). (Hussain)
+- Is pre-registration internal (frozen file + git tag) or on a public registry (e.g. OSF)?
+- Course report format/template and length; demo format.
+- Does the proposal still need any instructor sign-off (group number "to be confirmed")?
+
+## To Hamdan only
+| # | Question | Status |
+|---|---|---|
+| H1 | Where to push this repo (container is ephemeral)? e.g. private GitHub repo name/owner | OPEN |
+| H2 | OK to send the batch-1 intro and questions to DavorProject? | OPEN |
