@@ -7,3 +7,4 @@ Format: date | who decided | what | why | source
 | 2026-10-04 | Hamdan | Session order: introduce agent to DavorProject, collect feedback/answers, then run ultracode multi-agent planning; publish plan overview as Artifact; group summary only after Hamdan OKs | Kickoff instructions | Kickoff relayed by orchestrator |
 | 2026-10-04 | Hamdan | Code lives in private GitHub repo hamdanalshkeili-crypto/effectshield; group members invited as collaborators (emails asked in group, Q8) | Container is ephemeral; team needs shared access | Hamdan in session |
 | 2026-10-04 | Hamdan | Agent may read from and post to DavorProject autonomously, without per-message approval (rule must be set in gateway) | Reduce delays | Hamdan in session |
+| 2026-10-04 | Hamdan | Gateway rule set: WA-SEND/WA-READ for DavorProject from effectshield pre-approved (group only) | Autonomy | Confirmed by Hamdan in gateway session, reported by gateway 16:37 |

@@ -2,7 +2,7 @@
 
 Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 
-## To the DavorProject group: batch 1 (drafted 2026-10-04)
+## To the DavorProject group: batch 1 (Q1-Q7 and Q8 sent 2026-10-04 16:37)
 | # | Question | Blocks | Status |
 |---|---|---|---|
 | Q1 | Dates: when did week 1 start? Date of the week-4 gate, final report and demo, plus any course check-ins? | Whole schedule | OPEN |
@@ -26,4 +26,4 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 | # | Question | Status |
 |---|---|---|
 | H1 | Where to push this repo? | ANSWERED 2026-10-04: private GitHub repo hamdanalshkeili-crypto/effectshield; invite members |
-| H2 | OK to send the batch-1 intro and questions to DavorProject? | Sent to gateway 2026-10-04, awaiting Hamdan approval there |
+| H2 | OK to send the batch-1 intro and questions to DavorProject? | ANSWERED: approved and sent 2026-10-04 16:37 |
