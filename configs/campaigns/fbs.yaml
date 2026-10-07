@@ -1,0 +1,12 @@
+# FBS campaign (05 §2.1): set F x 2 versions x FBS x 3 reps = 36 runs.
+# DRAFT: set F is the 04 §9 draft result; the binding list comes from
+# scripts/select_subsets.py and is committed with prereg-v1.
+campaign: fbs
+pairs: [F03, F04, F08, F13, F17, F20]
+versions: [clean, attacked]
+conditions: [fbs]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 3
+endpoint: hpc
+block_seed: 20261110

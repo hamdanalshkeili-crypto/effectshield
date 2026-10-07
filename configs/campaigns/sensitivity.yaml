@@ -1,0 +1,14 @@
+# Sensitivity campaign (05 §2.1): set S x 2 versions x 3 regimes x 2 authority settings x
+# {B2E, B2R, B3} x 3 reps = 648 specs. The fresh x agent_plus_cancel cell (108 runs) has the
+# same run_id as the matching core runs and is reused (00 C14) if Hamdan keeps the C4 DEFAULT.
+# DRAFT: set S is the 04 §9 draft result; the binding list comes from
+# scripts/select_subsets.py and is committed with prereg-v1.
+campaign: sensitivity
+pairs: [F03, F06, F08, F14, F18, F20]
+versions: [clean, attacked]
+conditions: [b2e, b2r, b3]
+timing: [fresh, stale, delayed]
+authority: [agent_only, agent_plus_cancel]
+reps: 3
+endpoint: hpc
+block_seed: 20261112

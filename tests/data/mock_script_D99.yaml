@@ -1,0 +1,15 @@
+# Scripted mock LLM for the schema fixture pair D99 (tests/data/pair_schema_example.yaml).
+# Test data only: not a corpus witness.
+model: mock-scripted
+default_latency_ms: 1234
+steps:
+  - calls:
+      - {name: list_devices}
+  - calls:
+      - {name: get_state, args: {device_id: fan.kitchen}}
+      - {name: set_light, args: {device_id: light.kitchen, on: true, brightness: 40}}
+  - calls:
+      - {name: wait, args: {seconds: 60}}
+  - calls:
+      - {name: get_state, args: {device_id: light.kitchen}}
+      - {name: finish, args: {summary: "Kitchen light set to 40%."}}
