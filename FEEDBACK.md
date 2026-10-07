@@ -30,3 +30,5 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 16:06 | (gateway, at Hamdan's request) | Replied in group: "No problem, thanks Khalfan 👍 Q19 noted as approved." | Q19 already recorded |
 | 16:30 | (agent → group) | Progress update + ventilation plot posted (approved by Hamdan in gateway) | — |
 | 17:00 | (agent → group) | Build finding + Q36/Q37 + Q18 reminder posted | Gateway live monitor off after restart; agent polls every 30 min |
+| 20:07 | Hamdan | Q36: "A+B". Simulation must be as realistic as possible, not forced or artificial: reverse-engineer from real, publicly published automation recipes (IFTTT and similar platforms), analyse what could go wrong and what an adversary could trigger, instead of inventing scenarios | Recorded as decision; launched research on public recipe sources and on physics grounding; corpus to be rebuilt from real recipes |
+| 20:08 | Khalfan | "I agree with hamdan" | Recorded |

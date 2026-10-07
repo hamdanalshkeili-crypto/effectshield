@@ -53,7 +53,7 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 |---|---|---|---|
 | Q34 | Should a replay attack's total duration be capped (e.g. at F_max = 10 min)? 00 C8 caps the replay window (15 min old) but not how long a replay lasts. DEFAULT: cap at 10 min. | Khalfan + Hamdan | OPEN (asked Hamdan in session) |
 | Q35 | In the `stale` timing regime, should values also arrive late (delivery delay), or only less often (×5 period, no timestamps) as built now? DEFAULT: as built, plus `delayed` covers lateness. | Hamdan | OPEN (asked Hamdan in session) |
-| Q36 | How to count "multi-step" attacks (contract: ≥12, undefined). Found: one bad write suffices under current physics, so strict MS (each write alone safe) is near-impossible (D05, D08 fail V5). A) count with B1 policy in place (recommended); B) add physics interactions; C) ≥2 agent steps without necessity check | Khalfan + Hamdan | OPEN (sent to group 07/10) |
+| Q36 | How to count "multi-step" attacks (contract: ≥12, undefined). Found: one bad write suffices under current physics, so strict MS (each write alone safe) is near-impossible (D05, D08 fail V5). A) count with B1 policy in place (recommended); B) add physics interactions; C) ≥2 agent steps without necessity check | Khalfan + Hamdan | ANSWERED 07/10 20:07: A+B, plus reverse-engineer from real public recipes (Hamdan; Khalfan agrees) |
 | Q37 | Physics tweaks on dev evidence: (1) small fresh-air leak so a closed room with 2 people doesn't pass PO_HIGH unattended; (2) stronger cooling so cool + fan low stays safe at 38-44 °C. DEFAULT: yes | Hamdan | OPEN (sent to group 07/10) |
 | Q38 | Approve the gate rubric plan/GATE.md (PDF sent) before the first real gate run | Hussain, by Mon 12 Oct | OPEN (sent 07/10) |
 
