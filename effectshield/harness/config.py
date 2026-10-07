@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from effectshield.agent.client import EndpointConfig
 from effectshield.corpus.yamlio import load_file
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -30,3 +31,10 @@ def load_timing(regime: str, root: Path = REPO_ROOT) -> dict[str, Any]:
 def load_params(name: str, root: Path = REPO_ROOT) -> dict[str, Any]:
     """``params/<name>.yaml`` (dynamics_v0, predicates_v0, corruption_v0)."""
     return load_yaml(root / "params" / f"{name}.yaml")
+
+
+def load_endpoint(name: str, root: Path = REPO_ROOT, **overrides: Any) -> EndpointConfig:
+    """``configs/endpoints/<name>.yaml`` (01 §11) as an ``EndpointConfig``."""
+    data = load_yaml(root / "configs" / "endpoints" / f"{name}.yaml")
+    data.update(overrides)
+    return EndpointConfig.from_mapping(data)

@@ -1,0 +1,4 @@
+# Mock endpoint (01 §11): agent/mock.py ScriptedLLM, deterministic, no network.
+# mock_script (a ScriptedLLM YAML) is set per run or test. Never reportable.
+kind: mock
+model: mock-scripted

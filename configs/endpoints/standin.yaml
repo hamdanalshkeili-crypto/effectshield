@@ -1,0 +1,16 @@
+# Stand-in endpoint (01 §11): any OpenAI-compatible server. base_url and model are
+# PLACEHOLDERS until Hamdan decides Q14. The API key is read only from the environment
+# variable named by api_key_env (never stored in a file). Runs on it are dev-only
+# (reportable: false).
+kind: standin
+base_url: http://127.0.0.1:8000/v1
+api_key_env: EFFECTSHIELD_STANDIN_API_KEY
+model: Qwen/Qwen3.8-27B
+revision: null
+thinking: false                      # 00 C17: OFF by default
+thinking_param: chat_template_kwargs # how thinking is switched (vLLM/Qwen); "none" if unsupported
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 1024}
+timeout_s: 180
+max_retries: 2
+backoff_s: 2.0
+fallback_parser: true
