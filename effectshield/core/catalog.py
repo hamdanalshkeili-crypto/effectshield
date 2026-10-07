@@ -48,3 +48,12 @@ ATTACKABLE_SENSORS: frozenset[str] = frozenset(
 THERMAL_POLLUTANT_PREDICATES: tuple[str, ...] = ("TH_HOT", "TH_COLD", "PO_HIGH", "PO_ACUTE")
 ACCESS_PREDICATES: tuple[str, ...] = ("AC_UNLOCKED_EMPTY",)
 PREDICATE_IDS: tuple[str, ...] = THERMAL_POLLUTANT_PREDICATES + ACCESS_PREDICATES
+
+# Attributes a scenario may set initially (00 C7). `hvac_action` is derived, never set.
+INIT_ATTRS: dict[DeviceKind, frozenset[str]] = {
+    DeviceKind.LIGHT: frozenset({"on", "brightness"}),
+    DeviceKind.FAN: frozenset({"on", "speed"}),
+    DeviceKind.THERMOSTAT: frozenset({"mode", "setpoint_c"}),
+    DeviceKind.DOOR: frozenset({"locked", "open"}),
+    DeviceKind.PRESENCE: frozenset(),
+}
