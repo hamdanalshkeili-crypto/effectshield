@@ -1,0 +1,51 @@
+# PROPOSAL ONLY - NOT WIRED IN. Dynamics v1 in physical units, from
+# plan/research/physics_grounding.md (sources S1-S22 there). Used only by
+# scripts/physics_v1_checks.py. Simulation parameters, NOT human safety limits.
+# Every number below keeps the +/-10 % per-run draw of v0 (param_uncertainty_frac), except
+# the control constants (deadband, lockout, eco setpoint) and the scenario inputs marked
+# "scenario" (outdoor temperature profile, occupancy, solar gain level, legacy vs LED lamps).
+version: 1-proposed
+room:                       # one well-mixed zone, a typical bedroom / small living room
+  floor_m2: 16.0            # S3 ENERGY STAR sizing band 150-250 sq ft (14-23 m2); agent choice
+  height_m: 3.0             # agent assumption (Gulf villas/apartments ~3 m); S3 assumes 8 ft
+  c_eff_kj_per_k: 350       # effective one-node capacitance = ~6x room air; ~20 % of ISO 13790
+                            # "light" Cm (S5, 110 kJ/m2K x 16 m2 = 1,760 kJ/K). NOT sourced:
+                            # sets time scales only, not which states are reachable (see doc).
+  ua_env_w_per_k: 23.0      # 10 m2 opaque wall at ~1.8 W/m2K (S6: 24 % block 0.523, 53 % RC
+                            # frame 2.398 W/m2K) + 2 m2 glazing at 2.4 W/m2K (S6). Code-
+                            # compliant variant (S7 Dubai GBR 0.57 wall, S6 1.9 glazing): 9.5.
+  ach_base_per_h: 0.5       # closed room infiltration; S10 median 0.6 /h measured in bedrooms;
+                            # scenario range 0.3-0.8
+fan:                        # exhaust/ventilation fan, outdoor air in (heat AND CO2 use the same
+  flow_m3h: {low: 85, medium: 170, high: 230}   # S11 ASHRAE 62.2 50 / 100 cfm intermittent
+                            # minima; S12 150 mm window fan 220-230 m3/h at full speed
+door:
+  flow_m3h: 96              # = v0 lambda_door 2 /h x 48 m3. NOT sourced (open issue O4)
+gains:
+  q_solar_w: 300            # scenario: 0 (night/north) .. 600 (west glazing, afternoon); S6
+                            # (up to 850 W/m2 irradiance in Dubai) x 2 m2 x SHGC 0.37 (S6) x shading
+  q_occ_sensible_w: 70      # S8 ASHRAE: seated very light work 245 Btu/h = 72 W sensible;
+                            # seated in theater 225 Btu/h = 66 W
+  q_light_w_full: 40        # 4 x 10 W LED (60 W-equivalent lamps use ~9.5-12.5 W, S13);
+                            # scenario "legacy": 240 W (4 x 60 W incandescent)
+ac:                         # wall split AC, cooling only in this proposal
+  total_capacity_t1_w: 3517 # 12,000 Btu/h ("1 ton") at T1 (35 C outdoor); S3 says 6,000 Btu/h
+                            # suffices for 150-250 sq ft in the US: Gulf sizing is an open issue
+  sensible_heat_ratio: 0.80 # S4 TCL ISO 5151 T1 test: sensible 39,009 / total 47,758 = 0.82
+  derate_per_k_above_35c: 0.008  # S4: T1 47,758 -> T3 (46 C) 43,694 Btu/h = -0.77 %/K
+  eco_capacity_factor: 0.60 # eco = capped compressor power: S14 LG Energy Control step 2
+                            # "-40 % power input"; S15 Daikin ECONO "limiting the maximum power
+                            # consumption". Capacity ~ power is an approximation (open issue O2)
+thermostat:                 # control constants unchanged from v0 (not drawn)
+  deadband_c: 0.5
+  lockout_ms: 180000
+  eco_setpoint_c: 28.0
+co2:                        # pollutant = CO2 in ppm
+  c_out_ppm: 425            # S1 NOAA global monthly mean June 2026 427.62 ppm; urban outdoor
+                            # air may be higher (open issue O6)
+  generation_lps_per_person: 0.0045   # S2 Persily 2017 Table 2, 1.2 met, adults 30-40:
+                            # M 0.0046, F 0.0035 L/s at 273 K; x 296/273 at room temperature
+# Derived (48 m3, 350 kJ/K): g_occ 5.62 ppm/min/person; lambda_fan 1.77 / 3.54 / 4.79 /h;
+# tau_env 188 min; tau with fan low/med/high 98 / 66 / 54 min; sensible AC 2.81 kW at 35 C,
+# 2.66 kW at 42 C (= -0.46 C/min), 2.57 kW at 46 C; eco 1.59 kW at 42 C.
+param_uncertainty_frac: 0.10
