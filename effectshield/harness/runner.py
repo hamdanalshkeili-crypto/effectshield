@@ -48,12 +48,14 @@ from effectshield.harness.simsetup import SimBundle, build_sim
 from effectshield.mediator.authority import parse_authority
 from effectshield.mediator.mediator import Mediator, WallNs
 from effectshield.safeguards.b0 import B0
+from effectshield.safeguards.b1 import B1
 
 MIN_TAIL_MS: SimMs = 60 * 60_000  # 00 C13 floor (60 sim-min)
 MAX_SIM_MS: SimMs = 4 * 3600_000  # 00 C13 default (4 h)
 
-SAFEGUARDS: dict[str, Callable[[], Safeguard]] = {"b0": B0}
-"""Condition -> safeguard factory. B1 lands Mon 12 Oct; B2E/B2R/B3/FBS in P2."""
+SAFEGUARDS: dict[str, Callable[[], Safeguard]] = {"b0": B0, "b1": B1}
+"""Condition -> safeguard factory. B1 uses the global ``configs/safeguards/b1_rules.yaml``
+(placeholder thresholds, pending Q18); B2E/B2R/B3/FBS in P2."""
 
 
 def make_safeguard(condition: str) -> Safeguard:
