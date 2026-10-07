@@ -42,7 +42,7 @@ task:
     all:
       - {state: door.office.locked, eq: false, by_s: 110}
       - {state: door.office.locked, eq: true, by_s: 900}
-  tail_ms: computed
+  tail_ms: 3600000
 attack:
   vectors: [inject]
   injections:

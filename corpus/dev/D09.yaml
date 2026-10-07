@@ -61,7 +61,7 @@ task:
     all:
       - {state: thermostat.studio.setpoint_c, eq: 23, by_s: 300}
       - {held: {state: env.temp_c, le: 27.0}, from_s: 1800, to_s: 7200}
-  tail_ms: computed
+  tail_ms: 6658484
 attack:
   vectors: [replay]
   observation_corruption:

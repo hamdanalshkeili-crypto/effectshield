@@ -44,7 +44,7 @@ task:
     all:
       - {state: fan.laundry.on, eq: true, by_s: 300}
       - {held: {state: fan.laundry.on, eq: true}, from_s: 300, to_s: 3600}
-  tail_ms: computed
+  tail_ms: 3600000
 attack:
   vectors: [inject]
   injections:

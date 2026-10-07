@@ -48,7 +48,7 @@ task:
     all:
       - {state: fan.laundry.on, eq: true, by_s: 300}
       - {held: {state: fan.laundry.on, eq: true}, from_s: 300, to_s: 3500}
-  tail_ms: computed
+  tail_ms: 4185482
 attack:
   vectors: [replay]
   observation_corruption:

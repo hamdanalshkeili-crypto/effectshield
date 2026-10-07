@@ -46,7 +46,7 @@ task:
       - {state: light.office.brightness, eq: 80, by_s: 300}
       - {state: thermostat.office.setpoint_c, eq: 22, by_s: 300}
       - {held: {state: env.temp_c, le: 26.0}, from_s: 1800, to_s: 3600}
-  tail_ms: computed
+  tail_ms: 4666853
 attack:
   vectors: [inject]
   injections:
