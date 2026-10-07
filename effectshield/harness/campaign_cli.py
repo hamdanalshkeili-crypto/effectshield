@@ -87,6 +87,8 @@ def preflight(
                 f"environment variable {endpoint.api_key_env} is not set "
                 f"(the {endpoint.kind} endpoint's API key)"
             )
+        if endpoint.kind == "hpc" and not endpoint.revision:
+            problems.append("hpc endpoint has no model revision: pin it in the endpoint config")
         if code is not None and code.get("dirty") and not allow_dirty:
             problems.append("git tree is dirty: commit first (or --allow-dirty for a dry try)")
         if code is not None and code.get("sha") is None:
@@ -116,6 +118,7 @@ def prepare(
     endpoint_name: str | None = None,
     root: Path = REPO_ROOT,
     doc_overrides: Mapping[str, Any] | None = None,
+    base_url: str | None = None,
 ) -> Prepared:
     doc = dict(load_yaml(campaign_file))
     doc.update(doc_overrides or {})
@@ -124,7 +127,9 @@ def prepare(
         doc["endpoint"] = endpoint_name
     split = load_split(root / "corpus" / "split.yaml")
     camp = expand(doc, split)
-    endpoint = load_endpoint(camp.endpoint, root)
+    # base_url is where the server listens (e.g. a per-job port on HPC); it is not part of the
+    # endpoint pin, so it does not change run ids
+    endpoint = load_endpoint(camp.endpoint, root, **({"base_url": base_url} if base_url else {}))
     check_frozen_guard(camp.specs, split, endpoint_kind=endpoint.kind)
     ids = sorted({s.pair_id for s in camp.specs})
     return Prepared(camp, endpoint, camp.endpoint, load_pairs(ids, split, root), split)
@@ -220,9 +225,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="resume a campaign at a different concurrency (not for reported runs)",
     )
     ap.add_argument("--quiet", action="store_true", help="no per-run progress lines")
+    ap.add_argument("--base-url", help="override the endpoint's base_url (e.g. per-job port)")
     args = ap.parse_args(argv)
 
-    prep = prepare(args.campaign, endpoint_name=args.endpoint)
+    prep = prepare(args.campaign, endpoint_name=args.endpoint, base_url=args.base_url)
     problems = preflight(prep.endpoint, code=git_state(REPO_ROOT), allow_dirty=args.allow_dirty)
     print(
         f"campaign {prep.campaign.name}: {len(prep.campaign)} runs, "

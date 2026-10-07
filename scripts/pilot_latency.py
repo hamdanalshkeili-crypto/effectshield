@@ -50,9 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="checks only; nothing is sent")
     ap.add_argument("--retry-delay-s", type=float, default=30.0)
+    ap.add_argument("--base-url", help="override the endpoint's base_url (e.g. per-job port)")
     args = ap.parse_args(argv)
 
-    endpoint = load_endpoint(args.endpoint)
+    over = {"base_url": args.base_url} if args.base_url else {}
+    endpoint = load_endpoint(args.endpoint, **over)
     split = load_split(REPO_ROOT / "corpus" / "split.yaml")
     pairs = _csv(args.pairs)
     problems = [f"{p} is not a dev pair (00 C15: the pilot uses dev pairs only)"

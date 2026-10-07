@@ -1,0 +1,17 @@
+# KU HPC endpoint, FP8 variant (GPU-fit ladder rung 2; VARIANT=fp8 in hpc/env.sh).
+# 01 §10: vLLM on the same node, localhost only. Model pin from DECISIONS
+# (final pin after the pilot). Sampling, GPU type, quantisation and vLLM version are pinned in
+# prereg-v1. These are starting values, not frozen.
+kind: hpc
+base_url: http://127.0.0.1:8000/v1    # hpc/run_campaign.sbatch passes --base-url (per-job port)
+api_key_env: null
+model: effectshield-llm              # SERVED_NAME (--served-model-name) in hpc/env.sh
+revision: null                       # Qwen/Qwen3.8-27B-FP8 HF commit: TBD (set before use)
+quantization: fp8-prequantized      # repo Qwen/Qwen3.8-27B-FP8
+thinking: false
+thinking_param: chat_template_kwargs
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 1024}
+timeout_s: 180
+max_retries: 2
+backoff_s: 2.0
+fallback_parser: true

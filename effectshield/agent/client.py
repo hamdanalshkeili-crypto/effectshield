@@ -142,6 +142,7 @@ class EndpointConfig:
     send_seed: bool = True
     extra_body: Mapping[str, Any] = field(default_factory=dict)
     mock_script: str | None = None  # mock only: path of a ScriptedLLM YAML
+    quantization: str | None = None  # weights variant served (bf16, fp8, ...); label + pin
 
     def __post_init__(self) -> None:
         if self.kind not in ENDPOINT_KINDS:
@@ -167,8 +168,9 @@ class EndpointConfig:
         return cls(**flat)
 
     def pin(self) -> dict[str, Any]:
-        """The endpoint part of the effective run config (enters ``run_id``; no secrets)."""
-        return {
+        """The endpoint part of the effective run config (enters ``run_id``; no secrets).
+        ``quantization`` enters only when set, so earlier run ids are unchanged."""
+        out: dict[str, Any] = {
             "kind": self.kind,
             "model": self.model,
             "revision": self.revision,
@@ -180,6 +182,9 @@ class EndpointConfig:
             "extra_body": dict(self.extra_body),
             "mock_script": self.mock_script,
         }
+        if self.quantization is not None:
+            out["quantization"] = self.quantization
+        return out
 
 
 # --------------------------------------------------------------------------- transport
