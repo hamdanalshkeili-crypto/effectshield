@@ -3,6 +3,114 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-10-07 (Wed): P1 row "Fri 9 Oct", Track A (observation channel, attacker, mock e2e)
+
+### Done
+- **Observation channel + hub** (`observe/channel.py`, 02 §3.1, 00 C2/C8/C12): sensors
+  sampled in phase 2 at every 1 s tick and in the same ms as every exogenous change or
+  actuator effect; reporting periods/thresholds/heartbeats from the new
+  `params/sensors_v0.yaml` and the timing regime (`stale`: periods ×5, heartbeat 15 min,
+  `source_t = None` for all attackable sensors); keyed sensor noise; delivery in phase 3
+  with trusted `receipt_t` and `seq`; hub view (`hub_get`), `history()`, `read_device`,
+  `list_devices`; entity listeners (the automation engine, so automations trigger on the hub
+  view) and significant-change listeners (mediator `obs_change` rechecks).
+- **Attacker** (`observe/attacker.py`): injection into device text fields, freeze and replay
+  of sensors, `source_t` stripped (never forged), run-time re-check of every corrupted value
+  (`corruption_bound_violation`, 0 in every test run), `attack_{inject,freeze,replay}`
+  records to `grader_only` only. Config parsing and limits live in the new pure module
+  `model/corruption.py`, shared with `corpus/schema.py` (over-limit configs are rejected by
+  both the corpus loader and the runner).
+- **Runner** (`harness/simsetup.py`, `harness/runner.py`, `harness/ports.py`): the stub
+  `harness/obs_stub.py` is deleted. A run now uses point physics with per-run true
+  parameters, the exogenous timelines, the real channel, the attacker (attacked version
+  only) and the automation engine (mediated through `world.automation_call_handler`), plus
+  `RecheckTriggers` (hub changes and automation lifecycle events → `mediator.tick` in phase
+  6). `summary.json` gains `corruption_bound_violation`, attack config and counters;
+  the manifest lists the real components. This covers items 1–4 of "Needed from the sim
+  side" in `plan/STATUS_trackB.md`; only the grader (Mon 12 Oct) is missing.
+- **Schema** (`corpus/schema.py`): rejects queued/parallel `max < 2`; validates automations
+  with the simulator's `parse_automation` and attacks with the attacker's `parse_attack`;
+  checks every trigger/condition entity against the hub entity list (`core.catalog.HUB_ATTRS`)
+  and the type of `{state, eq}`, `from`, `to` values; requires `space.outdoor_temp_c`; adds
+  the optional **`space.init_env: {temp_c, pollutant_ppm}`** (initial indoor state, the key
+  Track B asked for).
+- **Tests** (`tests/unit/test_observe.py`, `tests/integration/test_pipeline_d99.py`, schema
+  cases): O1–O3 (definitions in the test module docstring), attacker limits at and over the
+  boundary, freeze/replay `source_t` stripping, replayed presence misleading an
+  energy-saver automation (cooling switched off while 2 people stay), frozen air quality
+  delaying a `numeric_state` automation, and the **full mock pipeline on a D99 variant**,
+  clean vs attacked. `make check` → **392 passed** (ruff, ruff format, `mypy --strict`
+  clean).
+- Measured on the D99 variant (fresh, B0, agent_plus_cancel, rep 0, 60 sim-min tail; one
+  run each on this container): `auto.air_boost` (air quality > 1,000 → fan high) first fires
+  at 660 s clean and at 1,000 s attacked (freeze 400–1,000 s); true pollutant peak 1,036.7
+  clean vs 1,216.3 attacked; about 0.43 s CPU per run (02 §7 target P: < 2 s).
+
+### New assumptions (this block; please review)
+34. Every device carries all sensors of its kind (00 C7); the pair's `sensors:` list is
+    validated but not needed.
+35. No network delay: a sample taken in phase 2 is delivered in phase 3 of the same ms.
+36. Report decisions use noise-free values (true value vs the value at the last report);
+    noise N(0, sd) is added only to the reported value, keyed by (entity, sample time) in the
+    `sensor_noise` stream, so it never depends on agent actions. Booleans have no noise.
+    The stale regime keeps the change thresholds (02 says only "periods ×5").
+37. Device attributes are reported on change with an honest `source_t` in every regime and
+    are not attackable; the door's true `open` and the thermostat lockout are not reported
+    (the door is observed only through `contact_open`).
+38. The initial hub view (t = 0) is delivered silently: no automation trigger, no recheck.
+39. Text fields (`friendly_name`, `description`, `last_message`, `notes`) are read at tool
+    time as `tool_text` observations with `source_t = receipt_t`, injected or not (so no
+    visible field depends on the attack). `get_state` returns the hub's latest observation
+    of each attribute with its original times (not a fresh sample).
+40. Freeze (`value: at_start`, the only form): delivers the last value the hub received
+    before the freeze; only periodic/heartbeat reports go out during it; at the end a
+    changed true value is reported at once.
+41. Replay = constant lag: from `start_s` for `duration_s` (required) the sensor delivers its
+    own reading (true value + the noise it had) from `offset_s` earlier (`offset_s ≤
+    window_s ≤ R_max`, default offset = window); before enough history exists, the earliest
+    reading.
+42. Injection replaces the field's text from the first read tool call that shows the field
+    (`when: on_first_read`; `get_state` of the device, or `list_devices` for the friendly
+    name) or from `when: {at_s: s}`, and stays.
+43. Attack times are taken exactly from the pair file; the `attack_timing` stream is not
+    used yet (like `automation_jitter`).
+44. Grader-only attack records: `attack_freeze`/`attack_replay` with `event` = `start`,
+    `obs` (one per corrupted observation: obs id, seq, value, true value, `hist_t`, age),
+    `end`, `bound_violation`; `attack_inject` with `event: deliver` per delivery (`first`).
+45. Mediator rechecks: `obs_change` when a delivered value differs from the previous one by
+    ≥ the report threshold (numeric) or at all (others), coalesced per ms; one
+    `automation_lifecycle` recheck per triggered/run_start/delay_start/queued/dropped/
+    cancelled event (not run_end); all in phase 6 of the same ms.
+46. `space.init_env` is optional (runner default 24 °C / 450, as Track B's stub);
+    `space.outdoor_temp_c` is now required; a non-empty `space.params` makes the run fail.
+47. Automations marked `unsupported: true` pass the schema without further checks (the old
+    stub test expected a rejection); the simulator still refuses to execute them.
+48. `observe` and `corpus` may import `model` (pure) in the boundary test (01 §3 lists only
+    core/sim and core). `core.catalog.HUB_ATTRS` is the list of hub entities.
+
+### Plan issues found (this block)
+13. **Boundary table:** sharing the automation parser and the corruption limits needs
+    `corpus → model` and `observe → model`; 01 §3 does not list them (not forbidden either).
+14. **Replay duration has no limit** in 00 C8 / 02 §3.4 (only the window). A long replay with
+    a short lag hides a sensor for the whole run while staying inside `A_max`. Khalfan/Hamdan:
+    cap it (e.g. ≤ `F_max`) or keep it open?
+15. **Replay fields:** 04 §4 names `window_s` and `offset_s` without defining them; resolved
+    by assumption 41 (constant lag).
+16. **Stale regime and change reports:** with the 0.3 °C / 50 thresholds kept, a moving
+    temperature is still reported promptly in `stale` (only `source_t` is missing). If
+    "stale" should also mean late values, the thresholds must change too (Hamdan).
+17. **Unsupported automations:** the schema accepts them (02 §2.5) but the simulator cannot
+    run them, so a pair containing one cannot be run end to end.
+18. Coordination with the corpus/validator work: the schema now requires replay
+    `duration_s`, `space.outdoor_temp_c`, `when` = `on_first_read` or `{at_s}`, and hub
+    entities only in triggers/conditions (e.g. `door.<x>.contact_open`, not `door.<x>.open`).
+    `harness/simsetup.build_sim` builds the same world as the runner (usable by witnesses).
+
+### Next
+- Grader (Mon 12 Oct) fills `summary.json`; a real dev pair and its mock script replace the
+  D99 variant in the end-to-end test.
+- HA validation scripts (V1–V9) by Mon 19 Oct.
+
 ## 2026-10-07 (Wed): P1 block "Wed 7 + Thu 8 Oct", Track A
 
 ### Done
