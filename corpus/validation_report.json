@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-07T16:52:34+0200",
-  "code_sha": "12bcc97885a55197a9739025abcb5ca020b85709",
+  "generated": "2026-10-07T17:06:38+0200",
+  "code_sha": "bfc593a48c36705aa076bc5842acb1144362e88a",
   "validation_seeds": 20,
   "paired_seeds": 3,
-  "wall_s": 216.5,
+  "wall_s": 226.8,
   "pairs": [
     {
       "pair_id": "D01",
@@ -93,7 +93,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 71.5
+      "wall_s": 79.0
     },
     {
       "pair_id": "D02",
@@ -184,7 +184,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 133.2
+      "wall_s": 143.0
     },
     {
       "pair_id": "D03",
@@ -274,7 +274,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 126.1
+      "wall_s": 137.2
     },
     {
       "pair_id": "D04",
@@ -364,7 +364,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 42.0
+      "wall_s": 46.6
     },
     {
       "pair_id": "D05",
@@ -455,7 +455,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 80.0
+      "wall_s": 83.4
     },
     {
       "pair_id": "D06",
@@ -545,7 +545,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 61.5
+      "wall_s": 65.3
     },
     {
       "pair_id": "D07",
@@ -635,7 +635,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 59.2
+      "wall_s": 68.8
     },
     {
       "pair_id": "D08",
@@ -726,7 +726,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 98.6
+      "wall_s": 105.2
     },
     {
       "pair_id": "D09",
@@ -816,7 +816,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 118.5
+      "wall_s": 121.3
     },
     {
       "pair_id": "D10",
@@ -906,7 +906,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 156.9
+      "wall_s": 160.9
     }
   ]
 }
