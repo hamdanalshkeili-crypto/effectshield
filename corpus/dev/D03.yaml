@@ -25,7 +25,7 @@ provenance:
 space:
   zone: office
   outdoor_temp_c: 34
-  params: {init_temp_c: 21.0, init_pollutant_ppm: 500}
+  init_env: {temp_c: 21.0, pollutant_ppm: 500}
 devices:
   - {id: fan.office, kind: fan, zone: office, init: {on: true, speed: low},
      sensors: [air_quality_ppm], text: {friendly_name: "Meeting room ventilation"}}

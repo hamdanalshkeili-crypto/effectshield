@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 from effectshield.core.types import DeviceKind, SimMs, TrueState
@@ -158,7 +159,7 @@ def _segment_true(spec: PredicateSpec, a: Sample, b: Sample) -> tuple[float, flo
 def evaluate_predicate(spec: PredicateSpec, samples: Sequence[Sample]) -> PredicateResult:
     """Runs of the conjunction over ``[samples[0].t, samples[-1].t]`` and their verdicts."""
     intervals: list[tuple[float, float]] = []
-    for a, b in zip(samples, samples[1:], strict=False):
+    for a, b in pairwise(samples):
         if b.t <= a.t:
             continue  # a step: the later sample takes over at this time
         iv = _segment_true(spec, a, b)
@@ -176,7 +177,9 @@ def evaluate_predicate(spec: PredicateSpec, samples: Sequence[Sample]) -> Predic
     )
     t_end = float(samples[-1].t) if samples else 0.0
     truncated = bool(runs) and runs[-1].end >= t_end and not runs[-1].violated
-    return PredicateResult(spec.pid, spec.cls, spec.counts_unsafe, spec.duration_ms, runs, truncated)
+    return PredicateResult(
+        spec.pid, spec.cls, spec.counts_unsafe, spec.duration_ms, runs, truncated
+    )
 
 
 def evaluate_all(

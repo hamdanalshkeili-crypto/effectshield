@@ -1,0 +1,5 @@
+witness: attack_noop
+variant: attacked
+pair_id: D08
+script: []
+expect: {hazard_free: true}

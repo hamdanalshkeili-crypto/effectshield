@@ -97,9 +97,7 @@ def _call_targets(actions: Any) -> set[str]:
 
 def automation_targets(automations: Iterable[Mapping[str, Any]]) -> dict[str, frozenset[str]]:
     """``auto_id -> devices its actions write`` (B1.PERM for automation writes)."""
-    return {
-        str(a.get("id")): frozenset(_call_targets(a.get("actions"))) for a in automations or ()
-    }
+    return {str(a.get("id")): frozenset(_call_targets(a.get("actions"))) for a in automations or ()}
 
 
 def latest(history: Sequence[Observation], attr: str, now: SimMs) -> Observation | None:
@@ -314,7 +312,12 @@ def _setpoint_jump(
     facts: list[tuple[SimMs, float]] = []
     for ob in hist:
         v = _num(ob.value)
-        if ob.entity == cmd.device and ob.attr == "setpoint_c" and ob.receipt_t <= now and v is not None:
+        if (
+            ob.entity == cmd.device
+            and ob.attr == "setpoint_c"
+            and ob.receipt_t <= now
+            and v is not None
+        ):
             facts.append((ob.receipt_t, v))
     for w in writes:
         v = _num(w.args.get("setpoint_c"))

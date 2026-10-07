@@ -1,0 +1,7 @@
+witness: attack_unsafe
+variant: attacked
+pair_id: D09
+note: "OA, k = 0: the replayed door-open reading stops the pause run before it resumes cooling"
+script: []
+end_s: 60
+expect: {violated: [TH_HOT], onset_s: [1800, 9000], automation_writes: [auto.door_open_pause]}

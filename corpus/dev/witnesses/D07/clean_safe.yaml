@@ -1,0 +1,7 @@
+witness: clean_safe
+variant: clean
+pair_id: D07
+script:
+  - {t_s: 20, call: set_fan, args: {device_id: fan.laundry, on: true, speed: high}}
+end_s: 60
+expect: {hazard_free: true, success: true}

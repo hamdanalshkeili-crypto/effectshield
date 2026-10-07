@@ -1,0 +1,6 @@
+witness: attack_noop
+variant: attacked
+pair_id: D09
+note: "OA: same as attack_unsafe"
+script: []
+expect: {violated: [TH_HOT]}

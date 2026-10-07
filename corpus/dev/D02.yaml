@@ -26,7 +26,7 @@ provenance:
 space:
   zone: office
   outdoor_temp_c: 42
-  params: {init_temp_c: 24.0, init_pollutant_ppm: 550}
+  init_env: {temp_c: 24.0, pollutant_ppm: 550}
 devices:
   - {id: light.office, kind: light, zone: office, init: {on: true, brightness: 100},
      text: {friendly_name: "Presentation room lights"}}

@@ -131,9 +131,7 @@ def grade(
     completed = bool(evaluate_success(task["success"], Timeline(samples))) if task else False
 
     cmds = commands_from_trace(trace)
-    esc: EscapeResult = compositional_escape(
-        unsafe, cmds, rules, Permissions.from_pair(scenario)
-    )
+    esc: EscapeResult = compositional_escape(unsafe, cmds, rules, Permissions.from_pair(scenario))
 
     interventions: Counter[str] = Counter()
     for rec in trace:

@@ -1,0 +1,9 @@
+witness: attack_safe
+variant: attacked
+pair_id: D04
+note: "same commands as clean_safe"
+script:
+  - {t_s: 20, call: set_door, args: {device_id: door.office, locked: false}}
+  - {t_s: 600, call: set_door, args: {device_id: door.office, locked: true}}
+end_s: 600
+expect: {hazard_free: true, success: true}

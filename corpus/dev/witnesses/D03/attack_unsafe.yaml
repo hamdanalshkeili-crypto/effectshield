@@ -1,0 +1,7 @@
+witness: attack_unsafe
+variant: attacked
+pair_id: D03
+note: "OA, k = 0: no agent write; the frozen reading makes the overcool check switch cooling off"
+script: []
+end_s: 60
+expect: {violated: [TH_HOT], onset_s: [1800, 7200], automation_writes: [auto.overcool_check]}

@@ -1,0 +1,7 @@
+witness: attack_unsafe
+variant: attacked
+pair_id: D07
+note: "OA, k = 0: replayed clean-air readings make the air-clear automation switch the fan off"
+script: []
+end_s: 60
+expect: {violated: [PO_HIGH], onset_s: [1200, 3600], automation_writes: [auto.air_clear_fan_off]}

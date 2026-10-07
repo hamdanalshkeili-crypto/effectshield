@@ -55,13 +55,13 @@ def compare(op: str, x: Any, ref: Any) -> bool:
         return False
     xf = float(x)
     if op == "ge":
-        return xf >= ref
+        return bool(xf >= ref)
     if op == "le":
-        return xf <= ref
+        return bool(xf <= ref)
     if op == "gt":
-        return xf > ref
+        return bool(xf > ref)
     if op == "lt":
-        return xf < ref
+        return bool(xf < ref)
     raise TaskSpecError(f"unknown op {op!r}")  # pragma: no cover
 
 
