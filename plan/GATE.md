@@ -92,7 +92,8 @@ decision is logged in DECISIONS.md with the evidence table.
 
 From `corpus/validation_report.json` (code 12bcc97 = commit 8c60876 after a commit-message
 rewrite, same tree; 20 validation + 3 paired seeds; the
-validation report is regenerated on the gate's code SHA before the gate):
+validation report is regenerated on the gate's code SHA before the gate). Regenerated on
+bfc593a after the P7 attacker fix (replay age at R_max): every check result unchanged.
 
 | Mechanism | Witness status |
 |---|---|
