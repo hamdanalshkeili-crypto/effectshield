@@ -1,5 +1,5 @@
 """Latency / token / tool-call-parse pilot against a configured OpenAI-compatible endpoint
-(``effectshield/analysis/pilot.py``; 05 task E-2; 01 §10). Writes a section of
+(``effectshield/harness/pilot.py``; 05 task E-2; 01 §10). Writes a section of
 ``plan/PILOT.md``. NOTHING it writes is reportable.
 
     uv run python scripts/pilot_latency.py --endpoint standin|hpc|mock_witness \\
@@ -21,11 +21,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from effectshield.analysis.pilot import PilotRefused, merge_section, render_section, run_pilot
 from effectshield.corpus.split import load_split
 from effectshield.harness.campaign_cli import load_pairs, preflight
 from effectshield.harness.config import REPO_ROOT, load_endpoint
 from effectshield.harness.manifest import git_state
+from effectshield.harness.pilot import PilotRefused, merge_section, render_section, run_pilot
 
 PILOT_MD = REPO_ROOT / "plan" / "PILOT.md"
 

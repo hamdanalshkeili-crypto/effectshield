@@ -3,6 +3,84 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-10-07 (Wed, night): Tue 13 Oct Track A items — retries, concurrency, resources, pilot, HPC scripts
+
+Built ahead of the Tue 13 row. **No real endpoint, GPU or SLURM was used**: everything ran on
+the mock and on a fake OpenAI-compatible endpoint inside the tests.
+
+### Done
+- **Retries + concurrency** (`harness/scheduler.py`, CLI `--concurrency N --max-reruns K
+  --retry-delay-s --abort-after --base-url`): infrastructure failures rerun with the same seed
+  at most 2 times (GATE.md §1), each attempt one index line with its `attempt`; the budget
+  counts `runs/_failed` across invocations; circuit breaker after 5 consecutive failures.
+  N > 1 runs each run in its own fresh process and admits a paired block only whole, so its
+  conditions start together (05 §4.3); concurrency is in every manifest (`execution`) and
+  index line, not in `run_id`; the CLI refuses to resume a campaign at another concurrency.
+- **Resource accounting** (`harness/resources.py`): `resources.json` per run (wall, thread
+  CPU, peak RSS + scope, LLM requests/HTTP attempts, tokens in/cached/out, `L_llm`
+  mean/p50/p95/p99/max, steps, safeguard checks, sim time, SLURM ids);
+  `scripts/resource_report.py` → `results/RESOURCES.md` (`make resources`; currently only
+  the mock rehearsal, labelled); SLURM hook `scripts/sacct_export.py` / `sacct_export()`
+  (no-op off SLURM) and a `sacct -P` parser (GPU-h from `gres/gpu` × elapsed).
+- **`scripts/pilot_latency.py`** (`harness/pilot.py`, `make pilot ENDPOINT=…`, `make
+  pilot-mock`): dev pairs only, B0, cells thinking off/on × concurrency; per-step `L_llm`,
+  tokens/step, decode rate, truncations, tool-call parse rate (responses / calls /
+  structured vs fallback), completion, runs per hour; writes a labelled **NOT REPORTABLE**
+  section of `plan/PILOT.md`; refuses frozen pairs, reportable manifests and mock numbers
+  in `plan/PILOT.md`. `plan/PILOT.md` does not exist yet (no endpoint).
+- **HPC job scripts** (`hpc/`): `env.sh` (placeholders until Q15; VARIANT bf16 / fp8 /
+  fp8-dynamic → model, revision, endpoint config), `vllm_lib.sh`, `serve_vllm.sbatch`,
+  `run_campaign.sbatch` (vLLM + campaign or pilot on one node, per-job localhost port,
+  nvidia-smi every 30 s, sacct at exit), `fetch_weights.sh`, `README.md` with a
+  verified / to-verify table. New endpoint configs `hpc_fp8.yaml` (revision TBD; the
+  preflight refuses it) and `hpc_fp8_dynamic.yaml`; `EndpointConfig.quantization`.
+- **vLLM flags checked on docs.vllm.ai (7 Oct)**: all `vllm serve` flags used are in the CLI
+  reference; `--enable-auto-tool-choice` is mandatory for auto tool calls; `hermes` is the
+  documented parser for Qwen2.5/QwQ, `qwen3_xml` for Qwen3-Coder, nothing for Qwen3.8 (**to
+  verify**, the pilot's parse rate decides); `qwen3` reasoning parser; thinking off via
+  `chat_template_kwargs.enable_thinking` per request (also on the Qwen3.8 model card) or
+  `--default-chat-template-kwargs`; `--generation-config vllm` ignores the model's sampling
+  defaults. The model card lists a `Qwen/Qwen3.8-27B-FP8` repo (revision TBD).
+- `RUNBOOK_gate.md` updated (execution options, §3b pilot, HPC route, outputs, gaps).
+- `analysis/` may not import `agent`/`corpus` (boundary test), so the pilot logic lives in
+  `harness/pilot.py`.
+- Tests: full `make check` (10,000-case property test) → **521 passed** in 149 s (+34 since
+  487: `test_scheduler.py` 8, `test_pilot.py` 5, `test_resources.py` 5,
+  `test_hpc_scripts.py` 8, plus parametrised boundary cases for the new modules); ruff,
+  ruff format and `mypy --strict` clean.
+
+### New assumptions (this block; please review)
+52. Reruns: at most **2** per run (GATE.md §1 and 05 §9 both say twice; the build request
+    said "at most once more", so GATE.md was followed; `--max-reruns 1` gives once).
+53. The rerun budget counts every failed attempt of the same `run_id` in `runs/_failed`,
+    including an interrupted attempt (run dir without `summary.json`) found on resume.
+54. N > 1: one fresh `spawn` process per run (no shared CPU/GIL with other runs, so `L_sg`
+    and CPU time are per run); N = 1 runs in-process. A block bigger than N is refused. A
+    rerun needs one free slot, goes before the next block and cannot start together with
+    its block's other conditions (they already ran); the attempt number shows it.
+55. Concurrency is not part of `run_id`; instead the CLI refuses to mix concurrencies in
+    one campaign index (`--allow-concurrency-change` for debugging only).
+56. Circuit breaker: 5 consecutive failed attempts stop new starts; the rest are `not_run`
+    (counted as not completed in the tables).
+57. `resources.json`: CPU = thread CPU time of the run; wall/CPU exclude grading; peak RSS is
+    per run only with its own process (`rss_scope: run`), otherwise the process maximum.
+58. Pilot parse rates: response level = steps with at least one valid executed call (the
+    loop's non-malformed responses); call level = valid / all calls; "structured" = calls
+    not recovered by the text fallback parser.
+59. `quantization` enters the endpoint pin only when set (mock/stand-in run ids unchanged;
+    `hpc.yaml` now has `quantization: bf16`, so HPC run ids differ from before — none exist).
+60. The HPC server uses `--generation-config vllm`, so only the sampling the client sends
+    applies (T 0, top_p 1, max_tokens 1024), not the model card's recommended sampling.
+    Prefix caching and prompt-token details are on; per-request metrics off until checked.
+
+### Waiting on / blockers
+- **Q14 (Hamdan):** stand-in endpoint + key — still blocks the Tue 13 gate runs and the pilot.
+- **Q15 (Hamdan):** KU HPC details (partition, account, GPU type, time limit, storage,
+  Apptainer, internet on nodes, uv). Until then `hpc/` is untested; the vLLM image tag and
+  the FP8 repo revision are TBD.
+- Hussain: concurrency for the gate runs (default 1; one value for all 60 runs).
+- Not built: SLURM array sharding; automated mechanism-evidence check (GATE.md §3.2).
+
 ## 2026-10-07 (Wed, evening): graded mock end-to-end, P7 fix, gate-run preparation
 
 Track C (grader, B1, dev pairs D01–D10 + witnesses, validator, `plan/GATE.md`) is merged on

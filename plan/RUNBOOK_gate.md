@@ -52,8 +52,8 @@ variable:
 | Stand-in (OpenAI-compatible, Q14) | `configs/endpoints/standin.yaml` | `export EFFECTSHIELD_STANDIN_API_KEY=...` (the variable named by `api_key_env`; rename it in the config if you prefer e.g. `OPENAI_API_KEY`) | `uv run python scripts/run_campaign.py configs/campaigns/dev_b0_gate.yaml --table runs/dev_b0_gate.md` | `dev_b0_gate` |
 | KU HPC (vLLM on the node, localhost) | `configs/endpoints/hpc.yaml` (`api_key_env: null`; FP8: `hpc_fp8.yaml`, `hpc_fp8_dynamic.yaml`) | none: `hpc/run_campaign.sbatch` starts vLLM serving `effectshield-llm` on a per-job localhost port and passes `--base-url` (see `hpc/README.md`) | `sbatch … --export=ALL,CAMPAIGN=configs/campaigns/dev_b0_gate.yaml,CONCURRENCY=1 hpc/run_campaign.sbatch` | `dev_b0_gate-hpc` (`-hpc_fp8`, …) |
 
-Sampling (temperature 0, top_p 1, max_tokens 1024), thinking OFF (00 C17), timeout 180 s and
-2 HTTP retries (backoff 2 s, 4 s) come from the endpoint config and enter every `run_id`.
+Sampling (temperature 0, top_p 1, max_tokens 1024) and thinking OFF (00 C17) enter every `run_id`;
+the timeout (180 s) and 2 HTTP retries (backoff 2 s, 4 s) also come from the endpoint config.
 
 ### Execution options (added Wed 7 Oct, `harness/scheduler.py`)
 

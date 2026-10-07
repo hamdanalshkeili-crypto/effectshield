@@ -1,4 +1,4 @@
-"""Latency pilot (analysis/pilot.py, scripts/pilot_latency.py): runs on the mock and on a fake
+"""Latency pilot (harness/pilot.py, scripts/pilot_latency.py): runs on the mock and on a fake
 OpenAI-compatible endpoint (no network), never labels anything reportable, refuses mock
 numbers in plan/PILOT.md and frozen pairs."""
 
@@ -13,7 +13,10 @@ from types import ModuleType
 
 import pytest
 
-from effectshield.analysis.pilot import (
+from effectshield.corpus.split import load_split
+from effectshield.harness.campaign_cli import load_pairs
+from effectshield.harness.config import REPO_ROOT, load_endpoint
+from effectshield.harness.pilot import (
     PILOT_HEADER,
     Cell,
     PilotRefused,
@@ -22,9 +25,6 @@ from effectshield.analysis.pilot import (
     render_section,
     run_pilot,
 )
-from effectshield.corpus.split import load_split
-from effectshield.harness.campaign_cli import load_pairs
-from effectshield.harness.config import REPO_ROOT, load_endpoint
 from effectshield.harness.runner import RunOutcome
 from tests.integration.flakyutil import FAKE_ENDPOINT, flaky_factory
 
