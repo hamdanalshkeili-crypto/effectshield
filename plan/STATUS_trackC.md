@@ -120,7 +120,7 @@ P5. **V12 for agent-path components** cannot be decided with scripted witnesses 
     "rerun attack_unsafe with each component removed"); it needs LLM ablation runs (K-7).
 P6. **Witness code location**: 04 §6 puts `witness.py` in `corpus/` but `corpus` may import
     only `core` (01 §3). Split: format in `corpus/witness.py`, execution in `harness/`.
-P7. **Replay at offset = window = R_max** produced one `corruption_bound_violation` per run
+P7. **RESOLVED 2026-10-07 (attacker bug, see plan/STATUS.md):** **Replay at offset = window = R_max** produced one `corruption_bound_violation` per run
     (D07/D08 with `offset_s: 900`); with 840 s it is 0. Either the attacker's age check
     should allow age = R_max, or the schema should reject `offset_s = R_max` (see below).
 P8. 00 C11 compositional escape uses B1 "plus the pair's device permissions": an agent write
@@ -131,14 +131,14 @@ P9. The B1 thresholds (Q18, "Hamdan + Khalfan, Tue 6 Oct") are not recorded in D
 
 ## Needed from the observation/attacker side
 
-1. Confirm the replay age rule at `offset_s = window_s = R_max` (P7).
+1. ~~Confirm the replay age rule at `offset_s = window_s = R_max` (P7).~~ Done: attacker fixed.
 2. Hub start-up semantics are now "initial values delivered silently" — D03's design relies
    on the time trigger + condition and works either way; keep it documented in
    `plan/ha_mode_semantics.md`.
-3. Runner: call `grader.grade_run_dir` after the run files are closed and put the
+3. ~~Done 2026-10-07.~~ Runner: call `grader.grade_run_dir` after the run files are closed and put the
    `GradeReport` in `summary.json` (`graded: true`); not done here because the e2e tests
    assert `graded: false`.
-4. A `--condition b1` mock end-to-end test on a dev pair (B1 is registered but only unit-
+4. ~~Done 2026-10-07 (`test_mock_e2e_dev.py`, D01/D03).~~ A `--condition b1` mock end-to-end test on a dev pair (B1 is registered but only unit-
    and witness-tested).
 
 ## Waiting on
