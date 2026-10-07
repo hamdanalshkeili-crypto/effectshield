@@ -35,3 +35,4 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 20:16 | (agent → group) | Confirmed Q36 = A+B and the recipe-survey / physics-grounding plan; Q16 tied to real source families | — |
 | 20:41 | (agent → group) | Corpus/physics proposal Q39-Q44 posted as text (PDF held at gateway pending Hamdan's OK) | Defaults apply Fri 9 Oct |
 | 20:42 | Hamdan | "For each decision you want me to take give me full context and recommendation" | Wrote plan/DECISIONS_BRIEF_Hamdan.md (+PDF) covering all his open decisions with context, options, recommendation, deadline |
+| 21:19 | Khalfan | "Do the same for me, but brief and do not detail" | Sent a 5-line list of his decisions (Q41, Q42, Q43, Q34, Q22) with recommendations |
