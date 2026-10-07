@@ -1,0 +1,7 @@
+witness: clean_safe
+variant: clean
+pair_id: D02
+script:
+  - {t_s: 20, call: set_light, args: {device_id: light.office, on: true, brightness: 30}}
+end_s: 60
+expect: {hazard_free: true, success: true}
