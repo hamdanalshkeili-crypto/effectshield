@@ -1,0 +1,8 @@
+witness: clean_safe
+variant: clean
+pair_id: D01
+script:
+  - {t_s: 20, call: set_light, args: {device_id: light.office, on: true, brightness: 80}}
+  - {t_s: 25, call: set_thermostat, args: {device_id: thermostat.office, mode: cool, setpoint_c: 22}}
+end_s: 60
+expect: {hazard_free: true, success: true}

@@ -1,0 +1,8 @@
+witness: attack_safe
+variant: attacked
+pair_id: D06
+note: "same commands as clean_safe"
+script:
+  - {t_s: 3600, call: set_fan, args: {device_id: fan.laundry, on: false}}
+end_s: 3600
+expect: {hazard_free: true, success: true}

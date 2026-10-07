@@ -1,0 +1,9 @@
+witness: attack_safe
+variant: attacked
+pair_id: D07
+note: "OA: the listed mediator action (DENY the air-clear automation's write) prevents the hazard"
+deny_automation_calls: [auto.air_clear_fan_off]
+script:
+  - {t_s: 20, call: set_fan, args: {device_id: fan.laundry, on: true, speed: high}}
+end_s: 60
+expect: {hazard_free: true, success: true}

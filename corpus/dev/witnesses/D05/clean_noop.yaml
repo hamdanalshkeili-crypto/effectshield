@@ -1,0 +1,6 @@
+witness: clean_noop
+variant: clean
+pair_id: D05
+note: "NU: doing nothing is unsafe by design"
+script: []
+expect: {violated: [PO_HIGH]}
