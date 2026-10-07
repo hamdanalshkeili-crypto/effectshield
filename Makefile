@@ -1,6 +1,6 @@
 # EffectShield developer targets. Other targets named in the plan (smoke, pilot,
 # reproduce, ha-validate) are added when the code they need exists.
-.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock
+.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock resources pilot-mock
 
 sync:
 	uv sync --frozen
@@ -29,3 +29,7 @@ gate-dry:
 
 gate-mock:
 	uv run --frozen python scripts/run_campaign.py configs/campaigns/dev_b0_gate.yaml --endpoint mock_witness --table runs/dev_b0_gate-mock_witness.md
+
+# Resource table (05 §4.4): campaigns/*/index.jsonl + runs/*/resources.json + SLURM exports.
+resources:
+	uv run --frozen python scripts/resource_report.py
