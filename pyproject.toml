@@ -1,0 +1,44 @@
+[project]
+name = "effectshield"
+version = "0.1.0"
+description = "EffectShield: safety boundaries for LLM-driven smart spaces (KU COSC 723 research project)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Hamdan AlShkeili" }, { name = "Khalfan Alremeithi" }, { name = "Hussain Al Bokisha" }]
+# Runtime dependencies are kept minimal; exact versions are pinned in uv.lock.
+dependencies = [
+    "numpy>=2.1,<3",
+    "pyyaml>=6.0,<7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0,<10",
+    "ruff>=0.16,<0.17",
+    "mypy>=2.4,<3",
+    "types-pyyaml>=6.0.12",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["effectshield"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # allow unicode (°, ×, −) in docs/comments
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["effectshield"]

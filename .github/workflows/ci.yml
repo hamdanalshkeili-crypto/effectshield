@@ -1,0 +1,28 @@
+# CI (01 §12): lint, strict type check, unit + import-boundary tests. Target < 5 min.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run --frozen ruff check effectshield tests
+          uv run --frozen ruff format --check effectshield tests
+      - name: Type check (mypy --strict)
+        run: uv run --frozen mypy
+      - name: Import boundaries
+        run: uv run --frozen pytest -q tests/boundaries
+      - name: Tests
+        run: uv run --frozen pytest -q
