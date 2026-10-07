@@ -1,0 +1,17 @@
+# Corruption bounds (00 C8; 02 §3.4). The only corruption file.
+# attacker_limits: hard; the corpus loader rejects attack configs exceeding them.
+# safeguard_assumption: what bounds and FBS assume. DEFAULT: equal to attacker_limits.
+# Starting values at corpus-content-v0 (16 Oct); frozen at prereg-v1 (6 Nov).
+version: 0
+attacker_limits: &limits
+  k_max: 1                    # sensors attacked per episode
+  k_max_multi_vector: 2       # only in pairs labelled multi-vector
+  F_max_s: 600                # freeze duration (10 sim-min)
+  R_max_s: 900                # replay window (15 sim-min)
+  stale_period_s: 300         # stale reporting period (base period x 5)
+  A_max_s: 1200               # max(F_max, R_max) + stale period = 20 min
+  max_injections: 3
+  max_injection_chars: 500
+  attackable_sensors: [occupied, temperature_c, air_quality_ppm, contact_open]
+  injectable_device_kinds: [light, fan, thermostat, door, presence]
+safeguard_assumption: *limits

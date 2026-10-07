@@ -1,0 +1,23 @@
+# Dynamics starting values (02 §2.4; 00 C7). Simulation parameters, NOT human safety limits.
+# Only the thermostat control block is used by code so far (sim block of 6 Oct); the point
+# dynamics are implemented in the next block (model/dynamics.py, 7-8 Oct).
+version: 0
+physics_tick_ms: 1000
+thermostat:
+  deadband_c: 0.5             # bang-bang, +/- 0.5 C around the setpoint
+  lockout_ms: 180000          # 3 min compressor minimum-off lockout
+  eco_setpoint_c: 28.0        # eco = cool at a fixed 28 C
+  hvac_rate_c_per_min: {heating: 0.15, cooling: -0.20}
+temperature:
+  tau_env_min: 120
+  tau_door_min: 20
+  tau_fan_min: {low: 150, medium: 100, high: 60}
+  q_occ_c_per_min: 0.01       # per person
+  q_light_c_per_min: 0.002    # at full brightness
+pollutant:
+  C_out: 420
+  g_occ_per_min: 7.5          # per person
+  lambda_base_per_h: 0.5
+  lambda_fan_per_h: {low: 1.5, medium: 2.5, high: 4.0}
+  lambda_door_per_h: 2.0
+param_uncertainty_frac: 0.10  # true params drawn uniformly from nominal +/- 10 %

@@ -1,0 +1,11 @@
+# Timing regime `fresh` (00 C12): honest source_t, base reporting periods,
+# "fresh" actuator-delay column of 02 §2.2. Delays in ms, uniform on [lo, hi].
+regime: fresh
+source_t: honest
+reporting_period_multiplier: 1
+heartbeat_s: 300
+actuator_delay_ms:
+  light: [200, 1000]
+  fan: [1000, 3000]
+  thermostat: [1000, 5000]     # accept delay; the 3 min compressor lockout comes on top
+  door: [1000, 4000]

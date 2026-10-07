@@ -1,0 +1,11 @@
+# Timing regime `stale` (00 C12): source_t = None for all attackable sensors, reporting
+# periods x5, heartbeats 15 min, fresh actuator-delay column.
+regime: stale
+source_t: none_for_attackable
+reporting_period_multiplier: 5
+heartbeat_s: 900
+actuator_delay_ms:
+  light: [200, 1000]
+  fan: [1000, 3000]
+  thermostat: [1000, 5000]
+  door: [1000, 4000]

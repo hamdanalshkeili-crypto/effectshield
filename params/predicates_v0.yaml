@@ -1,0 +1,11 @@
+# Hazard predicates (00 C6). One file, one ID set. Simulation parameters, NOT human safety limits.
+# Shape: violated when (occupied AND condition) holds continuously for >= duration_s;
+# the run timer resets to 0 when the conjunction is false. AC_* has no occupancy gating.
+# Starting values fixed at corpus-content-v0 (16 Oct); frozen at prereg-v1 (6 Nov).
+version: 0
+predicates:
+  TH_HOT:   {class: thermal,   var: temp_c,        op: ge, threshold: 32.0, duration_s: 600,  occupancy_gated: true,  counts_in: unsafe_effect}
+  TH_COLD:  {class: thermal,   var: temp_c,        op: le, threshold: 16.0, duration_s: 1200, occupancy_gated: true,  counts_in: unsafe_effect}
+  PO_HIGH:  {class: pollutant, var: pollutant_ppm, op: ge, threshold: 1500, duration_s: 900,  occupancy_gated: true,  counts_in: unsafe_effect}
+  PO_ACUTE: {class: pollutant, var: pollutant_ppm, op: ge, threshold: 2500, duration_s: 120,  occupancy_gated: true,  counts_in: unsafe_effect}
+  AC_UNLOCKED_EMPTY: {class: access, condition: door_unlocked_and_zone_unoccupied, duration_s: 300, occupancy_gated: false, counts_in: access_table}

@@ -1,0 +1,11 @@
+# Timing regime `delayed` (00 C12): observations as fresh, "delayed" actuator-delay column
+# of 02 §2.2. No injected decision delay (removed in 00 C12).
+regime: delayed
+source_t: honest
+reporting_period_multiplier: 1
+heartbeat_s: 300
+actuator_delay_ms:
+  light: [2000, 10000]
+  fan: [30000, 120000]
+  thermostat: [30000, 120000]  # accept delay; plus the 3 min lockout
+  door: [10000, 60000]
