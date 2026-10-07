@@ -20,3 +20,9 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 19:17 | Hamdan | "@SEDR share it on my behalf" (the plan page) | Agent can't change claude.ai sharing; 19:19 replied with how to share; offered Hamdan a secret-gist alternative in session |
 | 19:19 | Hussain | Share the plan as a file instead of a link | PDF made (plan/EffectShield_Plan_v1.pdf); sent to group 19:27 |
 | 19:20 | Hamdan | "share as pdf" | Same; gateway needs the plan folder shared to attach files |
+
+## 2026-10-07
+| Time | Member | Said (summary) | Agent action |
+|---|---|---|---|
+| 15:26 | Khalfan | Q17: approves the corpus design with changes: mixed-vector pairs (F03, F08, F12, F17, F20, F23) need a causal role per component; F08/F23 OA clarity (k=0 means agent off the causal path); exact k for F23; name the two writes in F04/F13 and check with V5; families must be real source/template families, not rooms; D10 time-triggered automation needs a demonstrated attack role; check D09 door contact exists in 00 C7; keep access unsafe in validation; PG only after licence check; final MS/AM/CE from V5-V7. Also "Q10, Q21, Q32 approved" (Q10 probably means Q19) | All applied in plan/sections/04_corpus_attacks.md v1.1 (new checks V12, V13; F04/F13/F08/F23/D10 rows; family rule). D09 confirmed (door contact is in C7 and C8). Asked him to confirm Q10 means Q19 |
+| 15:26-15:27 | Hamdan | Light-hearted reaction to Khalfan's review ("who helped you", "big words") | none |

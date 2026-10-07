@@ -23,3 +23,5 @@ Format: date | who decided | what | why | source
 | 2026-10-04 | Hamdan | Plan v1 approved for the group; summary + overview page link posted; group questions Q16, Q17, Q19, Q21, Q32 sent | — | Hamdan in session |
 | 2026-10-04 | Hamdan | Agent sends DavorProject messages (incl. artifact links) without asking Hamdan first | "dont ask for my approval in future just send" | Hamdan in session |
 | 2026-10-04 | Hamdan | Gateway may send file attachments to DavorProject from effectshield (gateway checks each file); plan folder shared with gateway | Group prefers files over private links | Confirmed by Hamdan in gateway session, reported 19:27 |
+| 2026-10-07 | Khalfan (corpus lead) | Q17: corpus design approved with changes (see FEEDBACK 2026-10-07); applied as 04_corpus_attacks.md v1.1. Bootstrap families = real source/template families, not rooms | Validity of claims and clusters | WhatsApp 07/10 15:26 Khalfan |
+| 2026-10-07 | Khalfan | Q21 (hazard thresholds) and Q32 (check roles) approved by Khalfan; Hussain and Hamdan still to confirm | — | WhatsApp 07/10 15:26 Khalfan |
