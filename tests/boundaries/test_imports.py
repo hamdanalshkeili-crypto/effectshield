@@ -19,13 +19,13 @@ ALLOWED: dict[str, set[str] | None] = {
     "core": set(),
     "model": {"core"},
     "sim": {"core", "model"},
-    "observe": {"core", "sim"},
+    "observe": {"core", "model", "sim"},  # model: pure (corruption limits), see STATUS
     "belief": {"core", "model", "observe"},  # observe types only; attacker banned below
     "mediator": {"core", "model", "belief"},
     "safeguards": {"core", "model", "belief"},
     "agent": {"core"},
     "grader": {"core", "model", "sim"},
-    "corpus": {"core"},
+    "corpus": {"core", "model"},  # model: pure (automation subset, corruption limits)
     "harness": None,
     "analysis": {"core", "harness"},
     "ha_validation": {"core", "model", "sim", "corpus"},

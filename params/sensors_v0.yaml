@@ -1,0 +1,16 @@
+# Sensor reporting and noise (02 §3.1; 00 C8, C12). Simulation parameters, NOT device specs.
+# Used by effectshield/observe/channel.py. Starting values at corpus-content-v0 (16 Oct);
+# frozen at prereg-v1 (6 Nov).
+#
+# Sensors are polled at every 1 s physics tick and at every input change (phase 2).
+# Numeric sensors report every `period_s` (x reporting_period_multiplier of the timing
+# regime: x5 in `stale`) or as soon as the true value has moved by >= `report_threshold`
+# since the last report. Boolean sensors report on change plus a heartbeat (heartbeat_s of
+# the timing regime: 300 s, or 900 s in `stale`). Noise is added to reported numeric values
+# only, N(0, noise_sd), keyed by (sensor, sample time) in the `sensor_noise` stream.
+version: 0
+sensors:
+  temperature_c:   {period_s: 60, report_threshold: 0.3, noise_sd: 0.1}
+  air_quality_ppm: {period_s: 60, report_threshold: 50.0, noise_sd: 15.0}
+  occupied:        {heartbeat: true}
+  contact_open:    {heartbeat: true}
