@@ -1,6 +1,6 @@
-# EffectShield developer targets. Other targets named in the plan (smoke, pilot,
-# reproduce, ha-validate) are added when the code they need exists.
-.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock resources pilot-mock
+# EffectShield developer targets. Other targets named in the plan (smoke, reproduce,
+# ha-validate) are added when the code they need exists.
+.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock resources pilot pilot-mock
 
 sync:
 	uv sync --frozen
@@ -33,3 +33,11 @@ gate-mock:
 # Resource table (05 §4.4): campaigns/*/index.jsonl + runs/*/resources.json + SLURM exports.
 resources:
 	uv run --frozen python scripts/resource_report.py
+
+# Latency pilot (scripts/pilot_latency.py; NOT REPORTABLE). ENDPOINT=standin|hpc writes a
+# section of plan/PILOT.md; pilot-mock is the plumbing check (runs/_pilot/PILOT_mock.md).
+pilot:
+	uv run --frozen python scripts/pilot_latency.py --endpoint $(ENDPOINT)
+
+pilot-mock:
+	uv run --frozen python scripts/pilot_latency.py --endpoint mock_witness --pairs D01,D03 --allow-dirty
