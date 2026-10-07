@@ -1,10 +1,13 @@
 """The simulated world: clock, event queue, true state, actuators (02 §2.1-2.3).
 
-What exists in this block (6 Oct): the event loop with the 9-phase order, 1 s physics ticks
-(environment integration is a pluggable hook until ``model/dynamics.py`` point dynamics land
-on 7-8 Oct), thermostat control with deadband and lockout, the command lifecycle with the
-commit point, keyed actuator delays, uncommitted (scheduled) automation calls and their
-cancellation. Sensors/observations, the automation engine and the mediator plug in through
+Contents: the event loop with the 9-phase order; 1 s physics ticks (``physics=``, e.g.
+``sim.physics.point_physics``; the environment is also integrated up to every input change,
+i.e. before each actuator effect and exogenous change, so inputs are exactly piecewise
+constant); thermostat control with deadband and lockout; the exogenous timeline (occupancy,
+pollutant sources, door opening, presence reading; ``sim/exogenous.py``); the command
+lifecycle with the commit point; keyed actuator delays; uncommitted (scheduled) automation
+calls and their cancellation (with listeners, so the automation engine learns about
+mediator cancellations). Sensors/observations and the mediator plug in through
 ``on(phase, handler)`` and ``automation_call_handler``.
 
 The world never decides whether a command is safe; the mediator does. Without a mediator,
@@ -38,18 +41,23 @@ from effectshield.sim.devices import (
     with_thermostat_control,
 )
 from effectshield.sim.events import Event, EventQueue, Phase
+from effectshield.sim.exogenous import ExoChange, ExogenousTimeline
 
 PHYSICS_TICK_KIND = "physics_tick"
 UNCOMMITTED_CALL_KIND = "automation_call"
+EXOGENOUS_KIND = "exogenous"
 
 LogFn = Callable[[SimMs, str, Mapping[str, Any]], object]
 Handler = Callable[["World", Event], None]
 PhysicsFn = Callable[[TrueState, SimMs], Mapping[str, float]]
-"""``physics(state, dt_ms) -> new env``: integrate the environment over ``dt_ms``."""
+"""``physics(state, dt_ms) -> new env``: integrate the environment over ``dt_ms`` from
+``state`` (``state.t`` is the start of the interval) with the inputs held by ``state``."""
+CancelListener = Callable[[str, str, list[str]], None]
+"""``listener(run_id, reason, cancelled_cmd_ids)`` after ``World.cancel_run``."""
 
 
 def hold_env(state: TrueState, dt_ms: SimMs) -> Mapping[str, float]:
-    """Placeholder physics: environment held constant (point dynamics come 7-8 Oct)."""
+    """Physics that holds the environment constant (tests of non-physical semantics)."""
     return state.env
 
 
@@ -80,6 +88,7 @@ class World:
         log: LogFn | None = None,
         log_grader_only: LogFn | None = None,
         start: SimMs = 0,
+        exogenous: ExogenousTimeline | None = None,
     ) -> None:
         devs = {d.device_id: d for d in devices}
         self.clock = Clock(start)
@@ -99,6 +108,12 @@ class World:
             self.queue, self.ledger, delays, seeds, {d: s.kind for d, s in devs.items()}
         )
         self.automation_call_handler: Callable[[World, Command], None] = _pass_through
+        self._cancel_listeners: list[CancelListener] = []
+        self.exogenous = exogenous
+        self.presence: dict[str, bool] = {}
+        """True PIR reading per zone (hold-off applied); sampled by the observation channel."""
+        if exogenous is not None:
+            self._init_exogenous(exogenous)
         self.queue.push(start, Phase.PHYSICS_TICK, PHYSICS_TICK_KIND)
 
     # ----------------------------------------------------------------- read access
@@ -117,6 +132,10 @@ class World:
     def _trace(self, kind: str, data: Mapping[str, Any]) -> None:
         if self._log is not None:
             self._log(self.now, kind, data)
+
+    def trace(self, kind: str, data: Mapping[str, Any]) -> None:
+        """Write a trace record at the current time (used by the automation engine)."""
+        self._trace(kind, data)
 
     def _sample_true_state(self) -> None:
         if self._log_go is not None:
@@ -149,17 +168,29 @@ class World:
             self._physics_tick()
         elif ev.kind == ACTUATOR_EFFECT_KIND:
             self._actuator_effect(str(ev.payload))
+        elif ev.kind == EXOGENOUS_KIND:
+            self._exogenous_change(ev.payload)
         elif ev.kind == UNCOMMITTED_CALL_KIND:
             sched = self._scheduled.pop(str(ev.payload))
             self.automation_call_handler(self, sched.cmd)
         for h in self._handlers[ev.phase]:
             h(self, ev)
 
+    def _integrate_to(self, t: SimMs) -> None:
+        """Integrate the environment from the last integration time up to ``t``."""
+        dt = t - self._last_physics_t
+        if dt > 0:
+            start = TrueState(
+                self._last_physics_t, self._state.devices, self._state.env, self._state.occupancy
+            )
+            env = self._physics(start, dt)
+            self._state = TrueState(t, self._state.devices, env, self._state.occupancy)
+        self._last_physics_t = t
+
     def _physics_tick(self) -> None:
         t = self.now
-        dt = t - self._last_physics_t
-        env = self._physics(self._state, dt) if dt > 0 else self._state.env
-        self._last_physics_t = t
+        self._integrate_to(t)
+        env = self._state.env
         devs = dict(self._state.devices)
         temp = float(env.get("temp_c", 0.0))
         for did, dev in devs.items():
@@ -174,6 +205,7 @@ class World:
         self.queue.push(t + self._tick_ms, Phase.PHYSICS_TICK, PHYSICS_TICK_KIND)
 
     def _actuator_effect(self, cmd_id: str) -> None:
+        self._integrate_to(self.now)
         rec = self.ledger.transition(cmd_id, CmdStatus.EFFECTIVE, self.now)
         cmd = rec.cmd
         dev = self._state.devices[cmd.device]
@@ -187,6 +219,51 @@ class World:
         devs[cmd.device] = new
         self._state = TrueState(self.now, devs, self._state.env, self._state.occupancy)
         self._trace("cmd_effective", {"cmd_id": cmd_id, "device": cmd.device})
+        self._sample_true_state()
+
+    # ----------------------------------------------------------------- exogenous
+
+    def _init_exogenous(self, exo: ExogenousTimeline) -> None:
+        t0 = self.now
+        vals = exo.at(t0)
+        env = dict(self._state.env)
+        env["g_src_per_min"] = vals["g_src_per_min"]
+        occ = dict(self._state.occupancy)
+        occ[exo.zone] = int(vals["n_occ"])
+        devs = dict(self._state.devices)
+        for did, dev in devs.items():
+            if dev.kind is DeviceKind.DOOR:
+                devs[did] = dev.with_attrs(open=vals["door_open"] > 0)
+        self.presence[exo.zone] = vals["presence"] > 0
+        self._state = TrueState(t0, devs, env, occ)
+        for c in exo.changes():
+            if c.t_ms > t0:
+                self.queue.push(c.t_ms, Phase.PHYSICS_TICK, EXOGENOUS_KIND, c)
+
+    def _exogenous_change(self, c: ExoChange) -> None:
+        assert self.exogenous is not None
+        zone = self.exogenous.zone
+        if c.var == "presence":
+            self.presence[zone] = c.value > 0
+            return
+        self._integrate_to(self.now)
+        st = self._state
+        if c.var == "n_occ":
+            occ = dict(st.occupancy)
+            occ[zone] = int(c.value)
+            self._state = TrueState(self.now, st.devices, st.env, occ)
+        elif c.var == "g_src_per_min":
+            env = dict(st.env)
+            env["g_src_per_min"] = c.value
+            self._state = TrueState(self.now, st.devices, env, st.occupancy)
+        elif c.var == "door_open":
+            devs = dict(st.devices)
+            for did, dev in devs.items():
+                if dev.kind is DeviceKind.DOOR:
+                    devs[did] = dev.with_attrs(open=c.value > 0)
+            self._state = TrueState(self.now, devs, st.env, st.occupancy)
+        else:  # pragma: no cover - ExogenousTimeline only produces the vars above
+            raise ValueError(f"unknown exogenous var {c.var!r}")
         self._sample_true_state()
 
     # ----------------------------------------------------------------- commands
@@ -224,6 +301,10 @@ class World:
         ev = self.schedule(at, Phase.AUTOMATION_STEP, UNCOMMITTED_CALL_KIND, cmd.cmd_id)
         self._scheduled[cmd.cmd_id] = _Scheduled(cmd, run[1], ev)
 
+    def add_cancel_listener(self, listener: CancelListener) -> None:
+        """Called after every ``cancel_run`` (also when nothing was left to cancel)."""
+        self._cancel_listeners.append(listener)
+
     def uncommitted_steps(self, run_id: str | None = None) -> list[Command]:
         return [s.cmd for s in self._scheduled.values() if run_id in (None, s.run_id)]
 
@@ -249,6 +330,8 @@ class World:
                 dropped.append(rec.cmd.cmd_id)
         for cmd_id in dropped:
             self._trace("pending_cancelled", {"cmd_id": cmd_id, "run_id": run_id, "reason": reason})
+        for listener in self._cancel_listeners:
+            listener(run_id, reason, dropped)
         return dropped
 
     def is_committed(self, cmd_id: str) -> bool:

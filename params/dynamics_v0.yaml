@@ -1,6 +1,6 @@
 # Dynamics starting values (02 §2.4; 00 C7). Simulation parameters, NOT human safety limits.
-# Only the thermostat control block is used by code so far (sim block of 6 Oct); the point
-# dynamics are implemented in the next block (model/dynamics.py, 7-8 Oct).
+# Used by effectshield/model/dynamics.py (point dynamics + interval comparison bounds) and
+# effectshield/sim/exogenous.py (occupancy / pollutant-source / door timelines).
 version: 0
 physics_tick_ms: 1000
 thermostat:
@@ -20,4 +20,19 @@ pollutant:
   lambda_base_per_h: 0.5
   lambda_fan_per_h: {low: 1.5, medium: 2.5, high: 4.0}
   lambda_door_per_h: 2.0
-param_uncertainty_frac: 0.10  # true params drawn uniformly from nominal +/- 10 %
+# True params drawn uniformly from nominal +/- 10 % per run (`params` stream). Drawn: every
+# number in temperature/pollutant and thermostat.hvac_rate_c_per_min. Not drawn: deadband,
+# lockout, eco setpoint (control constants) and the exogenous block below.
+param_uncertainty_frac: 0.10
+exogenous:
+  # pollutant source rate names used by a pair's `exogenous.pollutant_sources[].rate`
+  # (02 §2.4: "cooking/aerosol 30 per min"); low/high are agent assumptions (STATUS.md).
+  source_rate_per_min: {low: 15.0, medium: 30.0, high: 60.0}
+  # each timeline edge (arrival, departure, source on/off, door open/close) is shifted by a
+  # uniform integer-ms jitter in [-jitter_s, +jitter_s] from the `occupancy` / `sources`
+  # stream; an edge at t = 0 is never moved (it is the initial state).
+  occupancy_jitter_s: 60
+  source_jitter_s: 60
+  door_jitter_s: 30
+  # PIR-style presence "clear" hold-off, uniform per clearing (02 §2.4: 30 s - 2 min)
+  presence_clear_holdoff_s: [30, 120]
