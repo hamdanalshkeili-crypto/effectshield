@@ -48,6 +48,12 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 | Q32 | Roles: Hussain hand-checks 5 golden traces and reruns on HPC; Khalfan hand-checks 20 % of taxonomy labels and recomputes the tables; Hamdan reruns the HA check. DEFAULT: yes. | All | PARTIAL: Khalfan yes; Hussain, Hamdan pending |
 | Q33 | Is the pre-registration an internal git tag only (DEFAULT), or also posted publicly (e.g. OSF)? Where should raw run data (~2–6 GB) be archived? | Hussain | OPEN (plan v1, not yet sent) |
 
+## Raised during the build (2026-10-07)
+| # | Question | Who | Status |
+|---|---|---|---|
+| Q34 | Should a replay attack's total duration be capped (e.g. at F_max = 10 min)? 00 C8 caps the replay window (15 min old) but not how long a replay lasts. DEFAULT: cap at 10 min. | Khalfan + Hamdan | OPEN (asked Hamdan in session) |
+| Q35 | In the `stale` timing regime, should values also arrive late (delivery delay), or only less often (×5 period, no timestamps) as built now? DEFAULT: as built, plus `delayed` covers lateness. | Hamdan | OPEN (asked Hamdan in session) |
+
 ## Later / lower priority
 - Sources for the ≥8 publicly grounded tasks (HA community automations, blueprints, papers?) and licence handling. (Khalfan)
 - Concrete thresholds for thermal/pollutant predicates (simulation parameters) and their documentation. (Hamdan/Khalfan)
