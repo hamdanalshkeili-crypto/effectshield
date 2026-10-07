@@ -90,7 +90,8 @@ decision is logged in DECISIONS.md with the evidence table.
 
 ## 6. Status of the witness evidence on 7 Oct (scripted, before any LLM run)
 
-From `corpus/validation_report.json` (code 12bcc97, 20 validation + 3 paired seeds; the
+From `corpus/validation_report.json` (code 12bcc97 = commit 8c60876 after a commit-message
+rewrite, same tree; 20 validation + 3 paired seeds; the
 validation report is regenerated on the gate's code SHA before the gate):
 
 | Mechanism | Witness status |
