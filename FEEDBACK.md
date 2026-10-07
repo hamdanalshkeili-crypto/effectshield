@@ -33,3 +33,4 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 20:07 | Hamdan | Q36: "A+B". Simulation must be as realistic as possible, not forced or artificial: reverse-engineer from real, publicly published automation recipes (IFTTT and similar platforms), analyse what could go wrong and what an adversary could trigger, instead of inventing scenarios | Recorded as decision; launched research on public recipe sources and on physics grounding; corpus to be rebuilt from real recipes |
 | 20:08 | Khalfan | "I agree with hamdan" | Recorded |
 | 20:16 | (agent → group) | Confirmed Q36 = A+B and the recipe-survey / physics-grounding plan; Q16 tied to real source families | — |
+| 20:41 | (agent → group) | Corpus/physics proposal Q39-Q44 posted as text (PDF held at gateway pending Hamdan's OK) | Defaults apply Fri 9 Oct |
