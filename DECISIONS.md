@@ -33,3 +33,4 @@ Format: date | who decided | what | why | source
 | 2026-10-07 | Khalfan | Q43 on hold until source licences are verified (V10) | Licence risk | WhatsApp 07/10 21:48 Khalfan |
 | 2026-10-07 | Khalfan (Hamdan still to confirm) | Q34: replay attack duration capped at 10 min; Khalfan asks to update the 15 min limit everywhere (clarification pending) | Symmetric, bounded threat model | WhatsApp 07/10 21:48 Khalfan |
 | 2026-10-07 | Khalfan (Hamdan still to confirm) | Q22: air-quality sensor on the fan device, 1 room + 1 door per scenario (consistent with 00 C7) | — | WhatsApp 07/10 21:48 Khalfan |
+| 2026-10-07 | Khalfan (attacks lead; Hamdan may override) | Q34 final: one 10-min limit: freeze ≤ 10 min, replay readings ≤ 10 min old (R_max 15→10), replay duration ≤ 10 min. A_max becomes max(F,R)+stale period = 15 min | Simpler, symmetric threat model | WhatsApp 07/10 21:51 agent question, 21:52 Khalfan "Yes" |
