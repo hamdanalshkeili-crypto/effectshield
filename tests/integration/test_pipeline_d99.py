@@ -1,5 +1,6 @@
-"""Full mock pipeline on the D99 test pair with automations and an attack (Fri 9 Oct
-acceptance: everything except the grader).
+"""Full mock pipeline on the D99 test pair with automations and an attack: channel, hub and
+automation details (the graded end-to-end acceptance on real dev pairs is
+``test_mock_e2e_dev.py``).
 
 Scripted mock LLM -> agent loop -> mediator(B0, agent_plus_cancel) -> world (point physics,
 true parameters, exogenous timelines, actuator delays) -> observation channel + hub ->

@@ -155,6 +155,10 @@ class RunLogger:
             encoding="utf-8",
         )
 
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
     def close(self) -> None:
         if not self._closed:
             self._trace.close()

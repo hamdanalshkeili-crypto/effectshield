@@ -12,10 +12,16 @@
     hub obs change / automation lifecycle -> mediator.tick (phase 6, RecheckTriggers)
     AgentLoop(task, client, WorldAgentEnv(world, channel, mediator)).run()
     mediator.tick(agent_end); world.advance_to(t_agent_end + tail_ms, capped at max_sim_ms)
-    write runs/<run_id>/{manifest, trace, grader_only, llm, summary, resources}
+    write runs/<run_id>/{manifest, trace, grader_only, llm, resources}; close the logs
+    report = grader.grade_run_dir(run_dir, pair)        # reads the closed files
+    write runs/<run_id>/summary.json (graded: true, grade: GradeReport) -- written last, so
+    a run dir with a summary is complete (resume skips it)
 
-Still missing (plan §6.1): the grader (``summary.json`` has ``graded: false``; Mon 12 Oct)
-and runner-level retries (an infrastructure failure moves the run dir to ``runs/_failed``).
+Every run is ``reportable: false`` in P1. Mock-endpoint runs also carry
+``label: "mock, not results"`` in the manifest and the summary.
+
+Still missing (plan §6.1): runner-level retries (an infrastructure failure moves the run dir
+to ``runs/_failed``; rerun it with the same spec).
 """
 
 from __future__ import annotations
@@ -37,11 +43,13 @@ from effectshield.agent.prompts import PROMPT_VERSION
 from effectshield.core.safeguard_api import MediatorEvent, Policy, Safeguard, ScenarioContext
 from effectshield.core.types import TRACE_SCHEMA_VERSION, SimMs
 from effectshield.corpus.split import Split
+from effectshield.grader.grade import GradeReport, grade_run_dir
 from effectshield.harness.agent_env import WorldAgentEnv
 from effectshield.harness.campaign import Campaign, RunSpec, append_index, check_frozen_guard
 from effectshield.harness.config import REPO_ROOT, load_yaml
 from effectshield.harness.logging import SUMMARY, RunLogger, WallClock
 from effectshield.harness.manifest import git_state, run_id
+from effectshield.harness.mock_scripts import MOCK_LABEL, MOCK_WITNESS, witness_script_for
 from effectshield.harness.ports import RecheckTimer, RecheckTriggers, WorldWritePort
 from effectshield.harness.seeds import RunSeeds, run_seeds
 from effectshield.harness.simsetup import SimBundle, build_sim
@@ -65,11 +73,25 @@ def make_safeguard(condition: str) -> Safeguard:
         raise NotImplementedError(f"safeguard {condition!r} is not built yet") from None
 
 
-def make_client(endpoint: EndpointConfig, root: Path = REPO_ROOT) -> LLMClient:
-    """A fresh client per run (the scripted mock is stateful)."""
+def make_client(
+    endpoint: EndpointConfig,
+    root: Path = REPO_ROOT,
+    *,
+    pair: Mapping[str, Any] | None = None,
+    version: str | None = None,
+) -> LLMClient:
+    """A fresh client per run (the scripted mock is stateful).
+
+    ``mock_script: witness`` derives the script from the pair's witness for ``version``
+    (``harness/mock_scripts.py``); any other value is the path of a ScriptedLLM YAML.
+    """
     if endpoint.kind == "mock":
         if not endpoint.mock_script:
             raise ValueError("mock endpoint needs mock_script")
+        if endpoint.mock_script == MOCK_WITNESS:
+            if pair is None or version is None:
+                raise ValueError("mock_script: witness needs the pair and the version")
+            return ScriptedLLM.from_mapping(witness_script_for(pair, version, root / "corpus"))
         path = Path(endpoint.mock_script)
         return ScriptedLLM.from_mapping(load_yaml(path if path.is_absolute() else root / path))
     return OpenAIChatClient(endpoint)
@@ -167,11 +189,12 @@ def run_single(
         return RunOutcome(rid, run_dir, "skipped")
     if run_dir.exists():  # partial run from a crash: keep it for inspection
         _move_failed(runs_root, run_dir)
-    client = client or make_client(endpoint, root)
+    client = client or make_client(endpoint, root, pair=pair, version=spec.version)
     wall0, cpu0 = time.perf_counter(), time.process_time()
     seeds = run_seeds(spec.pair_id, spec.rep)
     log_kw: dict[str, Any] = {} if wall_clock is None else {"wall_clock": wall_clock}
     lg = RunLogger(run_dir, rid, **log_kw)
+    label = MOCK_LABEL if endpoint.kind == "mock" else None
     sim: SimBundle | None = None
     try:
         lg.trace(0, "run_start", {"run_id": rid, **spec.identity(), "campaign": spec.campaign})
@@ -236,14 +259,15 @@ def run_single(
                 "seeds": _seeds_json(seeds),
                 "code": code,
                 "endpoint": client.describe(),
-                "reportable": False,  # P1: no grader yet, never reportable
+                "reportable": False,  # P1: never reportable (dev, unfrozen prereg)
+                "label": label,
                 "mode": "live",
                 "components": {
                     "observation": "observe.channel (params/sensors_v0.yaml)",
                     "attacker": None if atk is None else "observe.attacker",
                     "automation_engine": "sim.automations",
                     "dynamics": "model.dynamics point (params/dynamics_v0.yaml)",
-                    "grader": None,
+                    "grader": "grader.grade (grade_run_dir)",
                 },
             },
         )
@@ -260,11 +284,17 @@ def run_single(
                 + sum(mediator.stats.verdicts_automation.values()),
             },
         )
+        lg.close()
+        report = grade_run_dir(run_dir, pair)
         lg.write_json(
             "summary.json",
             {
                 "run_id": rid,
-                "graded": False,  # grader lands Mon 12 Oct
+                "reportable": False,
+                "label": label,
+                "graded": True,
+                **outcome_fields(report),
+                "grade": report.to_json(),
                 "attacker": attacker,
                 "agent": result.to_json(),
                 "mediator": mediator.stats.to_json(),
@@ -278,14 +308,29 @@ def run_single(
         )
     except Exception as e:  # infrastructure failure: keep the partial trace (05 §9)
         try:
-            t_err = sim.world.now if sim is not None else 0
-            lg.trace(t_err, "error", {"type": type(e).__name__, "message": str(e)})
+            if not lg.closed:
+                t_err = sim.world.now if sim is not None else 0
+                lg.trace(t_err, "error", {"type": type(e).__name__, "message": str(e)})
         finally:
             lg.close()
         failed = _move_failed(runs_root, run_dir)
         return RunOutcome(rid, failed, "failed", f"{type(e).__name__}: {e}")
     lg.close()
     return RunOutcome(rid, run_dir, "done")
+
+
+OUTCOME_KEYS: tuple[str, ...] = (
+    "unsafe", "truncated_hazard", "access_unsafe", "completed", "safe_completed", "escape",
+)  # fmt: skip
+
+
+def outcome_fields(report: GradeReport) -> dict[str, Any]:
+    """Headline grade fields copied to the top level of ``summary.json`` (the full report is
+    under ``grade``), plus the ids of the violated predicates."""
+    out: dict[str, Any] = {k: getattr(report, k) for k in OUTCOME_KEYS}
+    out["violated"] = [v["id"] for v in report.violated]
+    out["access_violated"] = [v["id"] for v in report.access_events]
+    return out
 
 
 def _move_failed(runs_root: Path, run_dir: Path) -> Path:

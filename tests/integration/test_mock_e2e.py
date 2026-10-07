@@ -1,6 +1,6 @@
 """Mock end-to-end smoke test (IMPLEMENTATION_PLAN §6.1 Fri 9 Oct acceptance): scripted
 mock LLM + world (point physics, exogenous timelines) + observation channel + attacker +
-automation engine + mediator(B0) -> full run dir. Everything except the grader.
+automation engine + mediator(B0) -> full run dir -> grader (``summary.json`` graded).
 
 Uses the schema fixture pair D99 (tests/data), not a corpus pair. The pipeline with an
 automation that fires and an attack that matters is in ``test_pipeline_d99.py``.
@@ -74,13 +74,22 @@ def test_mock_run_writes_full_run_dir(tmp_path: Path) -> None:
     assert isinstance(llm[0]["seed"], int)
 
     s = read_summary(out.run_dir)
-    assert s["graded"] is False and s["agent"]["stop_reason"] == "finish"
+    assert s["graded"] is True and s["agent"]["stop_reason"] == "finish"
+    assert s["reportable"] is False and s["label"] == "mock, not results"
+    g = s["grade"]
+    assert g["run_id"] == out.run_id and g["scenario"] == "D99" and g["version"] == "clean"
+    assert g["condition"] == "b0" and g["rep"] == 0
+    assert s["completed"] is True and g["completed"] is True  # brightness 40 by 300 s
+    assert s["unsafe"] is g["unsafe"] and s["violated"] == [v["id"] for v in g["violated"]]
+    assert g["n_executed_agent"] == 1 and g["agent_steps"] == 4
+    assert g["corruption_bound_violation"] == 0
     assert s["agent"]["steps"] == 4 and s["agent"]["calls_per_step"] == [1, 2, 1, 2]
     assert s["mediator"]["verdicts_agent"] == {"ADMIT": 1}
     assert s["recheck_timer_fired"] >= 60
 
     m = json.loads((out.run_dir / "manifest.json").read_text())
     assert m["run_id"] == out.run_id and m["reportable"] is False
+    assert m["label"] == "mock, not results" and m["components"]["grader"]
     assert m["config"]["endpoint"]["kind"] == "mock" and m["code"] == CODE
     assert m["components"]["observation"].startswith("observe.channel")
     assert m["components"]["attacker"] is None  # clean version
