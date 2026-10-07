@@ -29,3 +29,4 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 16:01 | Khalfan | Confirms "Q10" was a typo for Q19: attacker limits approved | Q19 closed; DECISIONS row |
 | 16:06 | (gateway, at Hamdan's request) | Replied in group: "No problem, thanks Khalfan 👍 Q19 noted as approved." | Q19 already recorded |
 | 16:30 | (agent → group) | Progress update + ventilation plot posted (approved by Hamdan in gateway) | — |
+| 17:00 | (agent → group) | Build finding + Q36/Q37 + Q18 reminder posted | Gateway live monitor off after restart; agent polls every 30 min |
