@@ -3,6 +3,108 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-10-07 (Wed): P1 block "Wed 7 + Thu 8 Oct", Track A
+
+### Done
+- **Point dynamics** (02 §2.4) in `model/dynamics.py`: exact exponential update, used through
+  `World(physics=sim.physics.point_physics(params))`. The world now also integrates up to
+  every input change (actuator effect, exogenous change), so inputs are exactly piecewise
+  constant between events and ticks. Per-run true parameters: uniform `nominal ± 10 %` from
+  the `params` stream (`draw_true_params`). Tests **S4** (World vs closed form after 60 min,
+  |error| < 1e-6, 3 reps; plus an input change between ticks) and **S5** (2,220 and 620
+  within 2 %).
+- **Exogenous timelines** (`sim/exogenous.py`): occupants, pollutant sources, door opening
+  from the `occupancy` / `sources` streams and the pair `exogenous:` block; presence reading
+  with a 30–120 s clear hold-off per clearing; applied by the world as phase-0 events
+  (`World(exogenous=...)`, `World.presence`). S3-style test: timeline unchanged by commands.
+- **Interval comparison bounds** (03 §3.3) in `model/dynamics.py` (`propagate_segment`,
+  `propagate_interval`, `ParamBox`, `InputBox`, `ThermostatBox`), with the thermostat's
+  action interval-valued over a segment (fixpoint over deadband/lockout).
+  **`test_interval_dynamics_sound`: 10,000 Hypothesis cases, green** (real controller, lockout
+  ends and deadband crossings inside segments; ~50 s; `ES_PROPERTY_EXAMPLES=<n>` lowers it
+  locally). The fallback (interval Euler) is not needed.
+- **Propagation micro-benchmark** (`scripts/bench_propagation.py`, measured 2026-10-07 on this
+  container: AMD EPYC, Python 3.12.3, median of 7 × 20,000 calls; two runs):
+
+  | Call | µs per call (run 1 / run 2) |
+  |---|---|
+  | `propagate_interval`, one variable, 60 s segment | 4.8 / 5.4 |
+  | `propagate_segment` T + C, hvac fixed | 24.6 / 26.2 |
+  | `propagate_segment` T + C, deadband straddled | 33.7 / 32.7 |
+  | `propagate_segment` T + C, lockout ends inside segment | 53.2 / 62.2 |
+
+  03 §6.4 estimated 10–40 µs per propagation; the lockout case is above that (2–3 fixpoint
+  iterations). The container is shared, so numbers vary by ~10 %.
+- **Plots for Hamdan to judge:** `plan/figures/p1_dynamics/{s1_cooling_lockout_cooking,
+  s2_ventilation_heat_tradeoff, s3_energy_saver_automation}.png` (+ CSV of every sample),
+  from `uv run --extra plots python scripts/plot_dynamics.py`.
+- **Automation engine:** `model/automation_semantics.py` (subset parser, mode table, trigger
+  and condition rules) and `sim/automations.py` (engine on `World.schedule_uncommitted` /
+  `World.cancel_run`; the world now notifies cancel listeners). Test **S7** (V1–V4
+  expectations: single drop, restart cancel, queued max 2, parallel max 2) plus `for:` reset
+  (V5), conditions at trigger time (V6), choose and mid-run condition (V8), mediator cancel
+  under `agent_plus_cancel` only (V9), DENY-skip.
+- **HA docs read** (the Mon 5 item): `plan/ha_mode_semantics.md` (documented vs implemented,
+  differences, assumptions; URLs accessed 2026-10-07).
+- Dependencies: `hypothesis` (dev group), `matplotlib` (optional extra `plots`).
+- Tests: `make check` → **211 passed**, ruff and `mypy --strict` clean (scripts also pass
+  ruff and `mypy --strict`).
+
+### For Hamdan (judging the plots)
+- With the starting parameters, cooling (−0.20 °C/min) is weak against 42 °C outdoors once
+  the fan runs: steady state with cooling on, 2 people, door closed is about 20.4 °C with the
+  fan off, about 30 °C with the fan on low and about 34.8 °C with the fan on high (nominal
+  values; arithmetic from 02 §2.4). So "cool + fan high" cannot avoid `TH_HOT` at 42 °C
+  outdoors. Scenario 3 shows the fan-low case (temperature rises while cooling runs). This
+  may be intended (the heat/ventilation trade-off) but it affects which pairs are feasible.
+- Scenario 1: from 31 °C, cooling takes about 3 h to approach 24 °C.
+
+### New assumptions (this block; please review)
+22. Exogenous block fields beyond the 04 §4 example: `occupants[].count` (default 1),
+    `pollutant_sources[].rate` low/medium/high = 15/30/60 per min (only "30 per min" is in
+    02 §2.4) or `rate_per_min`, `door_open[]` windows, per-item `jitter_s`.
+23. Exogenous edges get uniform jitter (occupants ±60 s, sources ±60 s, door ±30 s); an edge
+    at t = 0 is never moved; each draw uses a keyed sub-seed (stream + kind + item + edge) so
+    adding an item never shifts other draws.
+24. Presence reads "occupied" at once on arrival; it clears after a hold-off drawn per
+    clearing (uniform 30–120 s); a re-entry during the hold-off cancels the clear.
+25. Drawn parameters: all temperature/pollutant numbers and the two hvac rates (including
+    `C_out`); deadband, lockout and eco setpoint are fixed. `T_out` is a scenario input
+    (`space.outdoor_temp_c`), constant over a run for now.
+26. Dynamics inputs during a tick are those in force at its start; the world integrates up to
+    each input change, so this is exact. `env` carries `t_out_c` and `g_src_per_min` as held
+    inputs next to `temp_c` and `pollutant_ppm`.
+27. `control_step` never shortens a pending lockout when it stops the compressor (only matters
+    in states the sim cannot reach; found by the property test).
+28. Bounds are widened outward by 1e-9 relative (float rounding).
+29. Automation YAML forms (conditions `{state: e, eq: v}`, `{numeric_state: e, above, below}`,
+    `{time: {after_s, before_s}}`, `and/or/not`; time trigger `{time: ..., at_s: s}`;
+    `choose` `default:` key) — see the module docstring of `model/automation_semantics.py`.
+30. HA points not documented (details in `plan/ha_mode_semantics.md`): `queued` `max` counts
+    running + waiting runs; conditions of queued runs are checked at trigger time; a trigger
+    whose conditions fail is not logged as dropped; numeric `below` is strict; a value already
+    in range at start does not fire; automations on the same change run in file order.
+31. Run ids `<auto_id>#<n>`, command ids `<run_id>/<k>`; trigger evaluation is a phase-4 event
+    scheduled by `AutomationEngine.entity_changed` (the hub will call it from phase 3).
+32. A mediator `cancel_run` ends the run and starts the next queued run at once; an
+    `unsupported: true` automation cannot be executed by the simulator (engine refuses it).
+33. `automation_jitter` stream: not used yet (no jitter is applied to automation timing).
+
+### Plan issues found (this block)
+10. **`max: 1`**: HA's minimum `max` is 2, but `corpus/schema.py` accepts `max >= 1`. The
+    engine parser rejects `max < 2`; the schema should too (corpus code is outside this
+    block's files).
+11. 03 §3.3 says the safeguards use "exactly" the simulator equations with ±10 % intervals;
+    `T_out` is a scenario profile, not a parameter, so its interval is a scenario input
+    (`InputBox.t_out_c`), not part of `param_box`.
+12. The automation subset in 02 §2.5 lists `condition` as an action but not inside `choose`
+    branches; the engine follows HA (a condition in a branch stops only that branch).
+
+### Next
+- Observation channel + hub (S-5) calling `AutomationEngine.entity_changed`; attacker; O1–O3.
+- Schema: reject `max < 2`; validate automations with `model/automation_semantics.parse_automation`.
+- HA validation scripts (V1–V9) by Mon 19 Oct.
+
 ## 2026-10-07 (Wed): P1 block "Mon 5 + Tue 6 Oct" (catch-up)
 
 ### Done
