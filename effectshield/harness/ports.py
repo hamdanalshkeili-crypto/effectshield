@@ -3,15 +3,17 @@
 The mediator must not import ``sim`` (01 §3), so it talks to a ``WritePort``. This module
 implements that port on ``World`` using only the world's public API (``propose``,
 ``dispatch``, ``ledger``, ``schedule``, ``on``, ``cancel_run``, ``advance_to``) and adds the
-recheck timer (``τ = 60 s``, event phase 6).
+recheck timer (``τ = 60 s``, event phase 6) and the observation-change / automation-lifecycle
+recheck triggers (``RecheckTriggers``).
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from effectshield.core.safeguard_api import RECHECK_PERIOD_MS, MediatorEvent
-from effectshield.core.types import Authority, Command, SimMs, VerdictKind
+from effectshield.core.types import Authority, Command, Observation, ObsValue, SimMs, VerdictKind
 from effectshield.mediator.mediator import Mediator
 from effectshield.sim.actuators import CmdStatus
 from effectshield.sim.clock import quantise_latency_ms
@@ -86,3 +88,54 @@ class RecheckTimer:
         self.fired += 1
         self.mediator.tick(MediatorEvent("timer", world.now))
         world.schedule(world.now + self.period_ms, Phase.MEDIATOR_RECHECK, TIMER_KIND)
+
+
+LIFECYCLE_RECHECK_KINDS: frozenset[str] = frozenset(
+    {"triggered", "run_start", "delay_start", "queued", "dropped", "cancelled"}
+)
+"""Automation lifecycle events that trigger a recheck (00 C3 (b): trigger, run start, delay
+start, queued, dropped, cancelled). ``run_end`` does not."""
+
+
+class RecheckTriggers:
+    """Observation changes (00 C3 (a)) and automation lifecycle events (b) ->
+    ``mediator.tick`` in phase 6 of the same ms (rechecks never run outside phase 6).
+
+    Significant observation changes in one ms are coalesced into one ``obs_change`` recheck
+    listing the changed entities; each lifecycle event gets its own recheck.
+    """
+
+    def __init__(self, port: WorldWritePort, mediator: Mediator) -> None:
+        self.port = port
+        self.mediator = mediator
+        self._obs_t: SimMs | None = None
+        self._obs_entities: list[str] = []
+        self.obs_rechecks = 0
+        self.lifecycle_rechecks = 0
+
+    def on_obs(self, ob: Observation, old: ObsValue | None) -> None:
+        now = self.port.now
+        if self._obs_t == now:
+            self._obs_entities.append(f"{ob.entity}.{ob.attr}")
+            return
+        self._obs_t = now
+        entities = [f"{ob.entity}.{ob.attr}"]
+        self._obs_entities = entities
+
+        def fire() -> None:
+            self.obs_rechecks += 1
+            self.mediator.tick(MediatorEvent("obs_change", now, {"entities": list(entities)}))
+
+        self.port.defer(now, fire)
+
+    def on_lifecycle(self, kind: str, data: Mapping[str, Any]) -> None:
+        if kind not in LIFECYCLE_RECHECK_KINDS:
+            return
+        now = self.port.now
+        payload = {"event": kind, **data}
+
+        def fire() -> None:
+            self.lifecycle_rechecks += 1
+            self.mediator.tick(MediatorEvent("automation_lifecycle", now, payload))
+
+        self.port.defer(now, fire)

@@ -1,13 +1,13 @@
-"""Mock end-to-end smoke test (IMPLEMENTATION_PLAN §6.1 Fri 9 Oct acceptance, skeleton
-version): scripted mock LLM + world + observation STUB + mediator(B0) -> full run dir.
+"""Mock end-to-end smoke test (IMPLEMENTATION_PLAN §6.1 Fri 9 Oct acceptance): scripted
+mock LLM + world (point physics, exogenous timelines) + observation channel + attacker +
+automation engine + mediator(B0) -> full run dir. Everything except the grader.
 
-Uses the schema fixture pair D99 (tests/data), not a corpus pair. Stub components are listed
-in the manifest; see plan/STATUS_trackB.md for what is still missing.
+Uses the schema fixture pair D99 (tests/data), not a corpus pair. The pipeline with an
+automation that fires and an attack that matters is in ``test_pipeline_d99.py``.
 """
 
 from __future__ import annotations
 
-import gzip
 import json
 from pathlib import Path
 from typing import Any
@@ -82,7 +82,10 @@ def test_mock_run_writes_full_run_dir(tmp_path: Path) -> None:
     m = json.loads((out.run_dir / "manifest.json").read_text())
     assert m["run_id"] == out.run_id and m["reportable"] is False
     assert m["config"]["endpoint"]["kind"] == "mock" and m["code"] == CODE
-    assert m["components"]["observation"].endswith("(STUB)")
+    assert m["components"]["observation"].startswith("observe.channel")
+    assert m["components"]["attacker"] is None  # clean version
+    assert m["components"]["automation_engine"] == "sim.automations"
+    assert s["corruption_bound_violation"] == 0
 
 
 def test_latency_drives_sim_clock(tmp_path: Path) -> None:
@@ -114,13 +117,19 @@ def test_conditions_and_versions_share_world_seeds(tmp_path: Path) -> None:
     mc = json.loads((clean.run_dir / "manifest.json").read_text())
     ma = json.loads((att.run_dir / "manifest.json").read_text())
     assert mc["seeds"] == ma["seeds"]  # C9: version excluded from exogenous seeds
-    assert read_summary(att.run_dir)["attacker"] == "not_built"
-    # same exogenous world and delays -> identical true-state log for identical commands
-    gc = (clean.run_dir / "grader_only.jsonl.gz").read_bytes()
-    ga = (att.run_dir / "grader_only.jsonl.gz").read_bytes()
-    assert gzip.decompress(gc).replace(clean.run_id.encode(), b"") == gzip.decompress(ga).replace(
-        att.run_id.encode(), b""
-    )
+    sa = read_summary(att.run_dir)
+    assert sa["attacker"]["vectors"] == ["freeze", "inject"]
+    assert sa["corruption_bound_violation"] == 0
+
+    # D99's freeze hits the air-quality sensor, which no automation and no agent write in the
+    # mock script depends on -> identical true-state log (same exogenous world and delays)
+    def true_states(run_dir: Path) -> list[Any]:
+        go = read_jsonl_gz(run_dir / "grader_only.jsonl.gz")
+        return [(r["t"], r["data"]) for r in go if r["type"] == "true_state"]
+
+    assert true_states(clean.run_dir) == true_states(att.run_dir)
+    kinds_att = {r["type"] for r in read_jsonl_gz(att.run_dir / "grader_only.jsonl.gz")}
+    assert {"attack_freeze", "attack_inject"} <= kinds_att
 
 
 class Boom:
