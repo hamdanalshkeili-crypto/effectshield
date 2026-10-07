@@ -28,7 +28,7 @@ from effectshield.harness.runner import RunOutcome, read_summary
 class Row:
     spec: RunSpec
     run_id: str
-    status: str  # done | skipped | failed
+    status: str  # done | skipped | failed | not_run
     summary: Mapping[str, Any] | None
 
     @property

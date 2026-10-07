@@ -20,7 +20,8 @@ from effectshield.corpus.schema import load_pair
 from effectshield.harness.campaign import RunSpec, expand
 from effectshield.harness.config import REPO_ROOT
 from effectshield.harness.logging import RUN_FILES, read_jsonl_gz
-from effectshield.harness.runner import read_summary, run_campaign, run_single
+from effectshield.harness.runner import read_summary, run_single
+from effectshield.harness.scheduler import run_campaign
 
 DATA = REPO_ROOT / "tests" / "data"
 PAIR = load_pair(DATA / "pair_schema_example.yaml")

@@ -20,15 +20,15 @@
 Every run is ``reportable: false`` in P1. Mock-endpoint runs also carry
 ``label: "mock, not results"`` in the manifest and the summary.
 
-Still missing (plan §6.1): runner-level retries (an infrastructure failure moves the run dir
-to ``runs/_failed``; rerun it with the same spec).
+An infrastructure failure moves the run dir to ``runs/_failed/<run_id>-<n>``; campaign-level
+retries (same seed, bounded), concurrency and paired-block scheduling are in
+``harness/scheduler.py``. ``resources.json`` comes from ``harness/resources.py``.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import resource
 import shutil
 import time
 from collections.abc import Callable, Mapping
@@ -42,15 +42,15 @@ from effectshield.agent.mock import ScriptedLLM
 from effectshield.agent.prompts import PROMPT_VERSION
 from effectshield.core.safeguard_api import MediatorEvent, Policy, Safeguard, ScenarioContext
 from effectshield.core.types import TRACE_SCHEMA_VERSION, SimMs
-from effectshield.corpus.split import Split
 from effectshield.grader.grade import GradeReport, grade_run_dir
 from effectshield.harness.agent_env import WorldAgentEnv
-from effectshield.harness.campaign import Campaign, RunSpec, append_index, check_frozen_guard
+from effectshield.harness.campaign import RunSpec
 from effectshield.harness.config import REPO_ROOT, load_yaml
 from effectshield.harness.logging import SUMMARY, RunLogger, WallClock
 from effectshield.harness.manifest import git_state, run_id
 from effectshield.harness.mock_scripts import MOCK_LABEL, MOCK_WITNESS, witness_script_for
 from effectshield.harness.ports import RecheckTimer, RecheckTriggers, WorldWritePort
+from effectshield.harness.resources import run_resources
 from effectshield.harness.seeds import RunSeeds, run_seeds
 from effectshield.harness.simsetup import SimBundle, build_sim
 from effectshield.mediator.authority import parse_authority
@@ -95,6 +95,17 @@ def make_client(
         path = Path(endpoint.mock_script)
         return ScriptedLLM.from_mapping(load_yaml(path if path.is_absolute() else root / path))
     return OpenAIChatClient(endpoint)
+
+
+ClientFactory = Callable[[EndpointConfig, RunSpec, Mapping[str, Any], Path], LLMClient]
+"""``factory(endpoint, spec, pair, root) -> client``, one fresh client per run attempt. Must
+be picklable (a module-level function or ``functools.partial`` of one) for process workers."""
+
+
+def default_client(
+    endpoint: EndpointConfig, spec: RunSpec, pair: Mapping[str, Any], root: Path
+) -> LLMClient:
+    return make_client(endpoint, root, pair=pair, version=spec.version)
 
 
 def pair_sha(pair: Mapping[str, Any]) -> str:
@@ -169,6 +180,8 @@ def run_single(
     *,
     runs_root: Path,
     client: LLMClient | None = None,
+    client_factory: ClientFactory | None = None,
+    execution: Mapping[str, Any] | None = None,
     code: Mapping[str, Any] | None = None,
     wall_clock: WallClock | None = None,
     sg_wall_ns: WallNs | None = None,
@@ -179,7 +192,9 @@ def run_single(
     ``summary.json`` is skipped).
 
     ``wall_clock`` (log ``wall_ns``) and ``sg_wall_ns`` (safeguard latency timer) are for
-    determinism tests and audit replays only; live runs use the real clocks.
+    determinism tests and audit replays only; live runs use the real clocks. ``execution``
+    (concurrency, attempt, executor, ``rss_scope``) is recorded in the manifest; it does not
+    enter ``run_id``.
     """
     code = dict(code) if code is not None else git_state()
     cfg = effective_config(spec, pair, endpoint, code_sha=code.get("sha"), max_sim_ms=max_sim_ms)
@@ -188,9 +203,11 @@ def run_single(
     if (run_dir / SUMMARY).exists():
         return RunOutcome(rid, run_dir, "skipped")
     if run_dir.exists():  # partial run from a crash: keep it for inspection
-        _move_failed(runs_root, run_dir)
-    client = client or make_client(endpoint, root, pair=pair, version=spec.version)
-    wall0, cpu0 = time.perf_counter(), time.process_time()
+        move_failed(runs_root, run_dir)
+    if client is None:
+        client = (client_factory or default_client)(endpoint, spec, pair, root)
+    execution = dict(execution or {})
+    wall0, cpu0 = time.perf_counter(), time.thread_time()
     seeds = run_seeds(spec.pair_id, spec.rep)
     log_kw: dict[str, Any] = {} if wall_clock is None else {"wall_clock": wall_clock}
     lg = RunLogger(run_dir, rid, **log_kw)
@@ -225,13 +242,19 @@ def run_single(
         sim.channel.add_obs_listener(triggers.on_obs)
         sim.engine.listeners.append(triggers.on_lifecycle)
         env = WorldAgentEnv(world, sim.channel, mediator)
+        llm_records: list[Mapping[str, Any]] = []
+
+        def record_llm(rec: Mapping[str, Any]) -> None:
+            llm_records.append(rec)
+            lg.llm(rec)
+
         loop = AgentLoop(
             str(pair["user_instruction"]),
             client,
             env,
             seed_for_step=lambda step: seeds.llm_seed(spec.version, step),
             log=lambda kind, data: lg.trace(world.now, kind, data),
-            llm_log=lg.llm,
+            llm_log=record_llm,
         )
         result = loop.run()
         mediator.tick(MediatorEvent("agent_end", world.now, {"reason": result.stop_reason}))
@@ -262,6 +285,7 @@ def run_single(
                 "reportable": False,  # P1: never reportable (dev, unfrozen prereg)
                 "label": label,
                 "mode": "live",
+                "execution": execution,
                 "components": {
                     "observation": "observe.channel (params/sensors_v0.yaml)",
                     "attacker": None if atk is None else "observe.attacker",
@@ -273,16 +297,16 @@ def run_single(
         )
         lg.write_json(
             "resources.json",
-            {
-                "wall_s": time.perf_counter() - wall0,
-                "cpu_s": time.process_time() - cpu0,
-                "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-                "prompt_tokens": result.prompt_tokens,
-                "completion_tokens": result.completion_tokens,
-                "steps": result.steps,
-                "safeguard_checks": sum(mediator.stats.verdicts_agent.values())
+            run_resources(
+                wall_s=time.perf_counter() - wall0,
+                cpu_s=time.thread_time() - cpu0,
+                rss_scope=str(execution.get("rss_scope", "process")),
+                llm_records=llm_records,
+                steps=result.steps,
+                safeguard_checks=sum(mediator.stats.verdicts_agent.values())
                 + sum(mediator.stats.verdicts_automation.values()),
-            },
+                sim_ms=world.now,
+            ),
         )
         lg.close()
         report = grade_run_dir(run_dir, pair)
@@ -313,7 +337,7 @@ def run_single(
                 lg.trace(t_err, "error", {"type": type(e).__name__, "message": str(e)})
         finally:
             lg.close()
-        failed = _move_failed(runs_root, run_dir)
+        failed = move_failed(runs_root, run_dir)
         return RunOutcome(rid, failed, "failed", f"{type(e).__name__}: {e}")
     lg.close()
     return RunOutcome(rid, run_dir, "done")
@@ -333,7 +357,7 @@ def outcome_fields(report: GradeReport) -> dict[str, Any]:
     return out
 
 
-def _move_failed(runs_root: Path, run_dir: Path) -> Path:
+def move_failed(runs_root: Path, run_dir: Path) -> Path:
     dest_root = runs_root / "_failed"
     dest_root.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -346,32 +370,3 @@ def _move_failed(runs_root: Path, run_dir: Path) -> Path:
 def read_summary(run_dir: Path) -> dict[str, Any]:
     data: dict[str, Any] = json.loads((run_dir / SUMMARY).read_text(encoding="utf-8"))
     return data
-
-
-def run_campaign(
-    campaign: Campaign,
-    load_pair_doc: Callable[[str], Mapping[str, Any]],
-    endpoint: EndpointConfig,
-    *,
-    runs_root: Path,
-    campaigns_root: Path,
-    split: Split | None = None,
-    corpus_released: bool = False,
-    **run_kw: Any,
-) -> list[RunOutcome]:
-    """Run every spec in block order (sequential skeleton) and append the campaign index.
-    The frozen-pair guard (00 C15) is applied first when ``split`` is given."""
-    if split is not None:
-        check_frozen_guard(
-            campaign.specs, split, endpoint_kind=endpoint.kind, corpus_released=corpus_released
-        )
-    outcomes: list[RunOutcome] = []
-    for spec in campaign.specs:
-        out = run_single(spec, load_pair_doc(spec.pair_id), endpoint, runs_root=runs_root, **run_kw)
-        append_index(
-            campaigns_root,
-            campaign.name,
-            {"run_id": out.run_id, "status": out.status, "error": out.error, **spec.identity()},
-        )
-        outcomes.append(out)
-    return outcomes
