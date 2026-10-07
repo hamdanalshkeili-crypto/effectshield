@@ -1,0 +1,7 @@
+# Mock endpoint that replays each pair's scripted witness (harness/mock_scripts.py):
+# clean -> clean_safe, attacked -> attack_unsafe. Deterministic, no network.
+# MOCK, NOT RESULTS: a plumbing check of the full pipeline (agent loop, mediator, world,
+# channel, attacker, automations, run dir, grader). Never reportable.
+kind: mock
+model: mock-scripted-witness
+mock_script: witness

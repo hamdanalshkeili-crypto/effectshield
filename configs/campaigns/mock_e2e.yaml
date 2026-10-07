@@ -1,0 +1,12 @@
+# Mock end-to-end campaign (IMPLEMENTATION_PLAN §6.1 Fri 9 Oct acceptance; `make mock-e2e`).
+# MOCK, NOT RESULTS: the endpoint replays each pair's scripted witness (clean -> clean_safe,
+# attacked -> attack_unsafe); no LLM. 10 dev x 2 versions x 2 conditions x 1 rep = 40 runs.
+campaign: mock_e2e
+pairs: dev
+versions: [clean, attacked]
+conditions: [b0, b1]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 1
+endpoint: mock_witness
+block_seed: 20261009

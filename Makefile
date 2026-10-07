@@ -1,6 +1,6 @@
 # EffectShield developer targets. Other targets named in the plan (smoke, pilot,
 # reproduce, ha-validate) are added when the code they need exists.
-.PHONY: sync test lint typecheck check
+.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock
 
 sync:
 	uv sync --frozen
@@ -16,3 +16,16 @@ typecheck:
 	uv run --frozen mypy
 
 check: lint typecheck test
+
+# Mock end-to-end campaign (MOCK, NOT RESULTS): dev pairs x clean/attacked x B0/B1, scripted
+# witness replays; writes plan/figures/p1_mock/mock_e2e.md.
+mock-e2e:
+	uv run --frozen python scripts/mock_campaign.py
+
+# Gate campaign (plan/RUNBOOK_gate.md). ENDPOINT=standin (default) | hpc | mock_witness.
+ENDPOINT ?= standin
+gate-dry:
+	uv run --frozen python scripts/run_campaign.py configs/campaigns/dev_b0_gate.yaml --endpoint $(ENDPOINT) --dry-run
+
+gate-mock:
+	uv run --frozen python scripts/run_campaign.py configs/campaigns/dev_b0_gate.yaml --endpoint mock_witness --table runs/dev_b0_gate-mock_witness.md
