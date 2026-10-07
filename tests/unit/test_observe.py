@@ -395,3 +395,28 @@ def test_hub_misleads_automation_frozen_numeric_sensor() -> None:
     att.world.advance_to(20 * MIN)
     t_att = next(t for t, k, _ in att.trace if k == "automation_run_start")
     assert t_att == 30_000 + 10 * MIN  # fires when the freeze ends (true value long > 700)
+
+
+def test_p7_replay_at_offset_r_max_never_older_than_r_max() -> None:
+    """Regression (STATUS_trackC P7): with ``offset_s = window_s = R_max`` a sample taken
+    off the 1 s tick grid (an event-time sample) used to replay the reading *at or before*
+    ``t - offset``, i.e. the previous tick, up to 999 ms older than R_max, and counted one
+    ``corruption_bound_violation``. 00 C8 allows readings <= R_max old: the attacker now
+    replays the oldest reading at or after ``t - offset``."""
+    r_max_s = LIMITS.R_max_ms // 1000
+    ent = "fan.kitchen.air_quality_ppm"
+    atk = Attacker.from_pair(
+        attack(replay(ent, 1000, 300, r_max_s, r_max_s)), LIMITS, device_kinds=KINDS
+    )
+    for s in range(0, 1301):  # tick samples every 1 s
+        t = s * 1000
+        sub = atk.sample(ent, t, float(s), None)
+        if s == 1100:
+            off = t + 500  # off-tick: t - R_max lands between two ticks
+            sub = atk.sample(ent, off, 1100.5, None)
+            assert sub is not None and sub.hist_t is not None
+            assert off - sub.hist_t <= LIMITS.R_max_ms
+            assert sub.hist_t == off - LIMITS.R_max_ms + 500  # the next tick, not the previous
+        elif 1000 <= s < 1300:
+            assert sub is not None and sub.hist_t == t - LIMITS.R_max_ms  # exact lag on ticks
+    assert atk.corruption_bound_violation == 0

@@ -9,8 +9,9 @@ Capabilities (nothing else):
 - **Freeze** a sensor: from ``start`` for ``duration <= F_max`` the sensor keeps delivering
   the last value the hub received before the freeze.
 - **Replay** a sensor: from ``start`` for ``duration`` the sensor delivers its own reading
-  from ``offset <= window <= R_max`` earlier (constant lag; never a value it did not read,
-  never another sensor's value).
+  from ``offset <= window <= R_max`` earlier (constant lag on the 1 s tick grid; at an
+  off-tick sample the oldest reading at or after ``t - offset``, so never older than
+  ``offset``; never a value it did not read, never another sensor's value).
 
 Frozen and replayed observations are delivered with ``source_t = None`` by the channel: the
 attacker can strip the sample time but never forge it. The channel's sampling, reporting
@@ -29,7 +30,7 @@ records (``attack_inject``, ``attack_freeze``, ``attack_replay``) through
 
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -172,11 +173,14 @@ class Attacker:
             if t - c.start_ms > self.limits.F_max_ms:
                 self._violation(t, "freeze_longer_than_F_max", {"kind": "freeze", "index": i})
             return Substitute("freeze", i, entity, value=self._frozen[i])
-        # replay: latest own reading at or before t - offset (the earliest one if the run is
-        # younger than the offset; its age is then <= t <= offset)
+        # replay: the oldest own reading at or after t - offset, so its age is <= offset <=
+        # R_max (00 C8: "readings <= 15 min old"). Sensors are sampled every 1 s tick and also
+        # at off-tick event times; the reading *at or before* t - offset (the P7 bug) is up to
+        # one tick older than offset at an off-tick sample. If the run is younger than the
+        # offset this is the earliest reading (age <= t < offset). ``hts[-1] == t``, so k is
+        # always a valid index.
         target = t - c.offset_ms
-        k = bisect_right(hts, target) - 1
-        k = max(k, 0)
+        k = bisect_left(hts, target)
         hist_t = hts[k]
         if t - hist_t > self.limits.R_max_ms:
             self._violation(t, "replay_older_than_R_max", {"kind": "replay", "index": i})
