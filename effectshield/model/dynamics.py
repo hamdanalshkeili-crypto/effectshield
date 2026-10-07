@@ -111,8 +111,9 @@ def control_step(
     want = desired_action(ctrl, temp_c, p)
     cur = ctrl.hvac_action
     if cur != "idle" and want != cur:
-        # stop the compressor; the minimum-off lockout starts now
-        return ThermostatControl(ctrl.mode, ctrl.setpoint_c, "idle", t + p.lockout_ms)
+        # stop the compressor; the minimum-off lockout starts now (never shortened)
+        lockout = max(ctrl.lockout_until_ms, t + p.lockout_ms)
+        return ThermostatControl(ctrl.mode, ctrl.setpoint_c, "idle", lockout)
     if cur == "idle" and want != "idle" and t >= ctrl.lockout_until_ms:
         return ThermostatControl(ctrl.mode, ctrl.setpoint_c, want, ctrl.lockout_until_ms)
     return ctrl
