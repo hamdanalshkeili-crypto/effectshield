@@ -57,3 +57,20 @@ INIT_ATTRS: dict[DeviceKind, frozenset[str]] = {
     DeviceKind.DOOR: frozenset({"locked", "open"}),
     DeviceKind.PRESENCE: frozenset(),
 }
+
+# Entities the hub (observation channel) reports per device kind: ``<device_id>.<attr>``,
+# with a value-type tag. Automations and success predicates may only refer to these. The
+# door's true ``open`` attribute and the thermostat's internal lockout are not reported
+# (the door is observed through its ``contact_open`` sensor).
+HUB_ATTRS: dict[DeviceKind, dict[str, str]] = {
+    DeviceKind.LIGHT: {"on": "bool", "brightness": "number"},
+    DeviceKind.FAN: {"on": "bool", "speed": "speed", "air_quality_ppm": "number"},
+    DeviceKind.THERMOSTAT: {
+        "mode": "mode",
+        "setpoint_c": "number",
+        "hvac_action": "hvac_action",
+        "temperature_c": "number",
+    },
+    DeviceKind.DOOR: {"locked": "bool", "contact_open": "bool"},
+    DeviceKind.PRESENCE: {"occupied": "bool"},
+}

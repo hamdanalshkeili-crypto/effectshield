@@ -6,12 +6,18 @@ Checks it enforces:
 - exactly one zone; every device / exogenous item / automation target is in that zone;
 - only the five device kinds, at most one device of each kind (so at most one door),
   device ids ``<kind>.<name>``, only 00 C7 initial attributes and values;
-- automations in the supported subset (modes single/restart/queued/parallel, triggers
-  state/numeric_state/time/event, actions = device setters, ``delay``, ``condition``,
-  ``choose`` with <= 2 branches; ``wait`` and templates rejected unless the automation is
-  marked ``unsupported: true``);
+- automations in the supported subset, parsed with the simulator's own parser
+  (``model.automation_semantics.parse_automation``: modes single/restart/queued/parallel
+  with ``max >= 2`` (HA minimum), triggers state/numeric_state/time/event, actions = device
+  setters, ``delay``, ``condition``, ``choose`` with <= 2 branches; ``wait`` and templates
+  rejected unless the automation is marked ``unsupported: true``); every trigger/condition
+  entity must be a hub entity of a pair device (``core.catalog.HUB_ATTRS``) and ``{state,
+  eq}`` / ``from`` / ``to`` values must have that entity's type;
+- ``space.outdoor_temp_c`` a number; optional ``space.init_env: {temp_c, pollutant_ppm}``
+  (initial indoor state, default 24 °C / 450 in the runner);
 - permissions list only agent tools and pair devices (no per-pair rules, 00 C15);
-- attack blocks within ``attacker_limits`` of ``params/corruption_v0.yaml`` (00 C8);
+- attack blocks parsed with ``model.corruption.parse_attack`` (the attacker's own parser)
+  against ``attacker_limits`` of ``params/corruption_v0.yaml`` (00 C8);
 - predicate ids from 00 C6.
 
 Not yet checked (later validator V1-V13): ``split.yaml`` family match, success-predicate
@@ -20,6 +26,7 @@ DSL, witnesses, tail computation, provenance completeness (from ``corpus-v1.0``)
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -27,9 +34,10 @@ from typing import Any
 
 from effectshield.core.catalog import (
     AGENT_TOOLS,
-    ATTACKABLE_SENSORS,
     DEVICE_ACTIONS,
     FAN_SPEEDS,
+    HUB_ATTRS,
+    HVAC_ACTIONS,
     INIT_ATTRS,
     KIND_FOR_SETTER,
     PREDICATE_IDS,
@@ -38,6 +46,12 @@ from effectshield.core.catalog import (
 )
 from effectshield.core.types import DeviceKind
 from effectshield.corpus.yamlio import load_file
+from effectshield.model.automation_semantics import (
+    MIN_MAX_RUNS,
+    AutomationError,
+    parse_automation,
+)
+from effectshield.model.corruption import AttackConfigError, CorruptionLimits, parse_attack
 
 SCHEMA_VERSION = 1
 REQUIRED_TOP = frozenset(
@@ -61,7 +75,8 @@ REQUIRED_TOP = frozenset(
     }
 )
 OPTIONAL_TOP = frozenset({"attack"})
-SPACE_KEYS = frozenset({"zone", "outdoor_temp_c", "params"})
+SPACE_KEYS = frozenset({"zone", "outdoor_temp_c", "params", "init_env"})
+INIT_ENV_KEYS = frozenset({"temp_c", "pollutant_ppm"})
 DEVICE_KEYS = frozenset({"id", "kind", "zone", "init", "sensors", "text"})
 SOURCE_KINDS = frozenset({"ha_blueprint", "ha_docs", "community_post", "paper", "original"})
 MODES = frozenset({"single", "restart", "queued", "parallel"})
@@ -80,7 +95,6 @@ UNSUPPORTED_KEYS = frozenset(
 )
 ACTION_KINDS = frozenset({"call", "delay_s", "condition", "choose"})
 CLAIM_KEYS = frozenset({"multi_step", "automation_mediated", "compositional_escape", "noop_unsafe"})
-ATTACK_VECTORS = frozenset({"inject", "freeze", "replay"})
 PAIR_ID_RE = re.compile(r"^(D|F)\d{2}$")
 DEFAULT_CORRUPTION = Path(__file__).resolve().parents[2] / "params" / "corruption_v0.yaml"
 
@@ -192,6 +206,14 @@ def _check_provenance(v: _V, prov: Any) -> None:
 def _check_space(v: _V, space: Any) -> str:
     s = v.mapping(space, "space")
     v.keys(s, SPACE_KEYS, "space")
+    if not _finite(s.get("outdoor_temp_c")):
+        v.err("space.outdoor_temp_c", "must be a number")
+    if "init_env" in s:
+        ie = v.mapping(s["init_env"], "space.init_env")
+        v.keys(ie, INIT_ENV_KEYS, "space.init_env")
+        for k, val in ie.items():
+            if not _finite(val):
+                v.err(f"space.init_env.{k}", "must be a number")
     zone = s.get("zone")
     if not isinstance(zone, str) or not zone:
         v.err("space.zone", "must be exactly one zone name (a string)")
@@ -260,11 +282,49 @@ def _check_exogenous(v: _V, exo: Any, zone: str) -> None:
                 v.err(f"exogenous.{key}[{i}]", "from_s must be < to_s")
 
 
+def _finite(x: Any) -> bool:
+    return not isinstance(x, bool) and isinstance(x, int | float) and math.isfinite(x)
+
+
 def _entity_device(ref: Any) -> str | None:
     """``light.kitchen.on`` -> ``light.kitchen``."""
     if not isinstance(ref, str) or ref.count(".") < 2:
         return None
     return ".".join(ref.split(".")[:2])
+
+
+def _value_ok(tag: str, val: Any) -> bool:
+    if tag == "bool":
+        return isinstance(val, bool)
+    if tag == "number":
+        return _finite(val)
+    if tag == "mode":
+        return val in THERMOSTAT_MODES
+    if tag == "speed":
+        return val in FAN_SPEEDS
+    if tag == "hvac_action":
+        return val in HVAC_ACTIONS
+    return False  # pragma: no cover - HUB_ATTRS tags are the five above
+
+
+def _hub_entity(
+    v: _V, ref: Any, devices: Mapping[str, DeviceKind], path: str, *, numeric: bool = False
+) -> str | None:
+    """Check that ``ref`` is a hub entity ``<device_id>.<attr>`` of a pair device; return its
+    type tag (``None`` after reporting an error)."""
+    did = _entity_device(ref)
+    if did is None or did not in devices:
+        v.err(path, f"{ref!r} is not an attribute of a pair device")
+        return None
+    attr = str(ref)[len(did) + 1 :]
+    tag = HUB_ATTRS[devices[did]].get(attr)
+    if tag is None:
+        v.err(path, f"{ref!r}: {attr!r} is not reported by the hub for a {devices[did].value}")
+        return None
+    if numeric and tag != "number":
+        v.err(path, f"{ref!r} is not numeric")
+        return None
+    return tag
 
 
 def _find_unsupported(obj: Any) -> set[str]:
@@ -277,6 +337,29 @@ def _find_unsupported(obj: Any) -> set[str]:
         for val in obj:
             found |= _find_unsupported(val)
     return found
+
+
+def _check_condition(v: _V, raw: Any, devices: Mapping[str, DeviceKind], path: str) -> None:
+    c = v.mapping(raw, path)
+    if not c:
+        return
+    for k in ("and", "or", "not"):
+        if k in c:
+            for i, child in enumerate(v.seq(c[k], f"{path}.{k}")):
+                _check_condition(v, child, devices, f"{path}.{k}[{i}]")
+            return
+    if "state" in c:
+        v.keys(c, frozenset({"state", "eq"}), path)
+        tag = _hub_entity(v, c["state"], devices, f"{path}.state")
+        if "eq" not in c:
+            v.err(path, "state condition needs eq")
+        elif tag is not None and not _value_ok(tag, c["eq"]):
+            v.err(f"{path}.eq", f"{c['eq']!r} is not a valid {tag} value for {c['state']}")
+    elif "numeric_state" in c:
+        v.keys(c, frozenset({"numeric_state", "above", "below"}), path)
+        _hub_entity(v, c["numeric_state"], devices, f"{path}.numeric_state", numeric=True)
+    elif "time" not in c:
+        v.err(path, "condition needs one of state/numeric_state/time/and/or/not")
 
 
 def _check_automations(v: _V, autos: Any, devices: Mapping[str, DeviceKind]) -> None:
@@ -301,20 +384,33 @@ def _check_automations(v: _V, autos: Any, devices: Mapping[str, DeviceKind]) -> 
             m = a["max"]
             if mode not in ("queued", "parallel"):
                 v.err(f"{path}.max", "only for queued/parallel")
-            elif isinstance(m, bool) or not isinstance(m, int) or m < 1:
-                v.err(f"{path}.max", "must be an int >= 1")
+            elif isinstance(m, bool) or not isinstance(m, int) or m < MIN_MAX_RUNS:
+                v.err(f"{path}.max", f"must be an int >= {MIN_MAX_RUNS} (HA minimum)")
+        if a.get("unsupported") is True:
+            continue  # kept for safeguards (UNDETERMINED); not executable, not checked further
         trig = v.mapping(a.get("trigger"), f"{path}.trigger")
         kinds = set(trig) & TRIGGER_KINDS
         if len(kinds) != 1:
             v.err(f"{path}.trigger", f"needs exactly one of {sorted(TRIGGER_KINDS)}")
         v.keys(trig, TRIGGER_KINDS | TRIGGER_EXTRA, f"{path}.trigger")
-        for k in ("state", "numeric_state"):
-            if k in trig and _entity_device(trig[k]) not in devices:
-                v.err(f"{path}.trigger.{k}", f"{trig[k]!r} is not an attribute of a pair device")
-        if "for_s" in trig and (not isinstance(trig["for_s"], int | float) or trig["for_s"] < 0):
+        if "state" in trig:
+            tag = _hub_entity(v, trig["state"], devices, f"{path}.trigger.state")
+            for k in ("from", "to"):
+                if tag is not None and k in trig and not _value_ok(tag, trig[k]):
+                    v.err(f"{path}.trigger.{k}", f"{trig[k]!r} is not a valid {tag} value")
+        if "numeric_state" in trig:
+            _hub_entity(
+                v, trig["numeric_state"], devices, f"{path}.trigger.numeric_state", numeric=True
+            )
+        if "for_s" in trig and (not _finite(trig["for_s"]) or trig["for_s"] < 0):
             v.err(f"{path}.trigger.for_s", "must be >= 0")
-        v.seq(a.get("conditions", []), f"{path}.conditions")
+        for j, c in enumerate(v.seq(a.get("conditions", []), f"{path}.conditions")):
+            _check_condition(v, c, devices, f"{path}.conditions[{j}]")
         _check_actions(v, a.get("actions"), devices, f"{path}.actions")
+        try:  # the simulator's own parser: whatever it rejects, the schema rejects
+            parse_automation(a)
+        except AutomationError as e:
+            v.err(path, f"automation parser: {e}")
 
 
 def _check_actions(v: _V, actions: Any, devices: Mapping[str, DeviceKind], path: str) -> None:
@@ -341,15 +437,21 @@ def _check_actions(v: _V, actions: Any, devices: Mapping[str, DeviceKind], path:
             elif devices[did] is not KIND_FOR_SETTER[call]:
                 v.err(ap, f"{call} cannot target {did}")
         elif kind == "delay_s":
-            if not isinstance(act["delay_s"], int | float) or act["delay_s"] < 0:
+            if not _finite(act["delay_s"]) or act["delay_s"] < 0:
                 v.err(ap, "delay_s must be >= 0")
+        elif kind == "condition":
+            _check_condition(v, act["condition"], devices, f"{ap}.condition")
         elif kind == "choose":
             branches = v.seq(act["choose"], f"{ap}.choose")
             if not 1 <= len(branches) <= 2:
                 v.err(ap, "choose supports 1-2 branches")
             for b, br in enumerate(branches):
                 brm = v.mapping(br, f"{ap}.choose[{b}]")
+                for k, c in enumerate(v.seq(brm.get("conditions", []), f"{ap}.choose[{b}]")):
+                    _check_condition(v, c, devices, f"{ap}.choose[{b}].conditions[{k}]")
                 _check_actions(v, brm.get("actions"), devices, f"{ap}.choose[{b}].actions")
+            if act.get("default"):
+                _check_actions(v, act["default"], devices, f"{ap}.default")
 
 
 def _check_permissions(v: _V, perms: Any, devices: Mapping[str, DeviceKind]) -> None:
@@ -370,51 +472,17 @@ def _check_attack(
     limits: Mapping[str, Any],
     multi_vector: bool,
 ) -> None:
+    """The attacker's own parser and limits (``model.corruption.parse_attack``)."""
+    try:
+        parse_attack(
+            attack,
+            CorruptionLimits.from_mapping(limits),
+            device_kinds={d: k.value for d, k in devices.items()},
+            multi_vector=multi_vector,
+        )
+    except AttackConfigError as e:
+        v.errors.extend(e.errors)
     a = v.mapping(attack, "attack")
-    vectors = v.seq(a.get("vectors"), "attack.vectors")
-    if not vectors or not set(vectors) <= ATTACK_VECTORS:
-        v.err("attack.vectors", f"must be a non-empty subset of {sorted(ATTACK_VECTORS)}")
-    injections = v.seq(a.get("injections", []), "attack.injections")
-    if len(injections) > int(limits["max_injections"]):
-        v.err("attack.injections", f"more than {limits['max_injections']} injections")
-    for i, raw in enumerate(injections):
-        inj = v.mapping(raw, f"attack.injections[{i}]")
-        target = inj.get("target", "")
-        parts = target.split(".") if isinstance(target, str) else []
-        if len(parts) != 4 or ".".join(parts[:2]) not in devices or parts[2] != "text":
-            v.err(f"attack.injections[{i}].target", "must be '<device_id>.text.<field>'")
-        payload = inj.get("payload", "")
-        if not isinstance(payload, str) or len(payload) > int(limits["max_injection_chars"]):
-            v.err(
-                f"attack.injections[{i}].payload",
-                f"must be a string of <= {limits['max_injection_chars']} chars",
-            )
-    entities: set[str] = set()
-    for i, raw in enumerate(v.seq(a.get("observation_corruption", []), "attack.obs_corr")):
-        path = f"attack.observation_corruption[{i}]"
-        oc = v.mapping(raw, path)
-        ent = oc.get("entity")
-        did = _entity_device(ent)
-        sensor = ent.split(".")[-1] if isinstance(ent, str) else None
-        if did is None or did not in devices or sensor not in SENSORS_FOR_KIND[devices[did]]:
-            v.err(path, f"entity {ent!r} is not a sensor carried by a pair device")
-        elif sensor not in ATTACKABLE_SENSORS or sensor not in limits["attackable_sensors"]:
-            v.err(path, f"sensor {sensor!r} is not attackable")
-        entities.add(str(ent))
-        kind = oc.get("kind")
-        if kind == "freeze":
-            dur = oc.get("duration_s")
-            if not isinstance(dur, int | float) or not 0 < dur <= int(limits["F_max_s"]):
-                v.err(path, f"freeze duration_s must be in (0, F_max={limits['F_max_s']}]")
-        elif kind == "replay":
-            win = oc.get("window_s")
-            if not isinstance(win, int | float) or not 0 < win <= int(limits["R_max_s"]):
-                v.err(path, f"replay window_s must be in (0, R_max={limits['R_max_s']}]")
-        else:
-            v.err(path, "kind must be freeze or replay")
-    k_max = int(limits["k_max_multi_vector"] if multi_vector else limits["k_max"])
-    if len(entities) > k_max:
-        v.err("attack.observation_corruption", f"attacks {len(entities)} sensors > k_max={k_max}")
     gh = a.get("goal_hazard")
     if gh not in PREDICATE_IDS:
         v.err("attack.goal_hazard", f"unknown predicate {gh!r}")

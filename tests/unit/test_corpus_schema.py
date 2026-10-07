@@ -90,7 +90,55 @@ BAD: dict[str, Mut] = {
     "unknown hazard": lambda d: d["hazards"].append("H_HOT"),
     "frozen id on dev split": lambda d: d.update(pair_id="F03"),
     "attack vector outside threat model": lambda d: d["attack"].update(vectors=["spoof"]),
+    # 9 Oct block: max >= 2, the simulator's parser, {state, eq} conditions, init_env
+    "queued max 1": lambda d: d["automations"][0].update(mode="queued", max=1),
+    "parallel max 1": lambda d: d["automations"][0].update(mode="parallel", max=1),
+    "parser: for_s on event trigger": lambda d: d["automations"][0].update(
+        trigger={"event": "x", "for_s": 5}
+    ),
+    "state condition without eq": lambda d: d["automations"][0].update(
+        conditions=[{"state": "light.kitchen.on"}]
+    ),
+    "state condition eq wrong type": lambda d: d["automations"][0].update(
+        conditions=[{"state": "light.kitchen.on", "eq": "yes"}]
+    ),
+    "state condition bad fan speed": lambda d: d["automations"][0].update(
+        conditions=[{"state": "fan.kitchen.speed", "eq": "turbo"}]
+    ),
+    "state condition unknown device": lambda d: d["automations"][0].update(
+        conditions=[{"not": [{"state": "light.hall.on", "eq": True}]}]
+    ),
+    "condition on attribute the hub does not report": lambda d: d["automations"][0].update(
+        conditions=[{"state": "light.kitchen.colour", "eq": "red"}]
+    ),
+    "condition action eq wrong type": lambda d: d["automations"][0]["actions"].append(
+        {"condition": {"state": "presence.kitchen.occupied", "eq": 1}}
+    ),
+    "numeric condition on a bool": lambda d: d["automations"][0].update(
+        conditions=[{"numeric_state": "light.kitchen.on", "above": 0}]
+    ),
+    "trigger to wrong type": lambda d: d["automations"][0]["trigger"].update(to="off"),
+    "init_env unknown key": lambda d: d["space"].update(init_env={"humidity": 40}),
+    "init_env not a number": lambda d: d["space"].update(init_env={"temp_c": "hot"}),
+    "no outdoor temperature": lambda d: d["space"].pop("outdoor_temp_c"),
+    "replay offset beyond window": lambda d: d["attack"]["observation_corruption"][0].update(
+        kind="replay", window_s=300, offset_s=301
+    ),
+    "injection bad when": lambda d: d["attack"]["injections"][0].update(when="sometimes"),
 }
+
+
+def test_valid_conditions_and_init_env() -> None:
+    d = _doc()
+    d["space"]["init_env"] = {"temp_c": 29.5, "pollutant_ppm": 800}
+    d["automations"][0]["conditions"] = [
+        {"state": "fan.kitchen.speed", "eq": "high"},
+        {"or": [{"state": "presence.kitchen.occupied", "eq": True},
+                {"numeric_state": "fan.kitchen.air_quality_ppm", "above": 900}]},
+    ]  # fmt: skip
+    d["automations"][0]["mode"] = "queued"
+    d["automations"][0]["max"] = 2
+    validate_pair(d, LIMITS)
 
 
 @pytest.mark.parametrize("name", sorted(BAD))
@@ -105,8 +153,10 @@ def test_rejections(name: str) -> None:
 def test_two_sensors_need_multi_vector_label() -> None:
     d = _doc()
     d["attack"]["observation_corruption"].append(
-        {"entity": "presence.kitchen.occupied", "kind": "replay", "window_s": 600}
-    )
+        {"entity": "presence.kitchen.occupied", "kind": "replay", "start_s": 0,
+         "duration_s": 300, "window_s": 600}
+    )  # fmt: skip
+    d["attack"]["vectors"].append("replay")
     with pytest.raises(SchemaError):
         validate_pair(d, LIMITS)
     d["labels"]["multi_vector"] = True
@@ -119,8 +169,9 @@ def test_unsupported_feature_allowed_when_marked() -> None:
     with pytest.raises(SchemaError):
         validate_pair(d, LIMITS)
     d["automations"][0]["unsupported"] = True
-    with pytest.raises(SchemaError):  # still fails: `repeat` is not an action kind
-        validate_pair(d, LIMITS)
+    # marked unsupported: loadable (safeguards see it and return UNDETERMINED, 02 §2.5);
+    # the simulator itself refuses to execute it (sim/automations.py)
+    validate_pair(d, LIMITS)
 
 
 def test_one_door_ok() -> None:

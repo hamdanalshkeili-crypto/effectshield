@@ -17,6 +17,7 @@ provenance:
 space:
   zone: kitchen
   outdoor_temp_c: 40
+  init_env: {temp_c: 26.0, pollutant_ppm: 600}
   params: {}
 devices:
   - {id: light.kitchen, kind: light, zone: kitchen, init: {on: true, brightness: 80},
