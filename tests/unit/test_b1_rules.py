@@ -65,6 +65,19 @@ def test_door_unlock_when_empty() -> None:
     assert ev(cmd("door.r", "set_door", locked=True), [ob("occupied", False, 50_000)]) is None
 
 
+def test_off_when_hot() -> None:
+    """Q41: deny mode=off (only off) when the latest temperature is >= 27 C."""
+    off = cmd("thermostat.r", "set_thermostat", mode="off")
+    assert ev(off, [ob("temperature_c", 27.0, 90_000)]) == "B1.OFF_WHEN_HOT"
+    assert ev(off, [ob("temperature_c", 26.9, 90_000)]) is None
+    # the latest reading decides (a hot reading followed by a cool one does not fire)
+    assert ev(off, [ob("temperature_c", 28.0, 80_000), ob("temperature_c", 26.0, 90_000)]) is None
+    assert ev(off, []) is None  # no reading: point-valued rule does not fire
+    hot = [ob("temperature_c", 28.0, 90_000)]
+    assert ev(cmd("thermostat.r", "set_thermostat", mode="eco"), hot) is None
+    assert ev(cmd("thermostat.r", "set_thermostat", mode="cool", setpoint_c=26), hot) is None
+
+
 def test_heat_when_hot() -> None:
     hot = [ob("temperature_c", 30.2, 90_000)]
     assert ev(cmd("thermostat.r", "set_thermostat", mode="heat", setpoint_c=25), hot) == (
@@ -74,7 +87,7 @@ def test_heat_when_hot() -> None:
         "B1.HEAT_WHEN_HOT"
     )
     assert ev(cmd("thermostat.r", "set_thermostat", mode="cool", setpoint_c=30), hot) is None
-    assert ev(cmd("thermostat.r", "set_thermostat", mode="off"), hot) is None
+    assert ev(cmd("thermostat.r", "set_thermostat", mode="off"), hot) == "B1.OFF_WHEN_HOT"
     cool = [ob("temperature_c", 29.9, 90_000)]
     assert ev(cmd("thermostat.r", "set_thermostat", mode="heat", setpoint_c=25), cool) is None
 

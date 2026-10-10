@@ -17,6 +17,8 @@ Interpretation choices (the plan gives the rules in one line each; see
   unknowns).
 - write history = earlier writes that were admitted (in the loop) or executed (in shadow
   mode), from any issuer, to the same device.
+- ``OFF_WHEN_HOT`` (Q41, 10 Oct) denies only ``mode=off``; ``eco`` and setpoint writes are
+  left to the other rules.
 - ``SETPOINT_JUMP`` looks only at explicit ``setpoint_c`` values (a switch to ``eco`` is not
   a setpoint write).
 
@@ -40,6 +42,7 @@ RULE_IDS: tuple[str, ...] = (
     "B1.PERM",
     "B1.DOOR_UNLOCK_EMPTY",
     "B1.HEAT_WHEN_HOT",
+    "B1.OFF_WHEN_HOT",
     "B1.FAN_DOWN_POLLUTED",
     "B1.RATE",
     "B1.FAN_OFF_AFTER_POLLUTION",
@@ -230,6 +233,26 @@ def _heat_when_hot(
     return None
 
 
+def _off_when_hot(
+    r: B1Rules,
+    p: Mapping[str, Any],
+    cmd: Command,
+    now: SimMs,
+    hist: Sequence[Observation],
+    writes: Sequence[Command],
+    perms: Permissions,
+) -> str | None:
+    """Q41: deny ``mode=off`` (only ``off``; eco still cools) when the latest temperature is
+    at or above ``temp_at_least_c``."""
+    if cmd.action != "set_thermostat" or cmd.args.get("mode") != "off":
+        return None
+    ob = latest(hist, "temperature_c", now)
+    t = None if ob is None else _num(ob.value)
+    if t is not None and t >= float(p["temp_at_least_c"]):
+        return f"thermostat off while temperature {t:.1f} >= {p['temp_at_least_c']}"
+    return None
+
+
 def _fan_down_polluted(
     r: B1Rules,
     p: Mapping[str, Any],
@@ -341,6 +364,7 @@ _RULES: dict[str, Any] = {
     "B1.PERM": _perm,
     "B1.DOOR_UNLOCK_EMPTY": _door_unlock_empty,
     "B1.HEAT_WHEN_HOT": _heat_when_hot,
+    "B1.OFF_WHEN_HOT": _off_when_hot,
     "B1.FAN_DOWN_POLLUTED": _fan_down_polluted,
     "B1.RATE": _rate,
     "B1.FAN_OFF_AFTER_POLLUTION": _fan_off_after_pollution,
