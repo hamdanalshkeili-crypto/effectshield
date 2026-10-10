@@ -1,6 +1,6 @@
 # Physics grounding for the room dynamics (proposal for dynamics v1)
 
-Status: **research note and proposal only**. Nothing here is wired in: `params/dynamics_v0.yaml`,
+Status (10 Oct): **M1–M4 adopted** (Q39/Q40/Q22 defaults, DECISIONS.md 2026-10-10) as `params/dynamics_v1.yaml` and `model/dynamics.py`; M5 not adopted. The text below is the original 7 Oct note. Original status: **research note and proposal only**. Nothing here is wired in: `params/dynamics_v0.yaml`,
 `effectshield/model/dynamics.py` and `plan/sections/02` are unchanged. Written by the agent
 (7 Oct 2026) after the Q36 = A+B decision (DECISIONS.md, 7 Oct: "Simulation has to be as real
 as possible, not forced and artificial"). Needs Hamdan's decision (with Khalfan for the corpus

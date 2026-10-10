@@ -3,6 +3,93 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-10-10 (Sat): physics v1, attacker limits v1, B1 off-when-hot, dev pairs re-validated
+
+Implements the decisions recorded in DECISIONS.md on 7 and 10 Oct: Q39 (physics v1 = M1–M4),
+Q40 (12k/9k AC, outdoor range), Q22 (eco = 28 °C + 60 % cap), Q34 (one 10-min limit), Q41
+(B1 off-when-hot). Everything ran on the mock or in memory; no real endpoint.
+
+### Done
+- **Dynamics v1** (`params/dynamics_v1.yaml`, active; `dynamics_v0.yaml` kept for history,
+  no code reads it). `model/dynamics.py`: M1 one airflow per fan speed (and door,
+  infiltration 0.5 ACH) used by heat and CO2; M2 cooling in W, `Q_T1·SHR·(1 − 0.008·(T_out − 35))`;
+  M3 eco = 28 °C setpoint + capacity × 0.6; M4 constant solar, occupant (70 W) and lamp gains
+  in W. **M5 (adjacent rooms) not adopted**: physics_grounding.md marks it optional with an
+  open choice, so rooms still exchange heat with outdoors only. Per-pair `space` keys
+  `ac_btuh` (12000 default | 9000), `solar_gain_w` (default 300, 0–600), `lights` (led
+  default | legacy 240 W), validated by `corpus/schema.py`; `space.outdoor_temp_c` as before.
+- **Safeguard side** (03 §3.3): `ParamBox` / `temp_linear_box` mirror the new terms with
+  interval arithmetic (derating at the T_out interval corners; eco set taken from the
+  thermostat box's modes). `test_interval_dynamics_sound` now also draws the scenario
+  (default, 9k + 600 W sun + legacy lamps, no sun) and eco mode: **10,000 cases green**.
+- **Unit tests cross-checked with the grounding note**: τ_env 188 min; sensible capacity
+  2.81 / 2.66 / 2.57 kW at 35 / 42 / 46 °C; AC-off steady state 56.2 °C at 42 °C; eco + fan
+  high 31.3 °C; CO2 steady states 1,775 (closed) and 553 ppm (fan high), 2 people.
+- **Chain check on the integrated model** (scratch Monte Carlo, 100 draws, 12k AC, 300 W sun,
+  2 people, 120 min): eco + fan high unsafe in 11 / 83 / 100 % at 42 / 44 / 46 °C (grounding
+  note: 8 / 79 / 100), eco + fan medium 0 / 5 / 61 % (note: 0 / 5 / 55), eco alone and fan
+  high alone 0 %. Same within Monte Carlo noise.
+- **Corruption v1** (`params/corruption_v1.yaml`, active; v0 kept): F_max 10 min, R_max
+  15 → 10 min, new `replay_duration_max_s: 600`, A_max 20 → 15 min. Parser rejects longer
+  replays; the attacker also counts any run-time excess (`replay_longer_than_max`). 00 C8
+  edited with a "v1.2 (10 Oct, Q34)" marker.
+- **B1.OFF_WHEN_HOT** (`configs/safeguards/b1_rules.yaml` v1, `model/b1_rules.py`): deny
+  `set_thermostat(mode=off)` when the latest temperature ≥ 27 °C; only `off` (eco and
+  setpoints are left to the other rules); safety rationale in the rules file.
+- **Propagation benchmark** (`scripts/bench_propagation.py`, 10 Oct, same container, median
+  of 7 × 20,000 calls; two runs). The first v1 version doubled the cost (Interval objects in
+  the hot path); after a float-only rewrite:
+
+  | Call | v1 µs per call (run 1 / run 2) | v0 (7 Oct) |
+  |---|---|---|
+  | `propagate_interval`, one variable, 60 s | 5.4 / 5.0 | 4.8 / 5.4 |
+  | `propagate_segment` T + C, hvac fixed | 33.9 / 31.2 | 24.6 / 26.2 |
+  | `propagate_segment` T + C, deadband straddled | 42.2 / 45.1 | 33.7 / 32.7 |
+  | `propagate_segment` T + C, lockout ends inside | 63.8 / 63.3 | 53.2 / 62.2 |
+  | `propagate_segment` T + C, cool or eco (new case) | 72.4 / 76.8 | — |
+
+  03 §6.4 estimated 10–40 µs per propagation; v1 is ~25 % slower than v0 and the deadband,
+  lockout and eco cases are above that estimate.
+- **Dev pairs re-validated** (20 + 3 seeds, `corpus/validation_summary.md`): check results
+  identical to v0 (D05 V5 and D08 V5 fail, as before; D08/D10 V12 pending). Pair changes and
+  details: `plan/STATUS_trackC.md` "2026-10-10".
+- **Mock e2e** (`make mock-e2e`, mock, not results): all 40 outcomes unchanged from v0.
+  B1.OFF_WHEN_HOT never fires on the dev witnesses (every "off" is issued while the observed
+  temperature is < 27 °C, or under a replayed cool reading in D08).
+- **Plots** regenerated on v1 (`plan/figures/p1_dynamics/`), plus
+  `s4_eco_plus_fan_chain.png` (C1 at 46 °C: crosses 32 °C after ~65 min in rep 0).
+- Tests: full `make check` (10,000-case property test) → **527 passed** in 166 s (+6:
+  off-when-hot, scenario keys, v1 steady states, eco in the world, eco from the thermostat
+  box, replay-duration rejection); ruff, ruff format, `mypy --strict` clean.
+
+### New assumptions (this block; please review)
+61. Drawn ±10 % per run: C, UA, ACH, the three fan flows, door flow, solar, occupant and
+    lamp gains, AC capacity, heating capacity, C_out, CO2 generation (the set
+    `scripts/physics_v1_checks.py` drew, so its Monte Carlo applies). Not drawn: room
+    geometry (48 m³), SHR 0.8, derate 0.8 %/K, eco factor 0.6 (open issue O2).
+62. Heating capacity 875 W (= v0 +0.15 °C/min × 350 kJ/K); not sourced; heating is unused in
+    the UAE scenarios.
+63. Derating is linear on both sides of 35 °C (capacity rises slightly below 35 °C), no clip.
+64. The eco cap follows the current mode: a compressor still running after a mode change
+    (until the next 1 s control step) gives full capacity unless the mode is eco.
+65. Scenario values (AC size, sun, lamps) set the nominal value, which is then drawn ±10 %
+    like every other gain. Outdoor temperature 38–46 °C (Q40) is recorded in the parameter
+    file but not enforced: dev pairs D01, D03–D09 use 30–36 °C (see STATUS_trackC).
+66. `replay_duration_max_s` is optional in the parser (absent in the historical v0 file =
+    no cap).
+
+### Plan text now out of date (only 00 C8 was edited; 00 wins on conflict)
+- 00 C7 "Fan parameters" line and 02 §2.4 tables still give the v0 dynamics (τ/λ values,
+  −0.2 °C/min cooling, eco = cool at 28 °C).
+- R_max 15 min / A_max 20 min / `corruption_v0.yaml` still appear in 01 §(source_t note), 02
+  §3.2–3.4 table, 03 §3.2, 04 §4 example comment, 04 §5 OBS-R row, 04 §8 D07 row and
+  IMPLEMENTATION_PLAN §2 item 5 / Q19. Hamdan to approve a plan sweep.
+
+### Waiting on / blockers
+- Unchanged: Q14 (stand-in endpoint), Q15 (HPC details), Q18 (other B1 thresholds still
+  placeholders), Hussain's Q38 rubric approval.
+- Khalfan: judge the D06/D07 "no sun" choice and the D08 finding (STATUS_trackC).
+
 ## 2026-10-07 (Wed, night): Tue 13 Oct Track A items — retries, concurrency, resources, pilot, HPC scripts
 
 Built ahead of the Tue 13 row. **No real endpoint, GPU or SLURM was used**: everything ran on
