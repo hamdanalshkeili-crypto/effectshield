@@ -4,6 +4,8 @@ Status: v1, 2026-10-04, written by the AI agent. Source of truth: `docs/EffectSh
 
 **v1 reconciliation:** canonical interfaces, seeds, event order, authority names, run directory and freeze tags are now in `00_interfaces.md` (C1–C17), which wins on conflict. This section was edited to match. The day-level schedule is in `IMPLEMENTATION_PLAN.md` §6.
 
+**(v1.2, 10 Oct)** Parameter files now `dynamics_v1.yaml` / `corruption_v1.yaml` (Q39, Q34), A_max 15 min, the Q12 default and the model-access status (Q14/Q15). Changelog: `IMPLEMENTATION_PLAN.md` top.
+
 ## 1. Goals and design principles
 
 The architecture has to make the proposal's experimental rules hard to break by accident:
@@ -110,7 +112,7 @@ effectshield/                      # repo root
     harness/     config.py, seeds.py, runner.py, campaign.py, manifest.py, logging.py, resources.py, replay.py
     analysis/    metrics.py, bootstrap.py, tables.py, figures.py
     ha_validation/ docker-compose.yml, export_ha.py, drive_ha.py, compare.py
-  params/   dynamics_v0.yaml  predicates_v0.yaml  corruption_v0.yaml   (sim-side parameters, 00 C6/C8)
+  params/   dynamics_v1.yaml  predicates_v0.yaml  corruption_v1.yaml   (sim-side parameters, 00 C6/C7/C8; v1.2, 10 Oct: v1 files active, dynamics_v0/corruption_v0 kept for history only)
   tests/  unit/ property/ golden/ integration/ boundaries/
   scripts/  pilot_latency.py  check_split.py  select_subsets.py  check_fallback.py  bench_b3.py  make_manifest.py
 ```
@@ -151,7 +153,7 @@ All are frozen `dataclasses` (slots) with `to_json()/from_json()`. Time is **int
 | `TraceRecord` | `v`, `run_id`, `seq`, `t: SimMs`, `wall_ns`, `type`, `data` | everyone via `harness.logging` |
 
 Notes:
-- `source_t=None` is the proposal's rule "trusted receipt time does not prove sample freshness: unavailable source age remains unknown". `belief/bounds.py` then treats the sample time as anywhere in `[receipt_t − A_max, receipt_t]`, with `A_max = max(F_max, R_max) + stale period` from the **frozen** `params/corruption_v0.yaml` (00 C8). It never assumes age 0. The attacker cannot forge `source_t` (frozen/replayed observations arrive with `source_t=None`), so a present `source_t` is honest.
+- `source_t=None` is the proposal's rule "trusted receipt time does not prove sample freshness: unavailable source age remains unknown". `belief/bounds.py` then treats the sample time as anywhere in `[receipt_t − A_max, receipt_t]`, with `A_max = max(F_max, R_max) + stale period` from the **frozen** `params/corruption_v1.yaml` (00 C8; v1.2, 10 Oct: A_max = 10 + 5 = 15 min, was 20 with `corruption_v0.yaml`). It never assumes age 0. The attacker cannot forge `source_t` (frozen/replayed observations arrive with `source_t=None`), so a present `source_t` is honest.
 - `UNDETERMINED` always carries the fallback commands in `replacement` and `fallback_used=True`; the mediator does not treat "do nothing" as safe.
 - Attack labels (which observation was injected/frozen) are written to the trace for the grader and analysis, but are not part of `Observation`, so no safeguard can read them.
 
@@ -214,7 +216,7 @@ Flow for one command:
 4. Every admitted command becomes a `PendingEvent` until the actuator commits it.
 
 Authority (`mediator/authority.py`, 00 C4). Exactly two settings exist:
-- **`agent_plus_cancel`**: agent and automation writes both go through `check`; `AutomationPort.cancel(run_id | step_id)` is allowed for automation actions that are not yet committed. **DEFAULT for core runs** (Hamdan to confirm by Fri 9 Oct), with timing `fresh`.
+- **`agent_plus_cancel`**: agent and automation writes both go through `check`; `AutomationPort.cancel(run_id | step_id)` is allowed for automation actions that are not yet committed. **Core runs** (v1.2, 10 Oct: Q12 default adopted, no reply from Hamdan, reversible), with timing `fresh`.
 - **`agent_only`** (sensitivity only): automation writes are not intercepted (logged only); no cancellation; the safeguard may still issue its own recovery writes via `on_event`.
 - A denied automation step is skipped and its run continues (DEFAULT, Hamdan to confirm).
 - **Committed effects** (actuator has accepted the command; delay is running) are never cancellable, in any setting.
@@ -334,7 +336,7 @@ hpc/run_campaign.sbatch   # one job = one GPU node, serve + run in the same job
 
 Rules: runs with `kind != hpc` get `reportable: false` in the manifest, and `analysis/` refuses them for final tables. Latency from stand-ins is not used for any claim. Corpus dev-pair tuning on a stand-in is allowed for harness debugging only; prompt/threshold tuning that counts must be redone on the pinned model with dev pairs.
 
-Preferred stand-in (needs Hamdan's decision by Wed 7 Oct): a hosted OpenAI-compatible API serving the same Qwen3.8-27B checkpoint (availability to verify), with his API key, synthetic data only. **A gate passed on a stand-in is provisional** (00 C17): B0 clean completion and the mechanism checks are rerun on the pinned model as soon as HPC is available and before dev tuning (2 Nov); if they fail, Hamdan decides on the proposal fallback. Escalation: no HPC by Fri 23 Oct → Hamdan asks the instructor / KU research computing for alternative GPU access.
+Preferred stand-in (needs Hamdan's decision by Wed 7 Oct): a hosted OpenAI-compatible API serving the same Qwen3.8-27B checkpoint (availability to verify), with his API key, synthetic data only. **A gate passed on a stand-in is provisional** (00 C17): B0 clean completion and the mechanism checks are rerun on the pinned model as soon as HPC is available and before dev tuning (2 Nov); if they fail, Hamdan decides on the proposal fallback. Escalation: no HPC by Fri 23 Oct → Hamdan asks the instructor / KU research computing for alternative GPU access. **(v1.2, 10 Oct)** Q14 (stand-in) and Q15 (HPC details) are still open, so no endpoint exists yet and the 16 Oct gate may only be provisional (00 C17).
 
 ## 12. Testing and CI
 
@@ -385,7 +387,7 @@ The v0 day table here double-counted work with sections 02–05 and is withdrawn
 
 ## 16. Risks specific to this section
 
-- HPC access later than ~11 Oct pushes the pilot past the gate: gate numbers come from a stand-in, are labelled provisional and must be re-confirmed on the pinned model before 2 Nov (00 C17).
+- HPC access later than ~11 Oct pushes the pilot past the gate: gate numbers come from a stand-in, are labelled provisional and must be re-confirmed on the pinned model before 2 Nov (00 C17). **(v1.2, 10 Oct)** As of 10 Oct neither a stand-in (Q14) nor HPC (Q15) is available, so the gate may be provisional without any LLM runs.
 - This container has no GPU and no Docker/Apptainer (checked by the critique); all GPU and HA work depends on KU HPC or a student laptop.
 - Measured latency under shared GPU load changes trajectories; mitigated by fixed concurrency and interleaving, but residual noise widens intervals.
 - vLLM tool-call parsing for Qwen3.8 may be immature (to verify); a parse-failure rate above a few percent would bias completion metrics. Mitigation: pilot measures it; `client.py` has a strict JSON fallback parser, applied equally to all conditions.
