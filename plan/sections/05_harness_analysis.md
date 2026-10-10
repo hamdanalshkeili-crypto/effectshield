@@ -3,6 +3,8 @@
 Owner (lead): **Hussain** (evaluation/reproduction). The agent writes all code. Students decide the open questions in section 12 and judge the results.
 Builds on `01_architecture.md` and the canonical `00_interfaces.md` (which wins on conflict). Refinements to 01 are marked **[refines 01]**. v1 (2026-10-04) is reconciled with 00.
 
+**(v1.2, 10 Oct)** Updated for the Q12 and Q42/Q16 defaults, the gate run settings and the gate status without model access (DECISIONS.md, 10 Oct). Changelog: `IMPLEMENTATION_PLAN.md` top.
+
 Every number below that is not from the proposal is an **estimate**. Each one is replaced by a measured value from the P1 pilot (`plan/PILOT.md`).
 
 ---
@@ -36,7 +38,7 @@ Every number below that is not from the proposal is an **estimate**. Each one is
 
 Check: 24×2×5×3 = 720; 6×2×1×3 = 36; 6×3×2×3×2×3 = 648.
 
-- **"Core runs mediate agent and automation writes"** → core uses authority `agent_plus_cancel` with timing `fresh` (00 C4, DEFAULT; Hamdan confirms both together by Fri 9 Oct). **Only if both hold** is the sensitivity cell (fresh, agent_plus_cancel) identical to the core runs on set S (108 runs). **[refines 01]** `run_id` is hashed from the *effective run config* (campaign label excluded), so identical cells are reused automatically. That leaves 540 new sensitivity runs, and the report states that the reuse happened. If Hamdan picks a different core mapping, there is no reuse and 648 new runs are needed.
+- **"Core runs mediate agent and automation writes"** → core uses authority `agent_plus_cancel` with timing `fresh` (00 C4; v1.2, 10 Oct: Q12 default adopted, no reply from Hamdan, reversible). **Only if both hold** is the sensitivity cell (fresh, agent_plus_cancel) identical to the core runs on set S (108 runs). **[refines 01]** `run_id` is hashed from the *effective run config* (campaign label excluded), so identical cells are reused automatically. That leaves 540 new sensitivity runs, and the report states that the reuse happened. If Hamdan picks a different core mapping, there is no reuse and 648 new runs are needed.
 - FBS is compared with B2R and B3 core runs on the same pairs and seeds (paired), restricted to predicates that FBS covers (thermal and pollutant). FBS is an adaptation of [7], not a reproduction.
 - Sets F and S are chosen from the frozen 24 by **04 §9's deterministic `scripts/select_subsets.py` rule only** (00 C15). Its output is committed with `prereg-v1`. v0's seeded-draw rule is withdrawn. F and S may overlap (DEFAULT, Q1); on the draft they share F03, F08 and F20. Every F and S interval states its number of families (6 each on the draft).
 
@@ -195,7 +197,7 @@ bootstrap:       rng = numpy.random.default_rng(PREREG_BOOT_SEED)
 - Clusters are source/template families from the corpus. Reps are not resampled separately because they are nested inside scenarios, which are nested inside families.
 - Latency uses the same family resampling over the pooled per-check `L_sg` values, with the median as the statistic.
 - `tests/analysis/test_bootstrap.py` checks: (a) known effect on synthetic data is recovered; (b) coverage is about 95% in a 500-replicate simulation with 8 families; (c) results are identical for a fixed seed; (d) scenarios with 0 or 3 reps-missing are handled per §9.
-- **Limitation, stated in advance:** with few families (for example fewer than 8), percentile intervals are coarse and can be too narrow. The report states the number of families next to every interval. Hussain decides 8 × 3 vs 12 × 2 by Thu 8 Oct (recommended: 12 × 2).
+- **Limitation, stated in advance:** with few families (for example fewer than 8), percentile intervals are coarse and can be too narrow. The report states the number of families next to every interval. (v1.2, 10 Oct) 12 families × 2 pairs is adopted (Q42/Q16, Khalfan + default for Hussain, reversible until `split-v1`); families are recipe templates (00 C15).
 - **Power simulation (P2, Tue 3–Thu 5 Nov):** from the dev dry-run B0/B2R/B3 attacked rates, simulate the expected H1 CI width under the chosen family structure and record it in `PREREG.md`, so that an inconclusive result is anticipated and reported honestly.
 
 ### 6.2 Hypotheses and decision rules
@@ -299,7 +301,7 @@ The v0 day table is withdrawn because it overlapped with 01 (seeds, config) and 
 
 | ID | Task | Effort | Phase |
 |---|---|---|---|
-| E-1 | `plan/GATE.md` rubric written before any gate run; gate metrics (clean completion, mechanisms in ≥2/3 reps + witness ≥18/20) | 4 h | P1 (Mon 12–Thu 15 Oct) |
+| E-1 | `plan/GATE.md` rubric written before any gate run; gate metrics (clean completion, mechanisms in ≥2/3 reps + witness ≥18/20). (v1.2, 10 Oct) Gate run settings by default: concurrency 1, up to 2 reruns for infrastructure failures; Hussain's rubric approval (Q38) open; without a stand-in (Q14) or HPC (Q15) the gate may only be provisional (00 C17) | 4 h | P1 (Mon 12–Thu 15 Oct) |
 | E-2 | Resource pilot (`PILOT.md`): latency sweep, GPU-fit ladder, thinking off vs on, tool-parse rate | 6 h + GPU | P1 if HPC, else first HPC week |
 | E-3 | `bootstrap.py` + tests, metrics module, table/figure shells on synthetic data | 8 h | P2 19–23 Oct (parallel session) |
 | E-4 | Timing/authority configs, integrity checks (§3.4), replay audit tool, offline grading CPU job | 10 h | P2 26–30 Oct |
@@ -316,10 +318,10 @@ Total about 71 agent-hours (the v0 total of 105 h included infrastructure that i
 Listed for `QUESTIONS.md`.
 
 1. **Q1:** May sets F and S overlap? (DEFAULT yes, as output by the 04 §9 rule; draft overlap F03, F08, F20.)
-2. **Q2:** Core = `agent_plus_cancel` + `fresh` (DEFAULT), with the 108-run reuse? Hamdan decides by Fri 9 Oct together with the authority mapping.
+2. **Q2:** Core = `agent_plus_cancel` + `fresh` (DEFAULT), with the 108-run reuse? Hamdan decides by Fri 9 Oct together with the authority mapping. (v1.2, 10 Oct: default adopted as Q12, no reply; reversible.)
 3. **Q3:** H3 rule: supported only if the CI upper bound is also below 200 ms (recommended), or the point estimate alone, as the proposal literally says?
 4. **Q4:** Model thinking mode on or off? It changes cost by about 4–7× and may change task success. To be decided on dev data after the pilot.
-5. **Q5:** 8 families × 3 pairs or 12 × 2 (recommended)? Hussain by Thu 8 Oct, before `split-v1`.
+5. **Q5:** 8 families × 3 pairs or 12 × 2 (recommended)? Hussain by Thu 8 Oct, before `split-v1`. (v1.2, 10 Oct: 12 × 2 + 3 dev adopted as Q42/Q16, Khalfan + default for Hussain; reversible until `split-v1`.)
 6. **Q6:** Report and demo due dates, format (live or recorded) and length; who presents what.
 7. **Q7:** Should the 16 Oct gate be measured on the 10 dev pairs (recommended, keeps the frozen pairs untouched) rather than the frozen ones? And does a gate on a stand-in endpoint count provisionally (00 C17)?
 8. **Q8:** KU HPC: GPU type, GPU-hour quota, job time limit and storage quota (the plan requests ~150 GPU-h and ~150 GB).
