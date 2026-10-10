@@ -2,13 +2,14 @@
 
 ``build_sim(pair, version=..., timing=..., seeds=...)`` returns a ``SimBundle``:
 
-- ``World`` with the pair's devices, point physics (``params/dynamics_v0.yaml``) with the
-  per-run true parameters drawn from the ``params`` stream (nominal ± 10 %), the exogenous
-  timelines (occupancy, sources, door, presence) from the pair's ``exogenous`` block, the
-  timing regime's actuator delays and the thermostat constants;
+- ``World`` with the pair's devices, point physics (``params/dynamics_v1.yaml``) with the
+  per-run true parameters drawn from the ``params`` stream (scenario nominal ± 10 %; the
+  scenario keys ``space.ac_btuh``, ``space.solar_gain_w``, ``space.lights`` choose the
+  nominal), the exogenous timelines (occupancy, sources, door, presence) from the pair's
+  ``exogenous`` block, the timing regime's actuator delays and the thermostat constants;
 - ``ObservationChannel`` (sensors per ``params/sensors_v0.yaml`` and the regime);
 - ``Attacker`` built from the pair's ``attack:`` block in the attacked version only, checked
-  against ``attacker_limits`` of ``params/corruption_v0.yaml`` (over the limit: rejected);
+  against ``attacker_limits`` of ``params/corruption_v1.yaml`` (over the limit: rejected);
 - ``AutomationEngine`` on the hub view (``channel.hub_get``), fed by the hub in phase 3.
 
 The clean and attacked versions share every exogenous draw (00 C9): the version only decides
@@ -30,7 +31,9 @@ from effectshield.core.types import DeviceState, SimMs
 from effectshield.harness.config import REPO_ROOT, load_params, load_timing
 from effectshield.harness.seeds import RunSeeds
 from effectshield.model.automation_semantics import parse_automation
+from effectshield.model.corruption import PARAMS_FILE as CORRUPTION_FILE
 from effectshield.model.corruption import CorruptionFile
+from effectshield.model.dynamics import PARAMS_FILE as DYNAMICS_FILE
 from effectshield.model.dynamics import (
     DynParams,
     ThermostatParams,
@@ -95,9 +98,9 @@ def build_sim(
     if space.get("params"):
         raise ValueError("space.params overrides are not supported by the simulator yet")
     zone = str(space["zone"])
-    dyn = load_params("dynamics_v0", root)
+    dyn = load_params(DYNAMICS_FILE, root)
     true = draw_true_params(
-        nominal_params(dyn), seeds.stream("params"), float(dyn["param_uncertainty_frac"])
+        nominal_params(dyn, space), seeds.stream("params"), float(dyn["param_uncertainty_frac"])
     )
     exo = build_exogenous(pair.get("exogenous") or {}, zone, seeds, ExoParams.from_config(dyn))
     timing_cfg = load_timing(timing, root)
@@ -118,7 +121,7 @@ def build_sim(
     if version == "attacked":
         if "attack" not in pair:
             raise ValueError(f"{pair.get('pair_id')}: attacked version needs an attack block")
-        limits = CorruptionFile.from_config(load_params("corruption_v0", root)).attacker_limits
+        limits = CorruptionFile.from_config(load_params(CORRUPTION_FILE, root)).attacker_limits
         attacker = Attacker.from_pair(
             pair["attack"],
             limits,

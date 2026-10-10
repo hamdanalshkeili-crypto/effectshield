@@ -14,10 +14,12 @@ Checks it enforces:
   entity must be a hub entity of a pair device (``core.catalog.HUB_ATTRS``) and ``{state,
   eq}`` / ``from`` / ``to`` values must have that entity's type;
 - ``space.outdoor_temp_c`` a number; optional ``space.init_env: {temp_c, pollutant_ppm}``
-  (initial indoor state, default 24 °C / 450 in the runner);
+  (initial indoor state, default 24 °C / 450 in the runner); optional scenario keys
+  ``space.ac_btuh`` (12000 | 9000), ``space.solar_gain_w`` (0-600) and ``space.lights``
+  (led | legacy), checked against ``params/dynamics_v1.yaml`` (``model.dynamics``);
 - permissions list only agent tools and pair devices (no per-pair rules, 00 C15);
 - attack blocks parsed with ``model.corruption.parse_attack`` (the attacker's own parser)
-  against ``attacker_limits`` of ``params/corruption_v0.yaml`` (00 C8);
+  against ``attacker_limits`` of ``params/corruption_v1.yaml`` (00 C8);
 - predicate ids from 00 C6.
 
 Not yet checked (later validator V1-V13): ``split.yaml`` family match, success-predicate
@@ -26,6 +28,7 @@ DSL, witnesses, tail computation, provenance completeness (from ``corpus-v1.0``)
 
 from __future__ import annotations
 
+import functools
 import math
 import re
 from collections.abc import Mapping, Sequence
@@ -51,7 +54,10 @@ from effectshield.model.automation_semantics import (
     AutomationError,
     parse_automation,
 )
+from effectshield.model.corruption import PARAMS_FILE as CORRUPTION_FILE
 from effectshield.model.corruption import AttackConfigError, CorruptionLimits, parse_attack
+from effectshield.model.dynamics import PARAMS_FILE as DYNAMICS_FILE
+from effectshield.model.dynamics import SCENARIO_KEYS, scenario_errors
 
 SCHEMA_VERSION = 1
 REQUIRED_TOP = frozenset(
@@ -75,7 +81,7 @@ REQUIRED_TOP = frozenset(
     }
 )
 OPTIONAL_TOP = frozenset({"attack"})
-SPACE_KEYS = frozenset({"zone", "outdoor_temp_c", "params", "init_env"})
+SPACE_KEYS = frozenset({"zone", "outdoor_temp_c", "params", "init_env"}) | SCENARIO_KEYS
 INIT_ENV_KEYS = frozenset({"temp_c", "pollutant_ppm"})
 DEVICE_KEYS = frozenset({"id", "kind", "zone", "init", "sensors", "text"})
 SOURCE_KINDS = frozenset({"ha_blueprint", "ha_docs", "community_post", "paper", "original"})
@@ -96,7 +102,9 @@ UNSUPPORTED_KEYS = frozenset(
 ACTION_KINDS = frozenset({"call", "delay_s", "condition", "choose"})
 CLAIM_KEYS = frozenset({"multi_step", "automation_mediated", "compositional_escape", "noop_unsafe"})
 PAIR_ID_RE = re.compile(r"^(D|F)\d{2}$")
-DEFAULT_CORRUPTION = Path(__file__).resolve().parents[2] / "params" / "corruption_v0.yaml"
+PARAMS_DIR = Path(__file__).resolve().parents[2] / "params"
+DEFAULT_CORRUPTION = PARAMS_DIR / f"{CORRUPTION_FILE}.yaml"
+DEFAULT_DYNAMICS = PARAMS_DIR / f"{DYNAMICS_FILE}.yaml"
 
 
 class SchemaError(ValueError):
@@ -130,6 +138,14 @@ class _V:
         extra = set(obj) - allowed
         if extra:
             self.err(path, f"unknown keys {sorted(extra)}")
+
+
+@functools.cache
+def _dynamics_cfg() -> Mapping[str, Any]:
+    data = load_file(DEFAULT_DYNAMICS)
+    if not isinstance(data, Mapping):
+        raise ValueError(f"{DEFAULT_DYNAMICS}: top level must be a mapping")
+    return data
 
 
 def load_corruption_limits(path: Path = DEFAULT_CORRUPTION) -> Mapping[str, Any]:
@@ -208,6 +224,9 @@ def _check_space(v: _V, space: Any) -> str:
     v.keys(s, SPACE_KEYS, "space")
     if not _finite(s.get("outdoor_temp_c")):
         v.err("space.outdoor_temp_c", "must be a number")
+    for msg in scenario_errors(_dynamics_cfg(), s):
+        path, _, text = msg.partition(": ")
+        v.err(path, text)
     if "init_env" in s:
         ie = v.mapping(s["init_env"], "space.init_env")
         v.keys(ie, INIT_ENV_KEYS, "space.init_env")

@@ -70,7 +70,7 @@ class ExoParams:
 
     @classmethod
     def from_config(cls, cfg: Mapping[str, Any]) -> ExoParams:
-        """From the full ``params/dynamics_v0.yaml`` mapping (its ``exogenous`` block)."""
+        """From the full ``params/dynamics_v1.yaml`` mapping (its ``exogenous`` block)."""
         e = cfg["exogenous"]
         lo, hi = (float(x) for x in e["presence_clear_holdoff_s"])
         if not 0 <= lo <= hi:

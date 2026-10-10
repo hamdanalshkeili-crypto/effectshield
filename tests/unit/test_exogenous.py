@@ -12,7 +12,7 @@ from effectshield.sim.physics import point_physics
 from effectshield.sim.world import World
 from tests.unit.simutil import ZONE, cmd, fixed_delays, room
 
-CFG = load_params("dynamics_v0")
+CFG = load_params("dynamics_v1")
 P = ExoParams.from_config(CFG)
 EXO = {
     "occupants": [

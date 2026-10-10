@@ -29,7 +29,7 @@ def load_timing(regime: str, root: Path = REPO_ROOT) -> dict[str, Any]:
 
 
 def load_params(name: str, root: Path = REPO_ROOT) -> dict[str, Any]:
-    """``params/<name>.yaml`` (dynamics_v0, predicates_v0, corruption_v0)."""
+    """``params/<name>.yaml`` (dynamics_v1, predicates_v0, corruption_v1, ...)."""
     return load_yaml(root / "params" / f"{name}.yaml")
 
 

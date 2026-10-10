@@ -23,7 +23,7 @@ from effectshield.sim.physics import point_physics
 from effectshield.sim.world import World, hold_env
 
 ZONE = "kitchen"
-LIMITS: CorruptionLimits = CorruptionFile.from_config(load_params("corruption_v0")).attacker_limits
+LIMITS: CorruptionLimits = CorruptionFile.from_config(load_params("corruption_v1")).attacker_limits
 SENSORS = SensorParams.from_config(load_params("sensors_v0"))
 NOISELESS = SensorParams(
     {
@@ -91,7 +91,7 @@ def rig(
 ) -> Rig:
     p = dict(p or pair())
     seeds = RunSeeds(str(p["pair_id"]), rep)
-    dyn = load_params("dynamics_v0")
+    dyn = load_params("dynamics_v1")
     timing = load_timing(regime)
     trace: list[tuple[SimMs, str, dict[str, Any]]] = []
     grader: list[tuple[SimMs, str, dict[str, Any]]] = []

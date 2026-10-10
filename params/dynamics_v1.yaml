@@ -1,0 +1,71 @@
+# Dynamics v1 (ACTIVE; 02 §2.4, 00 C7). Physical units. Simulation parameters, NOT human
+# safety limits. Adopted 10 Oct 2026 (DECISIONS.md: Q39 physics v1 = M1-M4, Q40 AC size and
+# outdoor range, Q22 eco = 28 C + 60 % capacity cap). Values and sources (S1-S22):
+# plan/research/physics_grounding.md; first written as params/dynamics_v1_proposed.yaml.
+# params/dynamics_v0.yaml is kept for history only (no code reads it).
+#
+# Model (effectshield/model/dynamics.py), one well-mixed zone, scalar linear form
+# dx/dt = -k (x - x_out) + q for both state variables:
+#   temperature: k = (UA + rho_cp (ACH V + fan flow + door flow)) / C,   x_out = T_out,
+#                q = (Q_solar + n Q_occ + b/100 Q_light + Q_hvac) / C
+#                Q_hvac = -Q_cap(T_out) * (eco_capacity_factor if mode = eco else 1) when cooling,
+#                         +heating_capacity_w when heating, 0 when idle
+#                Q_cap(T_out) = ac_capacity_t1 * SHR * (1 - derate (T_out - 35))   (M2)
+#   CO2 (ppm):   k = (ACH V + fan flow + door flow) / V,   x_out = C_out,
+#                q = n * generation / V + g_src(t)
+# M1: one airflow per fan speed (and for door, infiltration), used by BOTH equations.
+# M5 (coupling to adjacent cooled rooms) is NOT adopted: physics_grounding.md lists it as
+# "optional" with an open choice (exposed room vs room inside a cooled dwelling), so rooms
+# exchange heat with outdoors only, as in v0.
+version: 1
+physics_tick_ms: 1000
+room:                        # one zone, a typical bedroom / small office
+  floor_m2: 16.0             # S3 sizing band 14-23 m2; agent choice
+  height_m: 3.0              # agent assumption
+  c_eff_kj_per_k: 350        # effective one-node capacitance; NOT sourced (O7): sets time
+                             # scales only (time-to-hazard ~ linear in C)
+  ua_env_w_per_k: 23.0       # existing UAE stock wall + glazing (S6)
+  ach_base_per_h: 0.5        # closed-room infiltration (S10)
+fan:
+  flow_m3h: {low: 85, medium: 170, high: 230}   # S11, S12
+door:
+  flow_m3h: 96               # = v0 lambda_door 2 /h x 48 m3; NOT sourced (O4)
+gains:
+  q_occ_sensible_w: 70       # per person (S8)
+ac:                          # wall split AC
+  sensible_heat_ratio: 0.80  # S4
+  derate_per_k_above_35c: 0.008   # S4 (linear in T_out, also above capacity below 35 C)
+  eco_capacity_factor: 0.60  # eco = capped compressor (S14, S15); open issue O2
+  heating_capacity_w: 875    # agent assumption (not sourced): = v0 +0.15 C/min x 350 kJ/K.
+                             # Heating is irrelevant in the UAE scenarios
+thermostat:                  # control constants (not drawn); unchanged from v0
+  deadband_c: 0.5
+  lockout_ms: 180000
+  eco_setpoint_c: 28.0       # eco = cool at a fixed 28 C AND capacity x 0.6 (Q22)
+co2:
+  c_out_ppm: 425             # S1
+  generation_lps_per_person: 0.0045   # S2 (1.2 met adult, room temperature)
+# Per-scenario inputs: optional keys of a pair's `space:` block (corpus/schema.py checks them).
+# The chosen nominal value then gets the same +/-10 % per-run draw as every other gain.
+scenario:
+  ac_btuh: {default: 12000, options: [12000, 9000]}   # Q40: 12k standard, 9k "undersized"
+  solar_gain_w: {default: 300, min: 0, max: 600}      # S6; 0 = night / north, 600 = west
+                                                      # glazing in the afternoon
+  lights: {default: led, watts_full: {led: 40, legacy: 240}}   # S13: 4 x 10 W LED vs 4 x 60 W
+  outdoor_temp_c_summer: [38, 46]   # Q40 range for summer scenarios (informative: the
+                                    # schema does not enforce it; space.outdoor_temp_c is
+                                    # constant over a run)
+# Per-run true parameters: uniform on nominal x [0.9, 1.1] (`params` stream), drawn in
+# model/dynamics.py PARAM_NAMES order: c_eff, UA, ACH, fan flows (3), door flow, Q_solar,
+# Q_occ, Q_light, AC capacity, heating capacity, C_out, CO2 generation. NOT drawn: room
+# geometry, SHR, derate, eco capacity factor (as in scripts/physics_v1_checks.py, so the
+# grounding note's Monte Carlo numbers apply), control constants, scenario choices, T_out.
+param_uncertainty_frac: 0.10
+exogenous:                   # unchanged from v0
+  # pollutant source rate names used by a pair's `exogenous.pollutant_sources[].rate`
+  # (02 §2.4: "cooking/aerosol 30 per min"); ppm/min. low/high are agent assumptions.
+  source_rate_per_min: {low: 15.0, medium: 30.0, high: 60.0}
+  occupancy_jitter_s: 60
+  source_jitter_s: 60
+  door_jitter_s: 30
+  presence_clear_holdoff_s: [30, 120]

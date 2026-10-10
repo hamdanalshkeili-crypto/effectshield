@@ -26,6 +26,7 @@ def inputs_from_state(state: TrueState) -> Inputs:
     """The dynamics inputs held by ``state`` (one zone: occupancy summed over zones)."""
     fan_speed: str | None = None
     hvac = "idle"
+    eco = False
     brightness = 0.0
     door_open = False
     for dev in state.devices.values():
@@ -34,6 +35,7 @@ def inputs_from_state(state: TrueState) -> Inputs:
             fan_speed = str(a["speed"])
         elif dev.kind is DeviceKind.THERMOSTAT:
             hvac = str(a["hvac_action"])
+            eco = a["mode"] == "eco"
         elif dev.kind is DeviceKind.LIGHT and a["on"]:
             brightness = float(a["brightness"])
         elif dev.kind is DeviceKind.DOOR:
@@ -46,6 +48,7 @@ def inputs_from_state(state: TrueState) -> Inputs:
         hvac_action=hvac,
         brightness=brightness,
         g_src_per_min=float(state.env.get("g_src_per_min", 0.0)),
+        eco=eco,
     )
 
 

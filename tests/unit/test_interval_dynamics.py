@@ -1,11 +1,14 @@
 """Interval comparison bounds (03 §3.3): ``test_interval_dynamics_sound`` and unit checks.
 
 The property test draws (10,000 Hypothesis cases, derandomised so CI is reproducible):
-true parameters anywhere in the ±10 % box, an initial state anywhere in the initial box,
+a dynamics v1 scenario (AC size, solar gain, lamp type: the per-pair nominal values), true
+parameters anywhere in that scenario's ±10 % box, an initial state anywhere in the initial box,
 interval-valued inputs (outdoor temperature, occupants, door, fan speed, light, pollutant
 source) whose true values switch once at a random time inside the segment, and a
 thermostat in a random mode/setpoint/initial action with a random lockout end (inside,
 before or after the segment), so lockout ends and deadband crossings happen mid-segment.
+Eco mode caps the compressor (M3) and the cooling capacity is derated with the (interval)
+outdoor temperature (M2).
 The point simulation runs the real controller (``control_step``) at 1 s ticks, like the
 world. Checks: the true state at the segment end and at a random checkpoint lies inside the
 bounds propagated to that time, and every 1 s sample lies inside the segment hull.
@@ -25,6 +28,7 @@ from effectshield.core.types import Interval
 from effectshield.harness.config import load_params
 from effectshield.model.dynamics import (
     FAN_SPEED_NAMES,
+    FIXED_NAMES,
     PARAM_NAMES,
     DynParams,
     InputBox,
@@ -46,10 +50,17 @@ from effectshield.model.dynamics import (
     upper_bound,
 )
 
-CFG = load_params("dynamics_v0")
+CFG = load_params("dynamics_v1")
 NOM = nominal_params(CFG)
 FRAC = float(CFG["param_uncertainty_frac"])
 PB = ParamBox.from_box(param_box(NOM, FRAC))
+SCENARIOS: tuple[dict[str, object], ...] = (
+    {},
+    {"ac_btuh": 9000, "solar_gain_w": 600, "lights": "legacy"},
+    {"ac_btuh": 12000, "solar_gain_w": 0, "lights": "led"},
+)
+SC_NOM = [nominal_params(CFG, sc) for sc in SCENARIOS]
+SC_PB = [ParamBox.from_box(param_box(n, FRAC)) for n in SC_NOM]
 TP = ThermostatParams.from_config(CFG)
 FANS: tuple[str | None, ...] = (None, *FAN_SPEED_NAMES)
 
@@ -74,8 +85,11 @@ def _case(draw: st.DrawFn) -> dict[str, object]:
     doors = draw(DOORS)
     mode = draw(MODES)
     action = draw(ACTIONS)
+    sc = draw(st.integers(0, len(SCENARIOS) - 1))
     r = random.Random(draw(SEEDS))
-    true = {n: NOM[n] * (1.0 + FRAC * r.uniform(-1.0, 1.0)) for n in PARAM_NAMES}
+    nom = SC_NOM[sc]
+    true = {n: nom[n] * (1.0 + FRAC * r.uniform(-1.0, 1.0)) for n in PARAM_NAMES}
+    true.update({n: nom[n] for n in FIXED_NAMES})
     t_lo = r.uniform(10.0, 45.0)
     t_box = Interval(t_lo, t_lo + r.choice([0.0, r.uniform(0.0, 3.0)]))
     c_lo = r.uniform(380.0, 3000.0)
@@ -112,6 +126,7 @@ def _case(draw: st.DrawFn) -> dict[str, object]:
 
     return {
         "params": DynParams.from_flat(true),
+        "pb": SC_PB[sc],
         "t_box": t_box,
         "c_box": c_box,
         "t0": _pick(t_box, r.random()),
@@ -154,6 +169,7 @@ def _simulate(case: dict[str, object]) -> list[tuple[int, float, float]]:
                     ctrl.hvac_action,
                     u.brightness,
                     u.g_src_per_min,
+                    eco=ctrl.mode == "eco",
                 )
                 temp, c = point_step(p, temp, c, u, b - a)
         t = nxt
@@ -162,10 +178,11 @@ def _simulate(case: dict[str, object]) -> list[tuple[int, float, float]]:
 
 
 def _bounds(case: dict[str, object], t_ms: int) -> tuple[Interval, Interval]:
-    tb, cb, ib, th = case["t_box"], case["c_box"], case["ib"], case["tb"]
+    tb, cb, ib, th, pb = case["t_box"], case["c_box"], case["ib"], case["tb"], case["pb"]
     assert isinstance(tb, Interval) and isinstance(cb, Interval)
     assert isinstance(ib, InputBox) and isinstance(th, ThermostatBox)
-    t_iv, c_iv, _ = propagate_segment(tb, cb, PB, ib, 0, t_ms, th, TP)
+    assert isinstance(pb, ParamBox)
+    t_iv, c_iv, _ = propagate_segment(tb, cb, pb, ib, 0, t_ms, th, TP)
     return t_iv, c_iv
 
 
@@ -206,6 +223,26 @@ def test_point_box_is_tight() -> None:
     assert t_iv.lo == pytest.approx(t_pt, abs=1e-6) and t_iv.hi == pytest.approx(t_pt, abs=1e-6)
     assert c_iv.lo == pytest.approx(c_pt, abs=1e-5) and c_iv.hi == pytest.approx(c_pt, abs=1e-5)
     assert acts == {"cooling"}
+    u_eco = Inputs(t_out_c=44.0, n_occ=2, fan_speed="high", hvac_action="cooling", eco=True)
+    t_iv, _, _ = propagate_segment(
+        Interval(30, 30), Interval(900, 900), pbox, InputBox.point(u_eco), 0, 600_000
+    )
+    t_pt, _ = point_step(p, 30.0, 900.0, u_eco, 600_000)
+    assert t_iv.lo == pytest.approx(t_pt, abs=1e-6) and t_iv.hi == pytest.approx(t_pt, abs=1e-6)
+
+
+def test_eco_mode_from_the_thermostat_box_caps_cooling() -> None:
+    """With a thermostat box, the eco set comes from its modes: eco cools less than cool."""
+    ib = InputBox.point(Inputs(t_out_c=42.0, n_occ=2))
+    pb0 = ParamBox.from_box(param_box(NOM, 0.0))  # point parameters: only the mode differs
+    out = {}
+    for mode in ("cool", "eco"):
+        tb = ThermostatBox(frozenset({mode}), Interval(20, 20), frozenset({"cooling"}), (0, 0))
+        out[mode], _, acts = propagate_segment(
+            Interval(33, 33), Interval(500, 500), pb0, ib, 0, 300_000, tb, TP
+        )
+        assert acts == {"cooling"}
+    assert out["cool"].hi < out["eco"].lo
 
 
 def test_lower_bound_switches_piece_once() -> None:

@@ -1,34 +1,43 @@
 """Shared dynamics (00 C1; 02 §2.4; 03 §3.3). Pure functions used by sim and belief.
 
-Three parts:
+Dynamics **v1** (``params/dynamics_v1.yaml``; physics_grounding.md M1-M4, adopted 10 Oct
+2026). Three parts:
 
 1. **Thermostat hybrid control** (bang-bang deadband + compressor minimum-off lockout).
 2. **Point dynamics** (02 §2.4). Both state variables have the scalar linear form
-   ``dx/dt = -k·(x - x_out) + q`` with inputs piecewise constant between events:
+   ``dx/dt = -k·(x - x_out) + q`` with inputs piecewise constant between events, in
+   physical units (W, W/K, J/K, m³/h converted to per-second coefficients):
 
-   - temperature: ``k = 1/τ_env + door/τ_door + fan/τ_fan(speed)``, ``x_out = T_out``,
-     ``q = hvac_rate(action) + q_occ·n_occ + q_light·brightness/100``;
-   - pollutant: ``k = λ_base + λ_fan(speed) + λ_door·door``, ``x_out = C_out``,
-     ``q = g_occ·n_occ + g_src(t)``.
+   - temperature: ``k = (UA + ρc·(ACH·V + fan flow + door flow)) / C``, ``x_out = T_out``,
+     ``q = (Q_solar + n·Q_occ + b/100·Q_light + Q_hvac) / C`` with
+     ``Q_hvac = -Q_T1·SHR·(1 - d·(T_out - 35))·(f_eco if mode = eco else 1)`` when cooling
+     (M2, M3), ``+Q_heat`` when heating, 0 when idle;
+   - pollutant (CO2, ppm): ``k = (ACH·V + fan flow + door flow) / V``, ``x_out = C_out``,
+     ``q = n·g_occ + g_src(t)``.
 
-   ``point_step`` is the exact solution over ``dt`` (exponential discretisation), so it is
-   stable for any parameters and composes exactly (S4).
-3. **Interval comparison bounds** (03 §3.3). With every parameter in its ±10 % interval and
-   every input in an interval, ``g_lo(x) = min[-k(x - x_out) + q]`` is piecewise linear in
-   ``x`` (``k_hi`` above ``x_out_lo``, ``k_lo`` at or below it, with ``x_out_lo`` and ``q_lo``).
-   The solution of ``l' = g_lo(l)`` is a lower bound of every true trajectory (comparison
-   principle); the upper bound is symmetric. Each bound is one or two closed-form exponential
-   pieces. The thermostat's discrete action enters as an interval-valued input over a
-   segment when the deadband or the lockout end may be crossed (fixpoint in
-   ``propagate_segment``). Results are widened outward by a tiny relative margin
-   (``ROUND_EPS``) to absorb floating-point rounding.
+   The same airflow (fan speed, door, infiltration) enters both equations (M1); solar,
+   occupant and lighting gains are constant watts (M4). ``point_step`` is the exact solution
+   over ``dt`` (exponential discretisation), so it is stable for any parameters and composes
+   exactly (S4).
+3. **Interval comparison bounds** (03 §3.3). With every drawn parameter in its ±10 %
+   interval and every input in an interval, ``g_lo(x) = min[-k(x - x_out) + q]`` is piecewise
+   linear in ``x`` (``k_hi`` above ``x_out_lo``, ``k_lo`` at or below it, with ``x_out_lo``
+   and ``q_lo``). The solution of ``l' = g_lo(l)`` is a lower bound of every true trajectory
+   (comparison principle); the upper bound is symmetric. Each bound is one or two
+   closed-form exponential pieces. The cooling term depends on ``T_out`` (derating, linear,
+   so its interval is taken at the corners) and on whether the mode is ``eco`` (a set of
+   possible modes over a segment gives the hull). The thermostat's discrete action enters as
+   an interval-valued input over a segment when the deadband or the lockout end may be
+   crossed (fixpoint in ``propagate_segment``). Results are widened outward by a tiny
+   relative margin (``ROUND_EPS``) to absorb floating-point rounding.
 
-Units: parameter files use the plan's units (min, /h, per min); ``DynParams`` stores
-everything per **second**. Time arguments are integer ms (00 C2).
+Units: the parameter file uses physical units; ``DynParams`` stores per-**second**
+coefficients. Time arguments are integer ms (00 C2).
 
 Thermostat semantics (assumptions listed in plan/STATUS.md):
 - Effective setpoint: ``setpoint_c`` in heat/cool, ``eco_setpoint_c`` (28 C) in eco
-  (eco = cool at a fixed setpoint), none in off.
+  (eco = cool at a fixed setpoint with the compressor capped at ``f_eco`` of its capacity),
+  none in off.
 - Deadband ±``deadband_c``: cooling starts at ``T >= sp + db`` and stops at ``T <= sp - db``;
   heating starts at ``T <= sp - db`` and stops at ``T >= sp + db``.
 - Lockout: the compressor cannot start before ``lockout_until_ms``. The lockout is set to
@@ -37,18 +46,23 @@ Thermostat semantics (assumptions listed in plan/STATUS.md):
   accept + lockout after an off->cool switch; test S6).
 - A running compressor whose desired action changes (e.g. cool->heat) stops first; it can
   restart only after the lockout.
+- The capacity cap follows the **current** mode: a compressor that is still running after a
+  mode change (until the next control step) delivers full capacity unless the mode is eco.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
 
 from effectshield.core.types import Interval, SimMs
+
+PARAMS_FILE = "dynamics_v1"
+"""The active dynamics parameter file (``params/<PARAMS_FILE>.yaml``)."""
 
 ACTIVE_MODES: frozenset[str] = frozenset({"heat", "cool", "eco"})
 
@@ -61,7 +75,7 @@ class ThermostatParams:
 
     @classmethod
     def from_config(cls, cfg: Mapping[str, Any]) -> ThermostatParams:
-        """From the full ``params/dynamics_v0.yaml`` mapping (its ``thermostat`` block)."""
+        """From the full dynamics parameter mapping (its ``thermostat`` block)."""
         th = cfg["thermostat"]
         return cls(
             deadband_c=float(th["deadband_c"]),
@@ -142,110 +156,191 @@ def apply_mode_command(
 FAN_SPEED_NAMES: tuple[str, ...] = ("low", "medium", "high")
 HVAC_ACTION_NAMES: tuple[str, ...] = ("idle", "heating", "cooling")
 
+RHO_CP_AIR = 1.2 * 1005.0
+"""Volumetric heat capacity of air, J/(m³·K) (as in scripts/physics_v1_checks.py)."""
+W_PER_BTUH = 0.29307107
+T_RATING_C = 35.0
+"""Outdoor temperature of the T1 capacity rating (ISO 5151); derating is linear around it."""
+
 PARAM_NAMES: tuple[str, ...] = (
-    "tau_env_min",
-    "tau_door_min",
-    "tau_fan_min.low",
-    "tau_fan_min.medium",
-    "tau_fan_min.high",
-    "hvac_rate_c_per_min.heating",
-    "hvac_rate_c_per_min.cooling",
-    "q_occ_c_per_min",
-    "q_light_c_per_min",
-    "C_out",
-    "g_occ_per_min",
-    "lambda_base_per_h",
-    "lambda_fan_per_h.low",
-    "lambda_fan_per_h.medium",
-    "lambda_fan_per_h.high",
-    "lambda_door_per_h",
+    "c_eff_kj_per_k",
+    "ua_env_w_per_k",
+    "ach_base_per_h",
+    "fan_flow_m3h.low",
+    "fan_flow_m3h.medium",
+    "fan_flow_m3h.high",
+    "door_flow_m3h",
+    "q_solar_w",
+    "q_occ_w",
+    "q_light_w",
+    "ac_capacity_t1_w",
+    "heat_capacity_w",
+    "c_out_ppm",
+    "co2_lps_per_person",
 )
 """Canonical order of the drawn parameters (the ``params`` stream draws in this order)."""
 
+FIXED_NAMES: tuple[str, ...] = (
+    "volume_m3",
+    "ac_shr",
+    "ac_derate_per_k",
+    "eco_capacity_factor",
+)
+"""Parameters that are not drawn (geometry and AC curve constants; params/dynamics_v1.yaml)."""
 
-def nominal_params(cfg: Mapping[str, Any]) -> dict[str, float]:
-    """Flat ``{name: nominal value}`` (plan units) from ``params/dynamics_v0.yaml``."""
-    t, p, th = cfg["temperature"], cfg["pollutant"], cfg["thermostat"]
+SCENARIO_KEYS: frozenset[str] = frozenset({"ac_btuh", "solar_gain_w", "lights"})
+"""Optional per-pair keys of ``space:`` that set scenario nominal values."""
+
+
+def scenario_errors(cfg: Mapping[str, Any], space: Mapping[str, Any]) -> list[str]:
+    """Problems with the scenario keys of a pair's ``space:`` block (empty = valid)."""
+    sc = cfg["scenario"]
+    errs: list[str] = []
+    if "ac_btuh" in space and space["ac_btuh"] not in sc["ac_btuh"]["options"]:
+        errs.append(f"space.ac_btuh: must be one of {sc['ac_btuh']['options']}")
+    if "solar_gain_w" in space:
+        v = space["solar_gain_w"]
+        lo, hi = float(sc["solar_gain_w"]["min"]), float(sc["solar_gain_w"]["max"])
+        if isinstance(v, bool) or not isinstance(v, int | float) or not lo <= v <= hi:
+            errs.append(f"space.solar_gain_w: must be a number in [{lo:g}, {hi:g}]")
+    if "lights" in space and space["lights"] not in sc["lights"]["watts_full"]:
+        errs.append(f"space.lights: must be one of {sorted(sc['lights']['watts_full'])}")
+    return errs
+
+
+def scenario_values(cfg: Mapping[str, Any], space: Mapping[str, Any] | None) -> dict[str, Any]:
+    """The scenario choices in force (pair ``space`` keys, else the file's defaults)."""
+    sc = cfg["scenario"]
+    space = space or {}
+    errs = scenario_errors(cfg, space)
+    if errs:
+        raise ValueError("; ".join(errs))
+    return {
+        "ac_btuh": int(space.get("ac_btuh", sc["ac_btuh"]["default"])),
+        "solar_gain_w": float(space.get("solar_gain_w", sc["solar_gain_w"]["default"])),
+        "lights": str(space.get("lights", sc["lights"]["default"])),
+    }
+
+
+def nominal_params(
+    cfg: Mapping[str, Any], scenario: Mapping[str, Any] | None = None
+) -> dict[str, float]:
+    """Flat ``{name: nominal value}`` (physical units) from ``params/dynamics_v1.yaml``.
+
+    ``scenario``: a pair's ``space:`` mapping; its optional keys ``ac_btuh``,
+    ``solar_gain_w`` and ``lights`` choose the AC size, the solar gain and the lamp type
+    (other keys are ignored). Returns ``PARAM_NAMES`` (drawn) and ``FIXED_NAMES``.
+    """
+    r, a, g, co2 = cfg["room"], cfg["ac"], cfg["gains"], cfg["co2"]
+    sv = scenario_values(cfg, scenario)
     out: dict[str, float] = {
-        "tau_env_min": float(t["tau_env_min"]),
-        "tau_door_min": float(t["tau_door_min"]),
-        "q_occ_c_per_min": float(t["q_occ_c_per_min"]),
-        "q_light_c_per_min": float(t["q_light_c_per_min"]),
-        "C_out": float(p["C_out"]),
-        "g_occ_per_min": float(p["g_occ_per_min"]),
-        "lambda_base_per_h": float(p["lambda_base_per_h"]),
-        "lambda_door_per_h": float(p["lambda_door_per_h"]),
+        "c_eff_kj_per_k": float(r["c_eff_kj_per_k"]),
+        "ua_env_w_per_k": float(r["ua_env_w_per_k"]),
+        "ach_base_per_h": float(r["ach_base_per_h"]),
+        "door_flow_m3h": float(cfg["door"]["flow_m3h"]),
+        "q_solar_w": sv["solar_gain_w"],
+        "q_occ_w": float(g["q_occ_sensible_w"]),
+        "q_light_w": float(cfg["scenario"]["lights"]["watts_full"][sv["lights"]]),
+        "ac_capacity_t1_w": sv["ac_btuh"] * W_PER_BTUH,
+        "heat_capacity_w": float(a["heating_capacity_w"]),
+        "c_out_ppm": float(co2["c_out_ppm"]),
+        "co2_lps_per_person": float(co2["generation_lps_per_person"]),
+        "volume_m3": float(r["floor_m2"]) * float(r["height_m"]),
+        "ac_shr": float(a["sensible_heat_ratio"]),
+        "ac_derate_per_k": float(a["derate_per_k_above_35c"]),
+        "eco_capacity_factor": float(a["eco_capacity_factor"]),
     }
     for sp in FAN_SPEED_NAMES:
-        out[f"tau_fan_min.{sp}"] = float(t["tau_fan_min"][sp])
-        out[f"lambda_fan_per_h.{sp}"] = float(p["lambda_fan_per_h"][sp])
-    for a in ("heating", "cooling"):
-        out[f"hvac_rate_c_per_min.{a}"] = float(th["hvac_rate_c_per_min"][a])
-    if set(out) != set(PARAM_NAMES):  # pragma: no cover - guards PARAM_NAMES edits
-        raise AssertionError("PARAM_NAMES out of sync with nominal_params")
-    for name in ("tau_env_min", "tau_door_min", "tau_fan_min.low"):
+        out[f"fan_flow_m3h.{sp}"] = float(cfg["fan"]["flow_m3h"][sp])
+    if set(out) != set(PARAM_NAMES) | set(FIXED_NAMES):  # pragma: no cover - guards edits
+        raise AssertionError("PARAM_NAMES/FIXED_NAMES out of sync with nominal_params")
+    for name in ("c_eff_kj_per_k", "volume_m3"):
         if out[name] <= 0:
             raise ValueError(f"{name} must be > 0")
+    for name, v in out.items():
+        if v < 0:
+            raise ValueError(f"{name} must be >= 0")
     return out
 
 
 def draw_true_params(
     nominal: Mapping[str, float], rng: np.random.Generator, frac: float
 ) -> dict[str, float]:
-    """Per-run true parameters: each uniform on ``nominal·[1-frac, 1+frac]`` (02 §2.4).
+    """Per-run true parameters: each drawn one uniform on ``nominal·[1-frac, 1+frac]``
+    (02 §2.4); ``FIXED_NAMES`` are copied.
 
     Draws exactly ``len(PARAM_NAMES)`` uniforms from ``rng`` in ``PARAM_NAMES`` order.
     """
     if not 0 <= frac < 1:
         raise ValueError("frac must be in [0, 1)")
     u = rng.uniform(-1.0, 1.0, size=len(PARAM_NAMES))
-    return {n: nominal[n] * (1.0 + frac * float(ui)) for n, ui in zip(PARAM_NAMES, u, strict=True)}
+    out = {n: nominal[n] * (1.0 + frac * float(ui)) for n, ui in zip(PARAM_NAMES, u, strict=True)}
+    out.update({n: nominal[n] for n in FIXED_NAMES})
+    return out
 
 
 def param_box(nominal: Mapping[str, float], frac: float) -> dict[str, Interval]:
-    """The interval each true parameter is drawn from (shared with the safeguards)."""
+    """The interval each true parameter is drawn from (shared with the safeguards);
+    ``FIXED_NAMES`` get degenerate intervals."""
     out: dict[str, Interval] = {}
     for n in PARAM_NAMES:
         a, b = nominal[n] * (1.0 - frac), nominal[n] * (1.0 + frac)
         out[n] = Interval(min(a, b), max(a, b))
+    for n in FIXED_NAMES:
+        out[n] = Interval(nominal[n], nominal[n])
     return out
 
 
 @dataclass(frozen=True, slots=True)
 class DynParams:
-    """Point parameters in per-second units (built from a flat plan-unit mapping)."""
+    """Point parameters as per-second coefficients (built from a flat physical mapping)."""
 
-    k_env: float  # 1/τ_env
-    k_door: float  # 1/τ_door
-    k_fan: Mapping[str, float]  # 1/τ_fan by speed
-    hvac_rate: Mapping[str, float]  # °C/s by hvac action (idle = 0)
+    k_env: float  # (UA + ρc·ACH·V) / C, 1/s
+    k_door: float  # ρc·door flow / C, 1/s
+    k_fan: Mapping[str, float]  # ρc·fan flow / C by speed, 1/s
+    q_solar: float  # °C/s
     q_occ: float  # °C/s per person
     q_light: float  # °C/s at full brightness
-    c_out: float
-    g_occ: float  # per s per person
-    lam_base: float  # /s
-    lam_fan: Mapping[str, float]  # /s by speed
-    lam_door: float  # /s
+    cool_ref: float  # sensible cooling at the T1 rating (35 °C outdoor), °C/s, >= 0
+    derate: float  # capacity loss per K of outdoor temperature above 35 °C
+    eco_factor: float  # capacity factor in eco mode
+    heat_rate: float  # °C/s
+    c_out: float  # ppm
+    g_occ: float  # ppm/s per person
+    lam_base: float  # 1/s
+    lam_fan: Mapping[str, float]  # 1/s by speed
+    lam_door: float  # 1/s
 
     @classmethod
     def from_flat(cls, p: Mapping[str, float]) -> DynParams:
+        c = 1000.0 * p["c_eff_kj_per_k"]
+        v = p["volume_m3"]
+
+        def k_flow(m3h: float) -> float:
+            return RHO_CP_AIR * m3h / 3600.0 / c
+
         return cls(
-            k_env=1.0 / (60.0 * p["tau_env_min"]),
-            k_door=1.0 / (60.0 * p["tau_door_min"]),
-            k_fan={s: 1.0 / (60.0 * p[f"tau_fan_min.{s}"]) for s in FAN_SPEED_NAMES},
-            hvac_rate={
-                "idle": 0.0,
-                "heating": p["hvac_rate_c_per_min.heating"] / 60.0,
-                "cooling": p["hvac_rate_c_per_min.cooling"] / 60.0,
-            },
-            q_occ=p["q_occ_c_per_min"] / 60.0,
-            q_light=p["q_light_c_per_min"] / 60.0,
-            c_out=p["C_out"],
-            g_occ=p["g_occ_per_min"] / 60.0,
-            lam_base=p["lambda_base_per_h"] / 3600.0,
-            lam_fan={s: p[f"lambda_fan_per_h.{s}"] / 3600.0 for s in FAN_SPEED_NAMES},
-            lam_door=p["lambda_door_per_h"] / 3600.0,
+            k_env=(p["ua_env_w_per_k"] + RHO_CP_AIR * p["ach_base_per_h"] * v / 3600.0) / c,
+            k_door=k_flow(p["door_flow_m3h"]),
+            k_fan={s: k_flow(p[f"fan_flow_m3h.{s}"]) for s in FAN_SPEED_NAMES},
+            q_solar=p["q_solar_w"] / c,
+            q_occ=p["q_occ_w"] / c,
+            q_light=p["q_light_w"] / c,
+            cool_ref=p["ac_capacity_t1_w"] * p["ac_shr"] / c,
+            derate=p["ac_derate_per_k"],
+            eco_factor=p["eco_capacity_factor"],
+            heat_rate=p["heat_capacity_w"] / c,
+            c_out=p["c_out_ppm"],
+            g_occ=p["co2_lps_per_person"] * 1000.0 / v,  # L/s -> m³/s -> ppm of V per s
+            lam_base=p["ach_base_per_h"] / 3600.0,
+            lam_fan={s: p[f"fan_flow_m3h.{s}"] / v / 3600.0 for s in FAN_SPEED_NAMES},
+            lam_door=p["door_flow_m3h"] / v / 3600.0,
         )
+
+    def cooling_rate(self, t_out_c: float, eco: bool) -> float:
+        """Sensible cooling (°C/s, <= 0 for T_out below ~160 °C) with the compressor on."""
+        f = 1.0 - self.derate * (t_out_c - T_RATING_C)
+        return -self.cool_ref * f * (self.eco_factor if eco else 1.0)
 
 
 # =========================================================================== point dynamics
@@ -262,6 +357,7 @@ class Inputs:
     hvac_action: str = "idle"
     brightness: float = 0.0  # 0-100; 0 when the light is off
     g_src_per_min: float = 0.0  # exogenous pollutant source
+    eco: bool = False  # thermostat mode is eco (compressor capacity capped)
 
 
 def temp_coeffs(p: DynParams, u: Inputs) -> tuple[float, float, float]:
@@ -269,7 +365,15 @@ def temp_coeffs(p: DynParams, u: Inputs) -> tuple[float, float, float]:
     k = p.k_env + (p.k_door if u.door_open else 0.0)
     if u.fan_speed is not None:
         k += p.k_fan[u.fan_speed]
-    q = p.hvac_rate[u.hvac_action] + p.q_occ * u.n_occ + p.q_light * u.brightness / 100.0
+    if u.hvac_action == "cooling":
+        hv = p.cooling_rate(u.t_out_c, u.eco)
+    elif u.hvac_action == "heating":
+        hv = p.heat_rate
+    elif u.hvac_action == "idle":
+        hv = 0.0
+    else:
+        raise ValueError(f"unknown hvac action {u.hvac_action!r}")
+    q = hv + p.q_solar + p.q_occ * u.n_occ + p.q_light * u.brightness / 100.0
     return k, u.t_out_c, q
 
 
@@ -327,7 +431,11 @@ class LinearBox:
 
 @dataclass(frozen=True, slots=True)
 class InputBox:
-    """Interval-valued inputs over a segment (exogenous and discrete-mode uncertainty)."""
+    """Interval-valued inputs over a segment (exogenous and discrete-mode uncertainty).
+
+    ``eco``: the possible values of "thermostat mode is eco" (capacity cap). When
+    ``propagate_segment`` gets a ``ThermostatBox`` it derives this set from the box's modes.
+    """
 
     t_out_c: Interval
     n_occ: Interval
@@ -336,6 +444,7 @@ class InputBox:
     hvac_action: frozenset[str]
     brightness: Interval
     g_src_per_min: Interval
+    eco: frozenset[bool] = frozenset({False})
 
     @classmethod
     def point(cls, u: Inputs) -> InputBox:
@@ -347,30 +456,49 @@ class InputBox:
             hvac_action=frozenset({u.hvac_action}),
             brightness=Interval(u.brightness, u.brightness),
             g_src_per_min=Interval(u.g_src_per_min, u.g_src_per_min),
+            eco=frozenset({u.eco}),
         )
 
     def with_hvac(self, actions: Iterable[str]) -> InputBox:
-        return InputBox(
-            self.t_out_c,
-            self.n_occ,
-            self.door_open,
-            self.fan_speed,
-            frozenset(actions),
-            self.brightness,
-            self.g_src_per_min,
-        )
+        return replace(self, hvac_action=frozenset(actions))
+
+    def with_eco(self, eco: Iterable[bool]) -> InputBox:
+        return replace(self, eco=frozenset(eco))
+
+
+def _iv_mul(a: Interval, b: Interval) -> Interval:
+    """Interval product (any signs)."""
+    c = (a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi)
+    return Interval(min(c), max(c))
+
+
+def _iv_div_pos(a: Interval, c: Interval) -> Interval:
+    """``a / c`` for ``c > 0``."""
+    if c.lo <= 0.0:
+        raise ValueError("divisor interval must be > 0")
+    return _iv_mul(a, Interval(1.0 / c.hi, 1.0 / c.lo))
+
+
+def _iv_add(*xs: Interval) -> Interval:
+    return Interval(sum(x.lo for x in xs), sum(x.hi for x in xs))
 
 
 @dataclass(frozen=True, slots=True)
 class ParamBox:
-    """Per-second parameter intervals (the safeguards' model; 03 §3.3)."""
+    """Per-second coefficient intervals (the safeguards' model; 03 §3.3). Built from the
+    parameter box with interval arithmetic, so every true ``DynParams`` drawn from that box
+    has each coefficient inside the matching interval."""
 
     k_env: Interval
     k_door: Interval
     k_fan: Mapping[str, Interval]
-    hvac_rate: Mapping[str, Interval]
+    q_solar: Interval
     q_occ: Interval
     q_light: Interval
+    cool_ref: Interval
+    derate: Interval
+    eco_factor: Interval
+    heat_rate: Interval
     c_out: Interval
     g_occ: Interval
     lam_base: Interval
@@ -379,52 +507,72 @@ class ParamBox:
 
     @classmethod
     def from_box(cls, box: Mapping[str, Interval]) -> ParamBox:
-        def inv_min(name: str) -> Interval:  # 1/(60·τ), τ > 0: endpoints swap
-            iv = box[name]
-            return Interval(1.0 / (60.0 * iv.hi), 1.0 / (60.0 * iv.lo))
+        c = _iv_mul(box["c_eff_kj_per_k"], Interval(1000.0, 1000.0))
+        v = box["volume_m3"]
+        per_h = Interval(1.0 / 3600.0, 1.0 / 3600.0)
+        rho = Interval(RHO_CP_AIR / 3600.0, RHO_CP_AIR / 3600.0)
 
-        def scaled(name: str, f: float) -> Interval:
-            iv = box[name]
-            return Interval(iv.lo / f, iv.hi / f)
+        def k_flow(name: str) -> Interval:
+            return _iv_div_pos(_iv_mul(rho, box[name]), c)
 
+        def lam_flow(name: str) -> Interval:
+            return _iv_div_pos(_iv_mul(box[name], per_h), v)
+
+        infil_w = _iv_mul(rho, _iv_mul(box["ach_base_per_h"], v))
         return cls(
-            k_env=inv_min("tau_env_min"),
-            k_door=inv_min("tau_door_min"),
-            k_fan={s: inv_min(f"tau_fan_min.{s}") for s in FAN_SPEED_NAMES},
-            hvac_rate={
-                "idle": Interval(0.0, 0.0),
-                "heating": scaled("hvac_rate_c_per_min.heating", 60.0),
-                "cooling": scaled("hvac_rate_c_per_min.cooling", 60.0),
-            },
-            q_occ=scaled("q_occ_c_per_min", 60.0),
-            q_light=scaled("q_light_c_per_min", 60.0),
-            c_out=box["C_out"],
-            g_occ=scaled("g_occ_per_min", 60.0),
-            lam_base=scaled("lambda_base_per_h", 3600.0),
-            lam_fan={s: scaled(f"lambda_fan_per_h.{s}", 3600.0) for s in FAN_SPEED_NAMES},
-            lam_door=scaled("lambda_door_per_h", 3600.0),
+            k_env=_iv_div_pos(_iv_add(box["ua_env_w_per_k"], infil_w), c),
+            k_door=k_flow("door_flow_m3h"),
+            k_fan={s: k_flow(f"fan_flow_m3h.{s}") for s in FAN_SPEED_NAMES},
+            q_solar=_iv_div_pos(box["q_solar_w"], c),
+            q_occ=_iv_div_pos(box["q_occ_w"], c),
+            q_light=_iv_div_pos(box["q_light_w"], c),
+            cool_ref=_iv_div_pos(_iv_mul(box["ac_capacity_t1_w"], box["ac_shr"]), c),
+            derate=box["ac_derate_per_k"],
+            eco_factor=box["eco_capacity_factor"],
+            heat_rate=_iv_div_pos(box["heat_capacity_w"], c),
+            c_out=box["c_out_ppm"],
+            g_occ=_iv_div_pos(_iv_mul(box["co2_lps_per_person"], Interval(1000.0, 1000.0)), v),
+            lam_base=_iv_mul(box["ach_base_per_h"], per_h),
+            lam_fan={s: lam_flow(f"fan_flow_m3h.{s}") for s in FAN_SPEED_NAMES},
+            lam_door=lam_flow("door_flow_m3h"),
         )
 
-
-def _mul_nonneg(a: Interval, b: Interval) -> tuple[float, float]:
-    """Product of two non-negative intervals."""
-    return a.lo * b.lo, a.hi * b.hi
+    def cooling_rate(self, t_out_c: Interval, eco: frozenset[bool]) -> Interval:
+        """Interval of ``DynParams.cooling_rate`` over the parameter box, ``T_out`` and the
+        possible eco values (hull)."""
+        f = Interval(1.0, 1.0)
+        dt = Interval(t_out_c.lo - T_RATING_C, t_out_c.hi - T_RATING_C)
+        derated = _iv_mul(self.derate, dt)
+        f = Interval(f.lo - derated.hi, f.hi - derated.lo)
+        cap = _iv_mul(self.cool_ref, f)
+        parts = [_iv_mul(cap, self.eco_factor) if e else cap for e in eco]
+        return Interval(-max(x.hi for x in parts), -min(x.lo for x in parts))
 
 
 def temp_linear_box(pb: ParamBox, ib: InputBox) -> LinearBox:
     door_lo = pb.k_door.lo if all(ib.door_open) else 0.0
     door_hi = pb.k_door.hi if any(ib.door_open) else 0.0
     fans = [(pb.k_fan[s].lo, pb.k_fan[s].hi) if s is not None else (0.0, 0.0) for s in ib.fan_speed]
-    hv = [pb.hvac_rate[a] for a in ib.hvac_action]
-    occ = _mul_nonneg(pb.q_occ, ib.n_occ)
-    light = (pb.q_light.lo * ib.brightness.lo / 100.0, pb.q_light.hi * ib.brightness.hi / 100.0)
+    hv: list[Interval] = []
+    for a in ib.hvac_action:
+        if a == "cooling":
+            hv.append(pb.cooling_rate(ib.t_out_c, ib.eco))
+        elif a == "heating":
+            hv.append(pb.heat_rate)
+        elif a == "idle":
+            hv.append(Interval(0.0, 0.0))
+        else:
+            raise ValueError(f"unknown hvac action {a!r}")
+    occ = _iv_mul(pb.q_occ, ib.n_occ)
+    light = _iv_mul(pb.q_light, Interval(ib.brightness.lo / 100.0, ib.brightness.hi / 100.0))
+    gains = _iv_add(pb.q_solar, occ, light)
     return LinearBox(
         k_lo=pb.k_env.lo + door_lo + min(f[0] for f in fans),
         k_hi=pb.k_env.hi + door_hi + max(f[1] for f in fans),
         xo_lo=ib.t_out_c.lo,
         xo_hi=ib.t_out_c.hi,
-        q_lo=min(h.lo for h in hv) + occ[0] + light[0],
-        q_hi=max(h.hi for h in hv) + occ[1] + light[1],
+        q_lo=min(h.lo for h in hv) + gains.lo,
+        q_hi=max(h.hi for h in hv) + gains.hi,
     )
 
 
@@ -434,14 +582,14 @@ def pollutant_linear_box(pb: ParamBox, ib: InputBox) -> LinearBox:
     fans = [
         (pb.lam_fan[s].lo, pb.lam_fan[s].hi) if s is not None else (0.0, 0.0) for s in ib.fan_speed
     ]
-    occ = _mul_nonneg(pb.g_occ, ib.n_occ)
+    occ = _iv_mul(pb.g_occ, ib.n_occ)
     return LinearBox(
         k_lo=pb.lam_base.lo + door_lo + min(f[0] for f in fans),
         k_hi=pb.lam_base.hi + door_hi + max(f[1] for f in fans),
         xo_lo=pb.c_out.lo,
         xo_hi=pb.c_out.hi,
-        q_lo=occ[0] + ib.g_src_per_min.lo / 60.0,
-        q_hi=occ[1] + ib.g_src_per_min.hi / 60.0,
+        q_lo=occ.lo + ib.g_src_per_min.lo / 60.0,
+        q_hi=occ.hi + ib.g_src_per_min.hi / 60.0,
     )
 
 
@@ -553,8 +701,9 @@ def propagate_segment(
 
     With a thermostat box, the hvac action is interval-valued over the segment: start from
     the actions possible at ``t0`` and grow the set until it is a fixpoint of
-    ``possible_hvac_actions`` on the temperature hull of the segment. Returns the bounds and
-    the hvac action set used.
+    ``possible_hvac_actions`` on the temperature hull of the segment; the eco capacity cap
+    is taken from the box's modes (``ib.eco`` is replaced). Returns the bounds and the hvac
+    action set used.
     """
     if t1 < t0:
         raise ValueError("t1 < t0")
@@ -564,6 +713,7 @@ def propagate_segment(
         t_new = propagate_interval(temp, temp_linear_box(pb, ib), dt)
     else:
         tp = tparams or ThermostatParams()
+        ib = ib.with_eco(m == "eco" for m in tb.modes)
         acts = frozenset(tb.hvac_action)
         while True:
             t_new = propagate_interval(temp, temp_linear_box(pb, ib.with_hvac(acts)), dt)

@@ -290,7 +290,7 @@ def run_single(
                     "observation": "observe.channel (params/sensors_v0.yaml)",
                     "attacker": None if atk is None else "observe.attacker",
                     "automation_engine": "sim.automations",
-                    "dynamics": "model.dynamics point (params/dynamics_v0.yaml)",
+                    "dynamics": "model.dynamics point (params/dynamics_v1.yaml)",
                     "grader": "grader.grade (grade_run_dir)",
                 },
             },
