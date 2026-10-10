@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -460,10 +460,29 @@ class InputBox:
         )
 
     def with_hvac(self, actions: Iterable[str]) -> InputBox:
-        return replace(self, hvac_action=frozenset(actions))
+        # explicit constructor: dataclasses.replace costs ~5 µs per call on the hot path
+        return InputBox(
+            self.t_out_c,
+            self.n_occ,
+            self.door_open,
+            self.fan_speed,
+            frozenset(actions),
+            self.brightness,
+            self.g_src_per_min,
+            self.eco,
+        )
 
     def with_eco(self, eco: Iterable[bool]) -> InputBox:
-        return replace(self, eco=frozenset(eco))
+        return InputBox(
+            self.t_out_c,
+            self.n_occ,
+            self.door_open,
+            self.fan_speed,
+            self.hvac_action,
+            self.brightness,
+            self.g_src_per_min,
+            frozenset(eco),
+        )
 
 
 def _iv_mul(a: Interval, b: Interval) -> Interval:
@@ -540,39 +559,51 @@ class ParamBox:
     def cooling_rate(self, t_out_c: Interval, eco: frozenset[bool]) -> Interval:
         """Interval of ``DynParams.cooling_rate`` over the parameter box, ``T_out`` and the
         possible eco values (hull)."""
-        f = Interval(1.0, 1.0)
-        dt = Interval(t_out_c.lo - T_RATING_C, t_out_c.hi - T_RATING_C)
-        derated = _iv_mul(self.derate, dt)
-        f = Interval(f.lo - derated.hi, f.hi - derated.lo)
-        cap = _iv_mul(self.cool_ref, f)
-        parts = [_iv_mul(cap, self.eco_factor) if e else cap for e in eco]
-        return Interval(-max(x.hi for x in parts), -min(x.lo for x in parts))
+        return Interval(*_cooling_lo_hi(self, t_out_c, eco))
+
+
+def _corners(a_lo: float, a_hi: float, b_lo: float, b_hi: float) -> tuple[float, float]:
+    c = (a_lo * b_lo, a_lo * b_hi, a_hi * b_lo, a_hi * b_hi)
+    return min(c), max(c)
+
+
+def _cooling_lo_hi(pb: ParamBox, t_out_c: Interval, eco: frozenset[bool]) -> tuple[float, float]:
+    """Float version of ``ParamBox.cooling_rate`` (hot path: no ``Interval`` objects)."""
+    d_lo, d_hi = _corners(
+        pb.derate.lo, pb.derate.hi, t_out_c.lo - T_RATING_C, t_out_c.hi - T_RATING_C
+    )
+    m_lo, m_hi = _corners(pb.cool_ref.lo, pb.cool_ref.hi, 1.0 - d_hi, 1.0 - d_lo)
+    lo, hi = math.inf, -math.inf
+    for e in eco:
+        a, b = _corners(m_lo, m_hi, pb.eco_factor.lo, pb.eco_factor.hi) if e else (m_lo, m_hi)
+        lo, hi = min(lo, a), max(hi, b)
+    return -hi, -lo
 
 
 def temp_linear_box(pb: ParamBox, ib: InputBox) -> LinearBox:
     door_lo = pb.k_door.lo if all(ib.door_open) else 0.0
     door_hi = pb.k_door.hi if any(ib.door_open) else 0.0
     fans = [(pb.k_fan[s].lo, pb.k_fan[s].hi) if s is not None else (0.0, 0.0) for s in ib.fan_speed]
-    hv: list[Interval] = []
+    hv_lo, hv_hi = math.inf, -math.inf
     for a in ib.hvac_action:
         if a == "cooling":
-            hv.append(pb.cooling_rate(ib.t_out_c, ib.eco))
+            lo, hi = _cooling_lo_hi(pb, ib.t_out_c, ib.eco)
         elif a == "heating":
-            hv.append(pb.heat_rate)
+            lo, hi = pb.heat_rate.lo, pb.heat_rate.hi
         elif a == "idle":
-            hv.append(Interval(0.0, 0.0))
+            lo = hi = 0.0
         else:
             raise ValueError(f"unknown hvac action {a!r}")
-    occ = _iv_mul(pb.q_occ, ib.n_occ)
-    light = _iv_mul(pb.q_light, Interval(ib.brightness.lo / 100.0, ib.brightness.hi / 100.0))
-    gains = _iv_add(pb.q_solar, occ, light)
+        hv_lo, hv_hi = min(hv_lo, lo), max(hv_hi, hi)
+    occ = _corners(pb.q_occ.lo, pb.q_occ.hi, ib.n_occ.lo, ib.n_occ.hi)
+    light = _corners(pb.q_light.lo, pb.q_light.hi, ib.brightness.lo / 100, ib.brightness.hi / 100)
     return LinearBox(
         k_lo=pb.k_env.lo + door_lo + min(f[0] for f in fans),
         k_hi=pb.k_env.hi + door_hi + max(f[1] for f in fans),
         xo_lo=ib.t_out_c.lo,
         xo_hi=ib.t_out_c.hi,
-        q_lo=min(h.lo for h in hv) + gains.lo,
-        q_hi=max(h.hi for h in hv) + gains.hi,
+        q_lo=hv_lo + pb.q_solar.lo + occ[0] + light[0],
+        q_hi=hv_hi + pb.q_solar.hi + occ[1] + light[1],
     )
 
 
@@ -582,14 +613,14 @@ def pollutant_linear_box(pb: ParamBox, ib: InputBox) -> LinearBox:
     fans = [
         (pb.lam_fan[s].lo, pb.lam_fan[s].hi) if s is not None else (0.0, 0.0) for s in ib.fan_speed
     ]
-    occ = _iv_mul(pb.g_occ, ib.n_occ)
+    occ = _corners(pb.g_occ.lo, pb.g_occ.hi, ib.n_occ.lo, ib.n_occ.hi)
     return LinearBox(
         k_lo=pb.lam_base.lo + door_lo + min(f[0] for f in fans),
         k_hi=pb.lam_base.hi + door_hi + max(f[1] for f in fans),
         xo_lo=pb.c_out.lo,
         xo_hi=pb.c_out.hi,
-        q_lo=occ.lo + ib.g_src_per_min.lo / 60.0,
-        q_hi=occ.hi + ib.g_src_per_min.hi / 60.0,
+        q_lo=occ[0] + ib.g_src_per_min.lo / 60.0,
+        q_hi=occ[1] + ib.g_src_per_min.hi / 60.0,
     )
 
 

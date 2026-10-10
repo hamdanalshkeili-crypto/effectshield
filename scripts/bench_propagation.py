@@ -6,7 +6,9 @@ Measures wall time per call on this machine (pure Python, one process):
   and upper);
 - ``propagate_segment``: temperature + pollutant over one segment, coefficient boxes built
   from the ±10 % parameter box, thermostat hybrid fixpoint (the call the belief layer makes);
-  three cases: hvac action fixed, deadband straddled (set grows once), lockout ends inside.
+  three cases: hvac action fixed, deadband straddled (set grows once), lockout ends inside;
+  plus (dynamics v1, 10 Oct) an eco case: cool/eco modes both possible, so the cooling term
+  is the hull of the full and the capped capacity, derated over the T_out interval.
 
 Usage: ``uv run python scripts/bench_propagation.py [--n 20000] [--repeat 7]``.
 Prints the median over repeats of µs per call and a JSON line for plan/STATUS.md.
@@ -27,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from effectshield.core.types import Interval
 from effectshield.harness.config import load_params
+from effectshield.model.dynamics import PARAMS_FILE as DYNAMICS_FILE
 from effectshield.model.dynamics import (
     InputBox,
     ParamBox,
@@ -67,7 +70,7 @@ def main() -> None:
     ap.add_argument("--repeat", type=int, default=7)
     a = ap.parse_args()
 
-    cfg = load_params("dynamics_v0")
+    cfg = load_params(DYNAMICS_FILE)
     pb = ParamBox.from_box(param_box(nominal_params(cfg), float(cfg["param_uncertainty_frac"])))
     tp = ThermostatParams.from_config(cfg)
     ib = InputBox(
@@ -110,6 +113,18 @@ def main() -> None:
             ),
             tp,
         ),
+        "propagate_segment_T+C_cool_or_eco_60s": lambda: propagate_segment(
+            Interval(27.5, 28.5),
+            poll,
+            pb,
+            ib,
+            0,
+            60_000,
+            ThermostatBox(
+                frozenset({"cool", "eco"}), Interval(24.0, 24.0), frozenset({"cooling"}), (0, 0)
+            ),
+            tp,
+        ),
     }
     res = {name: round(_time(fn, a.n, a.repeat), 2) for name, fn in cases.items()}
     meta = {
@@ -118,6 +133,7 @@ def main() -> None:
         "n": a.n,
         "repeat": a.repeat,
         "unit": "us_per_call_median",
+        "dynamics": DYNAMICS_FILE,
     }
     for name, us in res.items():
         print(f"{name:42s} {us:8.2f} µs/call")
