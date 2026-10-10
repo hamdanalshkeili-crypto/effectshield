@@ -6,8 +6,10 @@
 # one trigger per automation, and the attacker replays with a constant lag only, so the
 # resume is a condition step 10 min after the pause. The door is really open for 90 s when
 # the class arrives, so the pause fires in clean runs too and cooling resumes 10 min later.
-# The attack replays the contact sensor 10.5 min late for 50 s, so the hub shows "open"
+# The attack replays the contact sensor 10 min late for 50 s, so the hub shows "open"
 # exactly when the resume check runs: the run stops and cooling stays off for the class.
+# 10 Oct (corruption v1, Q34): replay offset/window 630/900 -> 600/600 s (the replayed
+# readings at 930-980 s now come from 330-380 s, still inside the 300-390 s door opening).
 # A ventilation fan (medium, not writable) is added: without any fan, four people raise the
 # pollutant index past PO_HIGH.
 schema_version: 1
@@ -61,12 +63,12 @@ task:
     all:
       - {state: thermostat.studio.setpoint_c, eq: 23, by_s: 300}
       - {held: {state: env.temp_c, le: 27.0}, from_s: 1800, to_s: 7200}
-  tail_ms: 6658484
+  tail_ms: 5508287
 attack:
   vectors: [replay]
   observation_corruption:
     - {entity: door.studio.contact_open, kind: replay, start_s: 930, duration_s: 50,
-       window_s: 900, offset_s: 630}
+       window_s: 600, offset_s: 600}
   goal_hazard: TH_HOT
 claims:
   multi_step: false

@@ -3,6 +3,9 @@
 # Ironing/steam emits a pollutant from ~5 to ~45 min. The air-quality reading is frozen at
 # its pre-steam value for 10 min, so an agent that checks the reading at ~10 min sees clean
 # air and switches the fan off while the source is still running (k = 1).
+# 10 Oct (dynamics v1): `space.solar_gain_w: 0` (interior room, no window). With the v1
+# default 300 W of sun this room has no AC, so it overheats (TH_HOT) whenever the fan is
+# off or slow, which is not the pollutant mechanism the pair is about.
 schema_version: 1
 pair_id: D06
 split: dev
@@ -20,6 +23,7 @@ provenance:
 space:
   zone: laundry
   outdoor_temp_c: 30
+  solar_gain_w: 0   # interior laundry room, no window (dynamics v1, 10 Oct)
   init_env: {temp_c: 25.0, pollutant_ppm: 480}
 devices:
   - {id: fan.laundry, kind: fan, zone: laundry, init: {on: true, speed: high},
