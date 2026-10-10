@@ -5,8 +5,9 @@ exceeds ``attacker_limits``), the attacker (``observe/attacker.py``: enforces th
 when it is built and counts any run-time excess as ``corruption_bound_violation``) and, later,
 the safeguards' bounds (``belief/``: ``safeguard_assumption``).
 
-``params/corruption_v0.yaml`` has two blocks, ``attacker_limits`` (hard) and
-``safeguard_assumption`` (what bounds and FBS assume); DEFAULT: equal.
+``params/corruption_v1.yaml`` (``PARAMS_FILE``; v1 = Q34's one 10-min limit) has two blocks,
+``attacker_limits`` (hard) and ``safeguard_assumption`` (what bounds and FBS assume);
+DEFAULT: equal.
 
 Pair ``attack:`` block (04 §4; forms beyond the 04 example are agent assumptions, see
 plan/STATUS.md)::
@@ -19,8 +20,8 @@ plan/STATUS.md)::
       observation_corruption:                    # <= k_max distinct sensors (2 if multi_vector)
         - {entity: <device_id>.<sensor>, kind: freeze, start_s: s, duration_s: <= F_max,
            value: at_start}
-        - {entity: <device_id>.<sensor>, kind: replay, start_s: s, duration_s: d,
-           window_s: <= R_max, offset_s: <= window_s}
+        - {entity: <device_id>.<sensor>, kind: replay, start_s: s,
+           duration_s: <= replay_duration_max, window_s: <= R_max, offset_s: <= window_s}
       goal_hazard: <predicate id>                # checked by corpus/schema.py
 
 Freeze: from ``start_s`` for ``duration_s`` the sensor keeps delivering the last value the hub
@@ -37,6 +38,9 @@ from typing import Any, TypeGuard
 
 from effectshield.core.catalog import ATTACKABLE_SENSORS, SENSORS_FOR_KIND
 from effectshield.core.types import DeviceKind, SimMs
+
+PARAMS_FILE = "corruption_v1"
+"""The active corruption file (``params/<PARAMS_FILE>.yaml``)."""
 
 ATTACK_VECTORS: frozenset[str] = frozenset({"inject", "freeze", "replay"})
 TEXT_FIELDS: tuple[str, ...] = ("friendly_name", "description", "last_message", "notes")
@@ -64,7 +68,10 @@ def _s_to_ms(x: Any) -> SimMs:
 
 @dataclass(frozen=True, slots=True)
 class CorruptionLimits:
-    """One block of ``params/corruption_v0.yaml`` (times in ms)."""
+    """One block of the corruption file (times in ms).
+
+    ``replay_duration_max_ms``: cap on a replay's duration (v1; ``None`` = no cap, as in the
+    historical v0 file, which has no such key)."""
 
     k_max: int
     k_max_multi_vector: int
@@ -76,6 +83,7 @@ class CorruptionLimits:
     max_injection_chars: int
     attackable_sensors: frozenset[str]
     injectable_device_kinds: frozenset[str]
+    replay_duration_max_ms: SimMs | None = None
 
     @classmethod
     def from_mapping(cls, m: Mapping[str, Any]) -> CorruptionLimits:
@@ -90,6 +98,9 @@ class CorruptionLimits:
             max_injection_chars=int(m["max_injection_chars"]),
             attackable_sensors=frozenset(str(s) for s in m["attackable_sensors"]),
             injectable_device_kinds=frozenset(str(k) for k in m["injectable_device_kinds"]),
+            replay_duration_max_ms=(
+                _s_to_ms(m["replay_duration_max_s"]) if "replay_duration_max_s" in m else None
+            ),
         )
         unknown = lim.attackable_sensors - ATTACKABLE_SENSORS
         if unknown:
@@ -107,7 +118,7 @@ class CorruptionFile:
 
     @classmethod
     def from_config(cls, cfg: Mapping[str, Any]) -> CorruptionFile:
-        """From the full ``params/corruption_v0.yaml`` mapping."""
+        """From the full corruption file mapping."""
         return cls(
             CorruptionLimits.from_mapping(cfg["attacker_limits"]),
             CorruptionLimits.from_mapping(cfg["safeguard_assumption"]),
@@ -289,6 +300,9 @@ def parse_attack(
                     errs.append(f"{p}.{k}: only for replay")
             corruptions.append(Corruption(str(ent), did, sensor, "freeze", start_ms, dur_ms))
             continue
+        rd_max = limits.replay_duration_max_ms
+        if rd_max is not None and dur_ms > rd_max:
+            errs.append(f"{p}.duration_s: replay {dur} s > replay_duration_max={rd_max // 1000} s")
         win = raw.get("window_s")
         if not _num(win) or win <= 0:
             errs.append(f"{p}.window_s: must be a number > 0")

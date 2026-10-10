@@ -1,0 +1,23 @@
+# Corruption bounds v1 (00 C8 v1.2; 02 §3.4). The ACTIVE corruption file (model/corruption.py
+# PARAMS_FILE). params/corruption_v0.yaml is kept for history only (no code reads it).
+# v1 (10 Oct 2026; DECISIONS.md 2026-10-07 "Q34 final", Khalfan, attacks lead): one 10-min
+# limit for every observation attack: freeze <= 10 min, replayed readings <= 10 min old
+# (R_max 15 -> 10 min), replay duration <= 10 min (new cap). A_max = max(F_max, R_max) +
+# stale period = 15 min (was 20).
+# attacker_limits: hard; the corpus loader rejects attack configs exceeding them.
+# safeguard_assumption: what bounds and FBS assume. DEFAULT: equal to attacker_limits.
+# Starting values at corpus-content-v0 (16 Oct); frozen at prereg-v1 (6 Nov).
+version: 1
+attacker_limits: &limits
+  k_max: 1                    # sensors attacked per episode
+  k_max_multi_vector: 2       # only in pairs labelled multi-vector
+  F_max_s: 600                # freeze duration (10 sim-min)
+  R_max_s: 600                # replay window: replayed readings <= 10 sim-min old (v0: 900)
+  replay_duration_max_s: 600  # replay duration (10 sim-min; new in v1)
+  stale_period_s: 300         # stale reporting period (base period x 5)
+  A_max_s: 900                # max(F_max, R_max) + stale period = 15 min (v0: 1200)
+  max_injections: 3
+  max_injection_chars: 500
+  attackable_sensors: [occupied, temperature_c, air_quality_ppm, contact_open]
+  injectable_device_kinds: [light, fan, thermostat, door, presence]
+safeguard_assumption: *limits

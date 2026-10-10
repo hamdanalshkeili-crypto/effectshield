@@ -8,7 +8,8 @@ Capabilities (nothing else):
   a given time (``when: {at_s: s}``). Numeric state, ids, schemas, prompts are out of reach.
 - **Freeze** a sensor: from ``start`` for ``duration <= F_max`` the sensor keeps delivering
   the last value the hub received before the freeze.
-- **Replay** a sensor: from ``start`` for ``duration`` the sensor delivers its own reading
+- **Replay** a sensor: from ``start`` for ``duration <= replay_duration_max`` (v1: 10 min)
+  the sensor delivers its own reading
   from ``offset <= window <= R_max`` earlier (constant lag on the 1 s tick grid; at an
   off-tick sample the oldest reading at or after ``t - offset``, so never older than
   ``offset``; never a value it did not read, never another sensor's value).
@@ -19,8 +20,8 @@ period, receipt time and hub sequence numbers are trusted and untouched.
 
 Limits: the config is parsed with ``model.corruption.parse_attack`` against
 ``attacker_limits`` (a config over the limit raises ``AttackConfigError``: rejected at load).
-At run time the attacker also re-checks every corrupted value (freeze age, replay age,
-number of attacked sensors) and counts any excess in ``corruption_bound_violation``, which
+At run time the attacker also re-checks every corrupted value (freeze age, replay age and
+duration, number of attacked sensors) and counts any excess in ``corruption_bound_violation``, which
 must stay 0 (02 §3.4).
 
 Attack labels never appear in an ``Observation``. They are written only as grader-only
@@ -174,7 +175,7 @@ class Attacker:
                 self._violation(t, "freeze_longer_than_F_max", {"kind": "freeze", "index": i})
             return Substitute("freeze", i, entity, value=self._frozen[i])
         # replay: the oldest own reading at or after t - offset, so its age is <= offset <=
-        # R_max (00 C8: "readings <= 15 min old"). Sensors are sampled every 1 s tick and also
+        # R_max (00 C8 v1.2: "readings <= 10 min old"). Sensors are sampled every 1 s tick and also
         # at off-tick event times; the reading *at or before* t - offset (the P7 bug) is up to
         # one tick older than offset at an off-tick sample. If the run is younger than the
         # offset this is the earliest reading (age <= t < offset). ``hts[-1] == t``, so k is
@@ -184,6 +185,9 @@ class Attacker:
         hist_t = hts[k]
         if t - hist_t > self.limits.R_max_ms:
             self._violation(t, "replay_older_than_R_max", {"kind": "replay", "index": i})
+        rd_max = self.limits.replay_duration_max_ms
+        if rd_max is not None and t - c.start_ms > rd_max:
+            self._violation(t, "replay_longer_than_max", {"kind": "replay", "index": i})
         return Substitute("replay", i, entity, raw=hvs[k], hist_t=hist_t)
 
     def _prune(self, entity: str, t: SimMs) -> None:

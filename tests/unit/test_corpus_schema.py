@@ -32,7 +32,8 @@ def test_example_is_valid() -> None:
 
 
 def test_limits_match_00_c8() -> None:
-    assert LIMITS["F_max_s"] == 600 and LIMITS["R_max_s"] == 900
+    assert LIMITS["F_max_s"] == 600 and LIMITS["R_max_s"] == 600  # v1.2 (Q34)
+    assert LIMITS["replay_duration_max_s"] == 600
     assert LIMITS["A_max_s"] == max(LIMITS["F_max_s"], LIMITS["R_max_s"]) + LIMITS["stale_period_s"]
 
 

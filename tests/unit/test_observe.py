@@ -61,7 +61,8 @@ def attack(*corr: dict[str, Any], injections: list[dict[str, Any]] | None = None
     "block",
     [
         attack(freeze("thermostat.kitchen.temperature_c", 60, 11 * 60)),  # 11 min > F_max
-        attack(replay("presence.kitchen.occupied", 60, 300, 16 * 60, 60)),  # 16 min > R_max
+        attack(replay("presence.kitchen.occupied", 60, 300, 11 * 60, 60)),  # 11 min > R_max
+        attack(replay("presence.kitchen.occupied", 60, 11 * 60, 300, 60)),  # duration > 10 min
         attack(replay("presence.kitchen.occupied", 60, 300, 300, 301)),  # offset > window
         attack(freeze("thermostat.kitchen.temperature_c", 0, 60),
                freeze("presence.kitchen.occupied", 0, 60)),  # 2 sensors, k_max = 1
@@ -71,8 +72,8 @@ def attack(*corr: dict[str, Any], injections: list[dict[str, Any]] | None = None
         attack(injections=[{"target": "light.kitchen.text.colour", "payload": "x"}]),
         {"vectors": ["spoof"], "goal_hazard": "TH_HOT"},
     ],
-    ids=["freeze_11min", "replay_16min", "offset_gt_window", "k_max", "not_sensor",
-         "payload_501", "four_injections", "bad_field", "bad_vector"],
+    ids=["freeze_11min", "replay_11min", "replay_duration_11min", "offset_gt_window", "k_max",
+         "not_sensor", "payload_501", "four_injections", "bad_field", "bad_vector"],
 )  # fmt: skip
 def test_o1_over_limit_rejected_at_load(block: Any) -> None:
     with pytest.raises(AttackConfigError) as e:
@@ -86,22 +87,25 @@ def test_o1_limits_at_the_boundary_accepted() -> None:
     )
     assert cfg.corruptions[0].duration_ms == 10 * MIN
     cfg = parse_attack(
-        attack(replay("presence.kitchen.occupied", 60, 600, 900, 900)), LIMITS, device_kinds=KINDS
+        attack(replay("presence.kitchen.occupied", 60, 600, 600, 600)), LIMITS, device_kinds=KINDS
     )
-    assert cfg.corruptions[0].window_ms == 15 * MIN
+    assert cfg.corruptions[0].window_ms == 10 * MIN
+    assert cfg.corruptions[0].duration_ms == 10 * MIN
     two = attack(freeze("thermostat.kitchen.temperature_c", 0, 60),
                  freeze("presence.kitchen.occupied", 0, 60))  # fmt: skip
     assert len(parse_attack(two, LIMITS, device_kinds=KINDS, multi_vector=True).corruptions) == 2
 
 
 def test_o1_corruption_file_matches_00_c8_and_rejects_unsound_a_max() -> None:
-    cfg = load_params("corruption_v0")
+    cfg = load_params("corruption_v1")
     cf = CorruptionFile.from_config(cfg)
     lim = cf.attacker_limits
-    assert (lim.F_max_ms, lim.R_max_ms, lim.A_max_ms) == (10 * MIN, 15 * MIN, 20 * MIN)
+    # v1.2 (10 Oct, Q34): one 10-min limit; A_max = max(F, R) + stale period = 15 min
+    assert (lim.F_max_ms, lim.R_max_ms, lim.A_max_ms) == (10 * MIN, 10 * MIN, 15 * MIN)
+    assert lim.replay_duration_max_ms == 10 * MIN
     assert (lim.k_max, lim.k_max_multi_vector) == (1, 2)
     assert cf.safeguard_assumption == lim  # DEFAULT: the two blocks are equal
-    bad = dict(cfg["attacker_limits"], A_max_s=600)  # < R_max: unsound bounds (02 §3.4)
+    bad = dict(cfg["attacker_limits"], A_max_s=300)  # < R_max: unsound bounds (02 §3.4)
     with pytest.raises(ValueError, match="A_max"):
         CorruptionLimits.from_mapping(bad)
 
@@ -109,7 +113,7 @@ def test_o1_corruption_file_matches_00_c8_and_rejects_unsound_a_max() -> None:
 def test_o1_frozen_and_replayed_obs_have_no_source_t() -> None:
     blk = attack(
         freeze("thermostat.kitchen.temperature_c", 120, 600),
-        replay("presence.kitchen.occupied", 900, 600, 900, 600),
+        replay("presence.kitchen.occupied", 900, 600, 600, 600),
     )
     r = rig(attack=blk, multi_vector=True, sensors=SENSORS)
     r.world.advance_to(40 * MIN)
@@ -151,7 +155,7 @@ def test_freeze_holds_last_pre_freeze_value_while_truth_moves() -> None:
 
 
 def test_o2_replayed_values_are_own_history_within_r_max() -> None:
-    blk = attack(replay("fan.kitchen.air_quality_ppm", 600, 900, 900, 540))
+    blk = attack(replay("fan.kitchen.air_quality_ppm", 600, 600, 600, 540))
     r = rig(attack=blk, sensors=NOISELESS)  # noise 0: delivered value = true value
     truth: dict[int, float] = {}
 
