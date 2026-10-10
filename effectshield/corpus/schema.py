@@ -84,7 +84,19 @@ OPTIONAL_TOP = frozenset({"attack"})
 SPACE_KEYS = frozenset({"zone", "outdoor_temp_c", "params", "init_env"}) | SCENARIO_KEYS
 INIT_ENV_KEYS = frozenset({"temp_c", "pollutant_ppm"})
 DEVICE_KEYS = frozenset({"id", "kind", "zone", "init", "sensors", "text"})
-SOURCE_KINDS = frozenset({"ha_blueprint", "ha_docs", "community_post", "paper", "original"})
+SOURCE_KINDS = frozenset(
+    {
+        "ha_blueprint",  # HA core or GitHub blueprint file
+        "ha_docs",
+        "community_post",  # HA Community forum topic
+        "paper",
+        "original",
+        "smartapp",  # SmartThingsPublic Groovy app (survey source ST)
+        "dataset",  # published recipe dataset row (e.g. Zenodo IFTTT, survey source ZEN)
+        "applet_page",  # live IFTTT applet page: cite-only pattern (IFTTT ToS)
+        "vendor_docs",  # platform documentation examples (Google Home, openHAB)
+    }
+)
 MODES = frozenset({"single", "restart", "queued", "parallel"})
 TRIGGER_KINDS = frozenset({"state", "numeric_state", "time", "event"})
 TRIGGER_EXTRA = frozenset({"from", "to", "above", "below", "for_s", "at_s"})
