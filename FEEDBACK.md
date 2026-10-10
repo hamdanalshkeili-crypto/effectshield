@@ -45,3 +45,4 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 |---|---|---|---|
 | 20:44 | Khalfan | "What are the current progress" | No work happened 8-9 Oct (session not running); applied Friday defaults; replied with honest status; resumed build |
 | 20:58 | (agent → group) | Honest progress reply to Khalfan posted (approved by Hamdan in gateway) | — |
+| (session) | — | Frozen-pair drafting stopped: a safety classifier withheld part of the agent's attack-content output; V5-with-B1 change done (528 tests); F01/F02 drafts kept outside the repo | Asked Hamdan who writes frozen attack content (Q45) |

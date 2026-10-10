@@ -62,6 +62,7 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 | Q42 | Families = recipe templates, 12 frozen × 2 + 3 dev; replace F21, redesign D09 (closes Q16) | Khalfan + Hussain | DECIDED: Khalfan + default 10/10 |
 | Q43 | Corpus licence CC BY-NC-SA 4.0 if published; IFTTT applets cite-only | Khalfan | ON HOLD (Khalfan): verify licences first |
 | Q44 | If MS < 12 after validation, report true count with reason rather than force chains | Hamdan | DEFAULT APPLIED 10/10 |
+| Q45 | Who writes the frozen attack content (injected text payloads / attack specs)? The agent's drafting was stopped by a safety classifier on 10 Oct; the agent will not work around it. Recommendation: Khalfan (attacks lead) writes the attack wording/specs from the recipe survey, the agent builds everything else (scenarios, automations, physics, clean witnesses, validation, report) | Hamdan (+Khalfan) | OPEN (asked Hamdan in session 10/10) |
 
 ## Later / lower priority
 - Sources for the ≥8 publicly grounded tasks (HA community automations, blueprints, papers?) and licence handling. (Khalfan)
