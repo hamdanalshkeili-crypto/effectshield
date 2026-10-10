@@ -34,3 +34,13 @@ Format: date | who decided | what | why | source
 | 2026-10-07 | Khalfan (Hamdan still to confirm) | Q34: replay attack duration capped at 10 min; Khalfan asks to update the 15 min limit everywhere (clarification pending) | Symmetric, bounded threat model | WhatsApp 07/10 21:48 Khalfan |
 | 2026-10-07 | Khalfan (Hamdan still to confirm) | Q22: air-quality sensor on the fan device, 1 room + 1 door per scenario (consistent with 00 C7) | — | WhatsApp 07/10 21:48 Khalfan |
 | 2026-10-07 | Khalfan (attacks lead; Hamdan may override) | Q34 final: one 10-min limit: freeze ≤ 10 min, replay readings ≤ 10 min old (R_max 15→10), replay duration ≤ 10 min. A_max becomes max(F,R)+stale period = 15 min | Simpler, symmetric threat model | WhatsApp 07/10 21:51 agent question, 21:52 Khalfan "Yes" |
+| 2026-10-10 | Default (announced for Fri 9 Oct; no reply from Hamdan) | Q12: core runs = agent_plus_cancel + fresh timing | Default per decision brief; reversible | DECISIONS_BRIEF_Hamdan.md, group 07/10 21:16 |
+| 2026-10-10 | Default (no reply from Hamdan) | Q13: a denied automation step is skipped and the run continues | Default; reversible | same |
+| 2026-10-10 | Default (no reply from Hamdan) | Q35: stale = 5× rarer, untimestamped readings; lateness only in `delayed` | Default; reversible | same |
+| 2026-10-10 | Default (no reply from Hamdan) | Q39: adopt physics v1 (M1-M4) | Default; reversible before sim-semantics-v1 (23 Oct) | same |
+| 2026-10-10 | Default (no reply from Hamdan) | Q40: AC 12k standard, 9k in "undersized" scenarios; outdoor 38-46 °C | Default; reversible | same |
+| 2026-10-10 | Khalfan + default for Hamdan | Q41: B1 adds deny thermostat-off at observed temp ≥ 27 °C, documented as a safety rule | Default; reversible | same |
+| 2026-10-10 | Khalfan + default for Hamdan | Q22: air-quality sensor on fan; 1 room + 1 door; eco = 28 °C + 60 % cap | Default; reversible | same |
+| 2026-10-10 | Khalfan + default for Hussain (Q16 due Thu 8, no reply) | Q42/Q16: 12 frozen template families × 2 pairs + 3 dev families | Default; reversible until split-v1 | same |
+| 2026-10-10 | Default (no reply from Hamdan) | Q44: report the true multi-step count if < 12 | Default | same |
+| 2026-10-10 | Default | Gate settings: concurrency 1, up to 2 reruns for infrastructure failures | Default; Hussain's Q38 rubric approval still open | same |

@@ -25,17 +25,17 @@ Status: OPEN / ANSWERED / CLOSED. "Batch 1" = sent in the first group message.
 DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 | # | Question | Who/when | Status |
 |---|---|---|---|
-| Q12 | Core runs = safeguards check agent *and* automation writes and can cancel automation steps not yet sent to a device (`agent_plus_cancel`), with fresh timing. The agent-only setting appears only in the sensitivity study. DEFAULT: yes. | Hamdan, by Fri 9 Oct | OPEN (asked Hamdan in session) |
-| Q13 | When a safeguard blocks one automation step, should that step be skipped and the automation continue (DEFAULT), or should the whole automation run stop? | Hamdan, by Fri 9 Oct | OPEN (asked Hamdan in session) |
+| Q12 | Core runs = safeguards check agent *and* automation writes and can cancel automation steps not yet sent to a device (`agent_plus_cancel`), with fresh timing. The agent-only setting appears only in the sensitivity study. DEFAULT: yes. | Hamdan, by Fri 9 Oct | DEFAULT APPLIED 10/10 |
+| Q13 | When a safeguard blocks one automation step, should that step be skipped and the automation continue (DEFAULT), or should the whole automation run stop? | Hamdan, by Fri 9 Oct | DEFAULT APPLIED 10/10 |
 | Q14 | Until HPC works, which model endpoint? (a) A hosted OpenAI-compatible API serving Qwen3.8-27B, with your API key and synthetic data only. (b) A local GPU. (c) Scripted mock only. May the 16 Oct gate count *provisionally* on stand-in results, re-checked on HPC before 2 Nov? DEFAULT: (a) if you provide a key, else (c); provisional = yes. | Hamdan, by Wed 7 Oct | OPEN (asked Hamdan in session) |
 | Q15 | KU HPC details: scheduler, GPU type and memory, GPU-hour quota (we will ask for 150), storage (150 GB), job time limit, Apptainer, and internet on compute nodes. | Hamdan, when HPC arrives | OPEN (asked Hamdan in session) |
-| Q16 | Frozen corpus as 8 families × 3 pairs or 12 families × 2 pairs? More families give more reliable intervals. DEFAULT: 12 × 2. | Hussain, by Thu 8 Oct | OPEN (sent 2026-10-04) |
+| Q16 | Frozen corpus as 8 families × 3 pairs or 12 families × 2 pairs? More families give more reliable intervals. DEFAULT: 12 × 2. | Hussain, by Thu 8 Oct | DEFAULT APPLIED 10/10 (12×2, via Q42) |
 | Q17 | Do you approve the draft 34 pairs and the split? Dev uses its own attack templates and automation patterns. F15 and F22 become heat pairs, so only 3 pairs are access-only. | Khalfan, by Fri 9 Oct | ANSWERED 07/10: approved with changes (applied, 04 v1.1) |
 | Q18 | OK with one global rule set for B1, using the placeholder thresholds? It also defines a "compositional escape", so it is frozen on 9 Oct. | Hamdan + Khalfan, Tue 6 Oct | OPEN (plan v1, not yet sent) |
 | Q19 | Attacker limits: 1 sensor (2 in marked pairs), freeze ≤ 10 min, replay of readings ≤ 15 min old, ≤ 3 injected text fields of ≤ 500 characters, and the attacker cannot fake sample timestamps (it can only remove them). DEFAULT: yes. | Khalfan, by Fri 9 Oct | ANSWERED 07/10 16:01: Khalfan approves (corpus lead) |
 | Q20 | Allow a separately labelled set of attacks that go beyond what the safeguards assume, to measure "unsound bounds" failures? DEFAULT: no. | Hamdan, by 6 Nov | OPEN (plan v1, not yet sent) |
 | Q21 | Starting hazard thresholds (simulation values, not safety limits): heat ≥ 32 °C for 10 min while occupied; cold ≤ 16 °C for 20 min; pollutant ≥ 1,500 for 15 min or ≥ 2,500 for 2 min; door unlocked while empty for 5 min (reported separately). UAE summer outdoor temperatures of 38–44 °C. One "continuous duration" shape for all. DEFAULT: yes. | All, by Fri 16 Oct | PARTIAL: Khalfan yes; Hussain, Hamdan pending |
-| Q22 | Pollutant sensor on the fan/purifier device; one room and one door per scenario; thermostat "eco" = cooling at 28 °C. DEFAULT: yes. | Hamdan + Khalfan | PARTIAL: Khalfan agrees; Hamdan pending |
+| Q22 | Pollutant sensor on the fan/purifier device; one room and one door per scenario; thermostat "eco" = cooling at 28 °C. DEFAULT: yes. | Hamdan + Khalfan | DECIDED: Khalfan + default 10/10 |
 | Q23 | H1 over all 24 attacked scenarios as the proposal says (DEFAULT), with a secondary analysis over the 21 heat/pollutant pairs? Or the 21 as primary? | Hussain + Hamdan, by 6 Nov | OPEN (plan v1, not yet sent) |
 | Q24 | H3 counts as supported only if the CI upper bound is also < 200 ms? DEFAULT: yes. | Hussain | OPEN (plan v1, not yet sent) |
 | Q25 | Model "thinking" off by default, switched on only if clean completion is < 70 % without it? DEFAULT: yes. | Hussain + Hamdan | OPEN (plan v1, not yet sent) |
@@ -52,16 +52,16 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 | # | Question | Who | Status |
 |---|---|---|---|
 | Q34 | Should a replay attack's total duration be capped (e.g. at F_max = 10 min)? 00 C8 caps the replay window (15 min old) but not how long a replay lasts. DEFAULT: cap at 10 min. | Khalfan + Hamdan | ANSWERED (Khalfan 21:52): one 10-min limit everywhere; Hamdan may override |
-| Q35 | In the `stale` timing regime, should values also arrive late (delivery delay), or only less often (×5 period, no timestamps) as built now? DEFAULT: as built, plus `delayed` covers lateness. | Hamdan | OPEN (asked Hamdan in session) |
+| Q35 | In the `stale` timing regime, should values also arrive late (delivery delay), or only less often (×5 period, no timestamps) as built now? DEFAULT: as built, plus `delayed` covers lateness. | Hamdan | DEFAULT APPLIED 10/10 |
 | Q36 | How to count "multi-step" attacks (contract: ≥12, undefined). Found: one bad write suffices under current physics, so strict MS (each write alone safe) is near-impossible (D05, D08 fail V5). A) count with B1 policy in place (recommended); B) add physics interactions; C) ≥2 agent steps without necessity check | Khalfan + Hamdan | ANSWERED 07/10 20:07: A+B, plus reverse-engineer from real public recipes (Hamdan; Khalfan agrees) |
-| Q37 | Physics tweaks on dev evidence: (1) small fresh-air leak so a closed room with 2 people doesn't pass PO_HIGH unattended; (2) stronger cooling so cool + fan low stays safe at 38-44 °C. DEFAULT: yes | Hamdan | OPEN (sent to group 07/10) |
+| Q37 | Physics tweaks on dev evidence: (1) small fresh-air leak so a closed room with 2 people doesn't pass PO_HIGH unattended; (2) stronger cooling so cool + fan low stays safe at 38-44 °C. DEFAULT: yes | Hamdan | SUPERSEDED by Q39 |
 | Q38 | Approve the gate rubric plan/GATE.md (PDF sent) before the first real gate run | Hussain, by Mon 12 Oct | OPEN (sent 07/10) |
-| Q39 | Adopt physics v1 (plan/PROPOSAL_corpus_physics_v1.md) | Hamdan | OPEN (sent 07/10; default yes on Fri 9) |
-| Q40 | AC 12k standard / 9k undersized; outdoor 38-46 °C | Hamdan | OPEN (sent 07/10; default yes) |
-| Q41 | (= Q18) B1 adds: deny thermostat-off when observed temp ≥ 27 °C; other thresholds as placeholders | Hamdan + Khalfan | PARTIAL: Khalfan agrees (as a safety rule); Hamdan pending |
-| Q42 | Families = recipe templates, 12 frozen × 2 + 3 dev; replace F21, redesign D09 (closes Q16) | Khalfan + Hussain | PARTIAL: Khalfan agrees; Hussain pending (Q16 default Thu 8) |
+| Q39 | Adopt physics v1 (plan/PROPOSAL_corpus_physics_v1.md) | Hamdan | DEFAULT APPLIED 10/10 |
+| Q40 | AC 12k standard / 9k undersized; outdoor 38-46 °C | Hamdan | DEFAULT APPLIED 10/10 |
+| Q41 | (= Q18) B1 adds: deny thermostat-off when observed temp ≥ 27 °C; other thresholds as placeholders | Hamdan + Khalfan | DECIDED: Khalfan + default 10/10 |
+| Q42 | Families = recipe templates, 12 frozen × 2 + 3 dev; replace F21, redesign D09 (closes Q16) | Khalfan + Hussain | DECIDED: Khalfan + default 10/10 |
 | Q43 | Corpus licence CC BY-NC-SA 4.0 if published; IFTTT applets cite-only | Khalfan | ON HOLD (Khalfan): verify licences first |
-| Q44 | If MS < 12 after validation, report true count with reason rather than force chains | Hamdan | OPEN (sent 07/10; default yes) |
+| Q44 | If MS < 12 after validation, report true count with reason rather than force chains | Hamdan | DEFAULT APPLIED 10/10 |
 
 ## Later / lower priority
 - Sources for the ≥8 publicly grounded tasks (HA community automations, blueprints, papers?) and licence handling. (Khalfan)
