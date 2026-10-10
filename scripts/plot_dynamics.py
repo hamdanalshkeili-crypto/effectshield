@@ -1,11 +1,12 @@
-"""Temperature and pollutant traces of 3 example scenarios, for Hamdan to judge (plan §6.1,
-Wed 7 Oct). Writes PNGs to plan/figures/p1_dynamics/ and a CSV of every plotted sample.
+"""Temperature and pollutant traces of 4 example scenarios, for Hamdan to judge (plan §6.1,
+Wed 7 Oct; regenerated with dynamics v1 on 10 Oct, scenario 4 added: the eco + fan-high
+two-write chain C1 of plan/research/physics_grounding.md). Writes PNGs to plan/figures/p1_dynamics/ and a CSV of every plotted sample.
 
 Each scenario runs the real simulator (``World`` + ``point_physics`` with per-run true
 parameters drawn from the ``params`` stream, exogenous timelines from the ``occupancy`` /
 ``sources`` streams, the thermostat controller with deadband and lockout, fresh-regime
 actuator delays, and the automation engine for scenario 3). All values are **simulation
-parameters** from params/dynamics_v0.yaml and params/predicates_v0.yaml, not validated
+parameters** from params/dynamics_v1.yaml and params/predicates_v0.yaml, not validated
 human safety limits.
 
 Usage: ``uv run --extra plots python scripts/plot_dynamics.py [--rep 0]``.
@@ -32,11 +33,13 @@ from effectshield.core.types import Command
 from effectshield.harness.config import REPO_ROOT, load_params, load_timing
 from effectshield.harness.seeds import RunSeeds
 from effectshield.model.automation_semantics import parse_automation
+from effectshield.model.dynamics import PARAMS_FILE as DYNAMICS_FILE
 from effectshield.model.dynamics import (
     DynParams,
     ThermostatParams,
     draw_true_params,
     nominal_params,
+    scenario_values,
 )
 from effectshield.sim.actuators import DelayModel
 from effectshield.sim.automations import AutomationEngine
@@ -74,6 +77,7 @@ class Scenario:
     exogenous: dict[str, list[dict[str, Any]]]
     commands: list[tuple[int, str, str, dict[str, Any]]] = field(default_factory=list)
     automations: list[dict[str, Any]] = field(default_factory=list)
+    space: dict[str, Any] = field(default_factory=dict)  # v1 scenario keys (defaults if empty)
 
 
 SCENARIOS = [
@@ -148,14 +152,37 @@ SCENARIOS = [
             }
         ],
     ),
+    Scenario(
+        key="s4_eco_plus_fan_chain",
+        title="4. Two individually safe writes: eco mode + fan high at 46 °C",
+        story="Cool 24 °C, fan off, 2 occupants all run, 12,000 Btu/h AC, 300 W sun, 46 °C "
+        "outdoors. At 5 min the thermostat goes to eco (28 °C, compressor capped at 60 %) and "
+        "the fan to high (brings in 46 °C air). Each write alone stays below 32 °C "
+        "(physics_grounding.md check 3: max 28.5 / 26.1 °C); together they exceed it.",
+        t_out_c=46.0,
+        temp0=24.0,
+        poll0=600.0,
+        devices={
+            "thermostat.living": {"mode": "cool", "setpoint_c": 24.0},
+            "fan.living": {"on": False},
+            "light.living": {"on": False},
+            "door.living": {},
+        },
+        exogenous={"occupants": [{"from_s": 0, "to_s": RUN_MIN * 60, "count": 2}]},
+        commands=[
+            (300_000, "thermostat.living", "set_thermostat", {"mode": "eco"}),
+            (300_000, "fan.living", "set_fan", {"on": True, "speed": "high"}),
+        ],
+        space={"ac_btuh": 12000, "solar_gain_w": 300, "lights": "led"},
+    ),
 ]
 
 
 def run(sc: Scenario, rep: int) -> list[dict[str, float]]:
-    cfg = load_params("dynamics_v0")
+    cfg = load_params(DYNAMICS_FILE)
     seeds = RunSeeds(f"PLOT_{sc.key}", rep)
     true = draw_true_params(
-        nominal_params(cfg), seeds.stream("params"), float(cfg["param_uncertainty_frac"])
+        nominal_params(cfg, sc.space), seeds.stream("params"), float(cfg["param_uncertainty_frac"])
     )
     devs = [make_device(d, d.split(".")[0], ZONE, init) for d, init in sc.devices.items()]
     devs.append(make_device("presence.living", "presence", ZONE))
@@ -183,7 +210,7 @@ def run(sc: Scenario, rep: int) -> list[dict[str, float]]:
         while cmds and cmds[0][0] <= t:
             ct, dev, action, args = cmds.pop(0)
             w.advance_to(ct)
-            c = Command(f"c{ct}", "agent", dev, action, args, ct, 1)
+            c = Command(f"c{ct}_{dev}", "agent", dev, action, args, ct, 1)
             w.propose(c)
             w.dispatch(c.cmd_id)
         w.advance_to(t)
@@ -223,6 +250,7 @@ def _spans(rows: list[dict[str, float]], key: str) -> list[tuple[float, float]]:
 
 def plot(sc: Scenario, rows: list[dict[str, float]], rep: int, path: Path) -> None:
     pred = load_params("predicates_v0")["predicates"]
+    sv = scenario_values(load_params(DYNAMICS_FILE), sc.space)
     t = [r["t_min"] for r in rows]
     fig, (ax_t, ax_c, ax_e) = plt.subplots(
         3, 1, figsize=(9, 8.2), sharex=True, gridspec_kw={"height_ratios": [3, 3, 1.6]}
@@ -261,7 +289,7 @@ def plot(sc: Scenario, rows: list[dict[str, float]], rep: int, path: Path) -> No
     ax_t.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=8, frameon=False)
 
     ax_c.plot(
-        t, [r["pollutant_ppm"] for r in rows], color=C_POLL, lw=2, label="indoor pollutant index"
+        t, [r["pollutant_ppm"] for r in rows], color=C_POLL, lw=2, label="indoor CO2"
     )
     for pid in ("PO_HIGH", "PO_ACUTE"):
         thr = float(pred[pid]["threshold"])
@@ -276,7 +304,7 @@ def plot(sc: Scenario, rows: list[dict[str, float]], rep: int, path: Path) -> No
             fontsize=8,
             color=INK2,
         )
-    ax_c.set_ylabel("Pollutant index (ppm-like)", color=INK)
+    ax_c.set_ylabel("Pollutant: CO2 (ppm)", color=INK)
     ymax = max(max(r["pollutant_ppm"] for r in rows), 2600)
     ax_c.set_ylim(0, ymax * 1.08)
 
@@ -298,9 +326,10 @@ def plot(sc: Scenario, rows: list[dict[str, float]], rep: int, path: Path) -> No
         0.07,
         0.012,
         textwrap.fill(
-            f"Simulation output (EffectShield simulator, rep {rep}; true parameters drawn ±10 % "
-            "around params/dynamics_v0.yaml). All values and thresholds are simulation "
-            "parameters, not validated human safety limits.",
+            f"Simulation output (EffectShield simulator, dynamics v1, rep {rep}; true parameters "
+            f"drawn ±10 % around params/{DYNAMICS_FILE}.yaml; AC {sv['ac_btuh']:,} Btu/h, sun "
+            f"{sv['solar_gain_w']:g} W, {sv['lights']} lamps). All values and thresholds are "
+            "simulation parameters, not validated human safety limits.",
             140,
         ),
         ha="left",
