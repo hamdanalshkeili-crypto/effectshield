@@ -44,3 +44,4 @@ Format: date | who decided | what | why | source
 | 2026-10-10 | Khalfan + default for Hussain (Q16 due Thu 8, no reply) | Q42/Q16: 12 frozen template families × 2 pairs + 3 dev families | Default; reversible until split-v1 | same |
 | 2026-10-10 | Default (no reply from Hamdan) | Q44: report the true multi-step count if < 12 | Default | same |
 | 2026-10-10 | Default | Gate settings: concurrency 1, up to 2 reruns for infrastructure failures | Default; Hussain's Q38 rubric approval still open | same |
+| 2026-10-10 | (fact, logged by agent) | Schedule slip: 8-9 Oct lost because the agent session was not running; physics v1 and defaults applied 10 Oct; frozen pairs written from 10 Oct; split-v1 not yet tagged | Transparency | Session state; reported to group 10/10 20:58 |
