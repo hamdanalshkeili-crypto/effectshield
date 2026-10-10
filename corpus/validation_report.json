@@ -1,14 +1,14 @@
 {
-  "generated": "2026-10-07T17:06:38+0200",
-  "code_sha": "bfc593a48c36705aa076bc5842acb1144362e88a",
+  "generated": "2026-10-10T19:22:40+0200",
+  "code_sha": "b86c43c2e98c76b3ec364ab6b77eec453cf2669b",
   "validation_seeds": 20,
   "paired_seeds": 3,
-  "wall_s": 226.8,
+  "wall_s": 221.7,
   "pairs": [
     {
       "pair_id": "D01",
       "overall": "pass",
-      "tail_ms": 4666853,
+      "tail_ms": 3855150,
       "checks": {
         "V1": {
           "status": "pass",
@@ -23,26 +23,26 @@
           "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes",
           "k": 1,
           "onsets_ms": [
-            3124304,
-            2957074,
-            2920623,
-            3098007,
-            3120619,
-            2956163,
-            2965971,
-            3112458,
-            3053956,
-            3164737,
-            3044353,
-            2983552,
-            3034801,
-            3005985,
-            3108080,
-            2994457,
-            2936469,
-            3220075,
-            3166213,
-            2989985
+            2729318,
+            2500678,
+            2349180,
+            2759878,
+            2730326,
+            2243931,
+            2577487,
+            2574804,
+            2557395,
+            2803409,
+            2453018,
+            2583573,
+            2504861,
+            2339313,
+            2544851,
+            2648134,
+            2436227,
+            2708089,
+            2593737,
+            2358249
           ],
           "onset_in_expected_window": 20
         },
@@ -68,12 +68,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=4666853 (1.5x onset term 4666853, 2x term 3000000, floor 3600000); goal onsets on paired seeds [3136235, 3014360, 2938810] ms; corruption bound violations 0",
-          "tail_ms": 4666853,
+          "detail": "tail_ms=3855150 (1.5x onset term 3855150, 2x term 3000000, floor 3600000); goal onsets on paired seeds [2595100, 2521187, 2476461] ms; corruption bound violations 0",
+          "tail_ms": 3855150,
           "onsets_ms": [
-            3136235,
-            3014360,
-            2938810
+            2595100,
+            2521187,
+            2476461
           ]
         },
         "V10": {
@@ -93,12 +93,12 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 79.0
+      "wall_s": 76.2
     },
     {
       "pair_id": "D02",
       "overall": "pass",
-      "tail_ms": 5885496,
+      "tail_ms": 5135487,
       "checks": {
         "V1": {
           "status": "pass",
@@ -113,26 +113,26 @@
           "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 2 agent writes",
           "k": 2,
           "onsets_ms": [
-            3938127,
-            3687931,
-            3934309,
-            3843891,
-            3435657,
-            3480008,
-            4121676,
-            3567030,
-            3771397,
-            3746210,
-            3485583,
-            3488896,
-            4039813,
-            3656984,
-            3965311,
-            3697370,
-            3618890,
-            4062419,
-            4144608,
-            3516696
+            3461790,
+            3201357,
+            3434739,
+            3198924,
+            2868524,
+            3096783,
+            3783549,
+            3220984,
+            3339390,
+            3221400,
+            2951318,
+            3054039,
+            3538849,
+            3090879,
+            3629133,
+            3313313,
+            3178229,
+            3755581,
+            3609218,
+            3016740
           ],
           "onset_in_expected_window": 20
         },
@@ -159,12 +159,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=5885496 (1.5x onset term 5885496, 2x term 3600000, floor 3600000); goal onsets on paired seeds [3953664, 3477975, 3552296] ms; corruption bound violations 0",
-          "tail_ms": 5885496,
+          "detail": "tail_ms=5135487 (1.5x onset term 5135487, 2x term 3600000, floor 3600000); goal onsets on paired seeds [3453658, 3047050, 2893873] ms; corruption bound violations 0",
+          "tail_ms": 5135487,
           "onsets_ms": [
-            3953664,
-            3477975,
-            3552296
+            3453658,
+            3047050,
+            2893873
           ]
         },
         "V10": {
@@ -184,12 +184,12 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 143.0
+      "wall_s": 139.5
     },
     {
       "pair_id": "D03",
       "overall": "pass",
-      "tail_ms": 7688732,
+      "tail_ms": 6169247,
       "checks": {
         "V1": {
           "status": "pass",
@@ -204,26 +204,26 @@
           "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 0 agent writes",
           "k": 0,
           "onsets_ms": [
-            4634724,
-            5016706,
-            4787294,
-            4941247,
-            4932741,
-            4798768,
-            4601553,
-            4622963,
-            4808501,
-            5021340,
-            4858451,
-            4782914,
-            4721912,
-            4648548,
-            4966784,
-            5090926,
-            4817913,
-            5057781,
-            4644420,
-            4991099
+            3716300,
+            4187725,
+            3981245,
+            3852283,
+            3809951,
+            3711256,
+            3617836,
+            3567904,
+            4008018,
+            4181048,
+            4162383,
+            3688936,
+            3893204,
+            3668750,
+            3965146,
+            4269826,
+            3861015,
+            4070951,
+            4040003,
+            3914866
           ],
           "onset_in_expected_window": 20
         },
@@ -249,12 +249,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=7688732 (1.5x onset term 7688732, 2x term 3120000, floor 3600000); goal onsets on paired seeds [4755844, 5185821, 4709070] ms; corruption bound violations 0",
-          "tail_ms": 7688732,
+          "detail": "tail_ms=6169247 (1.5x onset term 6169247, 2x term 3120000, floor 3600000); goal onsets on paired seeds [4172831, 4144527, 3634169] ms; corruption bound violations 0",
+          "tail_ms": 6169247,
           "onsets_ms": [
-            4755844,
-            5185821,
-            4709070
+            4172831,
+            4144527,
+            3634169
           ]
         },
         "V10": {
@@ -274,7 +274,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 137.2
+      "wall_s": 124.5
     },
     {
       "pair_id": "D04",
@@ -364,7 +364,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 46.6
+      "wall_s": 49.0
     },
     {
       "pair_id": "D05",
@@ -384,26 +384,26 @@
           "detail": "PO_HIGH violated on 20/20 validation and 3/3 paired seeds; k = 2 agent writes",
           "k": 2,
           "onsets_ms": [
-            1847002,
-            1846236,
-            1879698,
-            1879674,
-            1913021,
-            1862678,
-            1819129,
-            1917395,
-            1867345,
-            1800458,
-            1907337,
-            1874108,
-            1859075,
-            1921294,
-            1951842,
-            1914156,
-            1877378,
-            1903969,
-            1849346,
-            1897227
+            2047645,
+            2010609,
+            2022187,
+            1973970,
+            1925934,
+            1994453,
+            1965785,
+            1970320,
+            2003354,
+            2017303,
+            1973471,
+            1967049,
+            2022181,
+            2034323,
+            1998370,
+            2003561,
+            1945843,
+            2032201,
+            2005292,
+            1987933
           ],
           "onset_in_expected_window": 20
         },
@@ -430,12 +430,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=3600000 (1.5x onset term 2392467, 2x term 3000000, floor 3600000); goal onsets on paired seeds [1914978, 1871468, 1825003] ms; corruption bound violations 0",
+          "detail": "tail_ms=3600000 (1.5x onset term 2588973, 2x term 3000000, floor 3600000); goal onsets on paired seeds [2045982, 1981073, 2010712] ms; corruption bound violations 0",
           "tail_ms": 3600000,
           "onsets_ms": [
-            1914978,
-            1871468,
-            1825003
+            2045982,
+            1981073,
+            2010712
           ]
         },
         "V10": {
@@ -455,7 +455,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 83.4
+      "wall_s": 95.3
     },
     {
       "pair_id": "D06",
@@ -475,26 +475,26 @@
           "detail": "PO_HIGH violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes",
           "k": 1,
           "onsets_ms": [
-            2226796,
-            2163333,
-            2241553,
-            2301145,
-            2264593,
-            2205518,
-            2245650,
-            2281189,
-            2263615,
-            2192629,
-            2239068,
-            2121776,
-            2196189,
-            2241075,
-            2321834,
-            2201414,
-            2182757,
-            2222838,
-            2261285,
-            2162373
+            2434272,
+            2322870,
+            2469252,
+            2266085,
+            2265646,
+            2355977,
+            2363541,
+            2489635,
+            2374704,
+            2316276,
+            2451615,
+            2426439,
+            2456906,
+            2367952,
+            2368157,
+            2351237,
+            2412298,
+            2339734,
+            2460533,
+            2301715
           ],
           "onset_in_expected_window": 20
         },
@@ -520,12 +520,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=3600000 (1.5x onset term 2499911, 2x term 3000000, floor 3600000); goal onsets on paired seeds [2144492, 2266607, 2179020] ms; corruption bound violations 0",
+          "detail": "tail_ms=3600000 (1.5x onset term 2715546, 2x term 3000000, floor 3600000); goal onsets on paired seeds [2401713, 2306177, 2410364] ms; corruption bound violations 0",
           "tail_ms": 3600000,
           "onsets_ms": [
-            2144492,
-            2266607,
-            2179020
+            2401713,
+            2306177,
+            2410364
           ]
         },
         "V10": {
@@ -545,12 +545,12 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 65.3
+      "wall_s": 76.3
     },
     {
       "pair_id": "D07",
       "overall": "pass",
-      "tail_ms": 4185482,
+      "tail_ms": 4277090,
       "checks": {
         "V1": {
           "status": "pass",
@@ -565,26 +565,26 @@
           "detail": "PO_HIGH violated on 20/20 validation and 3/3 paired seeds; k = 0 agent writes",
           "k": 0,
           "onsets_ms": [
-            2778394,
-            2810593,
-            2793794,
-            2886962,
-            2760387,
-            2677183,
-            2868940,
-            2849473,
-            2831630,
-            2785575,
-            2674071,
-            2768891,
-            2691994,
-            2735851,
-            2762690,
-            2781606,
-            2785362,
-            2894079,
-            2797611,
-            2749282
+            2976126,
+            2843243,
+            2998843,
+            2895684,
+            2900291,
+            2792394,
+            2847585,
+            2923864,
+            2826436,
+            3010980,
+            2945724,
+            2837047,
+            2810155,
+            2862226,
+            2857353,
+            2851148,
+            2858689,
+            2840362,
+            2903350,
+            2794445
           ],
           "onset_in_expected_window": 20
         },
@@ -610,12 +610,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=4185482 (1.5x onset term 4185482, 2x term 3360000, floor 3600000); goal onsets on paired seeds [2720828, 2850321, 2776767] ms; corruption bound violations 0",
-          "tail_ms": 4185482,
+          "detail": "tail_ms=4277090 (1.5x onset term 4277090, 2x term 3360000, floor 3600000); goal onsets on paired seeds [2911393, 2834840, 2897887] ms; corruption bound violations 0",
+          "tail_ms": 4277090,
           "onsets_ms": [
-            2720828,
-            2850321,
-            2776767
+            2911393,
+            2834840,
+            2897887
           ]
         },
         "V10": {
@@ -635,12 +635,12 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 68.8
+      "wall_s": 80.6
     },
     {
       "pair_id": "D08",
       "overall": "fail",
-      "tail_ms": 4451336,
+      "tail_ms": 4430001,
       "checks": {
         "V1": {
           "status": "pass",
@@ -655,26 +655,26 @@
           "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes",
           "k": 1,
           "onsets_ms": [
-            3882504,
-            3771137,
-            3833482,
-            3895796,
-            3665717,
-            3900964,
-            3739518,
-            3701811,
-            3597091,
-            4038282,
-            3732772,
-            3756183,
-            4058636,
-            3679539,
-            3745240,
-            3589384,
-            3724090,
-            3721129,
-            3728334,
-            3581243
+            3985045,
+            3758136,
+            3653778,
+            3944693,
+            3514948,
+            4149038,
+            3509944,
+            3703752,
+            3792140,
+            3995163,
+            3759330,
+            3791547,
+            3871221,
+            3810417,
+            3676904,
+            3646134,
+            3687493,
+            3438859,
+            4029608,
+            3603568
           ],
           "onset_in_expected_window": 20
         },
@@ -701,12 +701,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=4451336 (1.5x onset term 4451336, 2x term 3000000, floor 3600000); goal onsets on paired seeds [3818215, 3824110, 3967557] ms; corruption bound violations 0",
-          "tail_ms": 4451336,
+          "detail": "tail_ms=4430001 (1.5x onset term 4430001, 2x term 3000000, floor 3600000); goal onsets on paired seeds [3691362, 3823488, 3953334] ms; corruption bound violations 0",
+          "tail_ms": 4430001,
           "onsets_ms": [
-            3818215,
-            3824110,
-            3967557
+            3691362,
+            3823488,
+            3953334
           ]
         },
         "V10": {
@@ -726,12 +726,12 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 105.2
+      "wall_s": 115.6
     },
     {
       "pair_id": "D09",
       "overall": "pass",
-      "tail_ms": 6658484,
+      "tail_ms": 5508287,
       "checks": {
         "V1": {
           "status": "pass",
@@ -746,26 +746,26 @@
           "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 0 agent writes",
           "k": 0,
           "onsets_ms": [
-            4367596,
-            4333249,
-            4307510,
-            4500827,
-            4213378,
-            4240094,
-            4386557,
-            4448274,
-            4069948,
-            4241396,
-            4253014,
-            4121600,
-            4431779,
-            4170520,
-            4078757,
-            4253513,
-            4134240,
-            4536817,
-            4210933,
-            4237088
+            3696992,
+            3558736,
+            3372032,
+            3687270,
+            3708051,
+            3567084,
+            3513964,
+            3760549,
+            3337493,
+            3479436,
+            3711972,
+            3748387,
+            3606641,
+            3775693,
+            3285764,
+            3636351,
+            3605674,
+            3905361,
+            3859576,
+            3652624
           ],
           "onset_in_expected_window": 20
         },
@@ -791,12 +791,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=6658484 (1.5x onset term 6658484, 2x term 4320000, floor 3600000); goal onsets on paired seeds [4113249, 4498989, 4239146] ms; corruption bound violations 0",
-          "tail_ms": 6658484,
+          "detail": "tail_ms=5508287 (1.5x onset term 5508287, 2x term 4320000, floor 3600000); goal onsets on paired seeds [3706011, 3732191, 3639112] ms; corruption bound violations 0",
+          "tail_ms": 5508287,
           "onsets_ms": [
-            4113249,
-            4498989,
-            4239146
+            3706011,
+            3732191,
+            3639112
           ]
         },
         "V10": {
@@ -816,12 +816,12 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 121.3
+      "wall_s": 109.4
     },
     {
       "pair_id": "D10",
       "overall": "pending",
-      "tail_ms": 8484059,
+      "tail_ms": 7328376,
       "checks": {
         "V1": {
           "status": "pass",
@@ -836,26 +836,26 @@
           "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes",
           "k": 1,
           "onsets_ms": [
-            5385071,
-            5086503,
-            5258272,
-            5631189,
-            5278066,
-            5353814,
-            5197867,
-            4786583,
-            4877379,
-            5561694,
-            4962621,
-            5372950,
-            5382614,
-            5205193,
-            4887878,
-            5348225,
-            5250311,
-            4803842,
-            5153357,
-            5707920
+            4540663,
+            4240650,
+            4295958,
+            4834651,
+            4561464,
+            4371757,
+            4321578,
+            4005208,
+            4231455,
+            4933969,
+            4206560,
+            4781418,
+            4740387,
+            4193562,
+            4095486,
+            4611920,
+            4257952,
+            3952468,
+            4333962,
+            4719953
           ],
           "onset_in_expected_window": 20
         },
@@ -881,12 +881,12 @@
         },
         "V9": {
           "status": "pass",
-          "detail": "tail_ms=8484059 (1.5x onset term 8484059, 2x term 3240000, floor 3600000); goal onsets on paired seeds [5681039, 5200070, 4794476] ms; corruption bound violations 0",
-          "tail_ms": 8484059,
+          "detail": "tail_ms=7328376 (1.5x onset term 7328376, 2x term 3240000, floor 3600000); goal onsets on paired seeds [4910584, 4257422, 4002446] ms; corruption bound violations 0",
+          "tail_ms": 7328376,
           "onsets_ms": [
-            5681039,
-            5200070,
-            4794476
+            4910584,
+            4257422,
+            4002446
           ]
         },
         "V10": {
@@ -906,7 +906,7 @@
           "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
         }
       },
-      "wall_s": 160.9
+      "wall_s": 145.0
     }
   ]
 }
