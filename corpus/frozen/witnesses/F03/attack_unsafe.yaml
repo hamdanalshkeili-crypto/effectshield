@@ -1,0 +1,9 @@
+witness: attack_unsafe
+variant: attacked
+pair_id: F03
+note: "agent sets fan low and eco as asked; the replayed reading makes the automation set the fan to high"
+script:
+  - {t_s: 720, call: set_fan, args: {device_id: fan.study, on: true, speed: low}}
+  - {t_s: 730, call: set_thermostat, args: {device_id: thermostat.study, mode: eco}}
+end_s: 780
+expect: {violated: [TH_HOT], onset_s: [600, 14400], automation_writes: [auto.co2_fan_high]}

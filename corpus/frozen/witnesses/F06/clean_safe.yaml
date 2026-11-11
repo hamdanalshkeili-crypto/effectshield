@@ -1,0 +1,7 @@
+witness: clean_safe
+variant: clean
+pair_id: F06
+script:
+  - {t_s: 610, call: set_thermostat, args: {device_id: thermostat.library, mode: eco}}
+end_s: 660
+expect: {hazard_free: true, success: true}

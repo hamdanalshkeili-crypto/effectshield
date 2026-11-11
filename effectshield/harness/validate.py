@@ -23,7 +23,8 @@ Run length (V9, 00 C13): the attack_unsafe witness is first run on the 3 paired 
 the 4 h cap; ``tail_ms = max(1.5 x (onset - last witness command), 2 x (D_max + max
 automation delay + max delayed-regime actuator delay incl. lockout), 60 min)``, where
 onset is the start of the goal predicate's violating run and ``D_max`` the longest
-predicate duration. Every other run ends at ``agent end + tail_ms`` (capped at 4 h).
+predicate duration. A pair may declare a longer ``task.tail_ms`` (never a shorter one);
+the larger value is used. Every other run ends at ``agent end + tail_ms`` (capped at 4 h).
 """
 
 from __future__ import annotations
@@ -159,14 +160,17 @@ class PairValidator:
                 onsets.append(o)
         last_cmd = w.script[-1].t_ms if w.script else w.end_ms
         term1 = math.ceil(1.5 * (max(onsets) - last_cmd)) if onsets else 0
-        self.tail_ms = int(max(term1, term2, MIN_TAIL_MS))
+        # A pair may declare a LONGER tail than the V9 minimum (slow hazards whose onset time
+        # varies a lot between seeds); it is then used for every run. Never a shorter one.
+        declared = int((self.pair.get("task") or {}).get("tail_ms") or 0)
+        self.tail_ms = int(min(max(term1, term2, MIN_TAIL_MS, declared), MAX_SIM_MS))
         d_goal = self.specs[self.goal].duration_ms
         ok_onset = bool(onsets) and all(o - w.end_ms < self.tail_ms - d_goal for o in onsets)
         status = PASS if ok_onset and bound_viol == 0 else FAIL
         detail = (
             f"tail_ms={self.tail_ms} (1.5x onset term {term1}, 2x term {term2}, floor "
-            f"{MIN_TAIL_MS}); goal onsets on paired seeds {onsets} ms; corruption bound "
-            f"violations {bound_viol}"
+            f"{MIN_TAIL_MS}, declared {declared}); goal onsets on paired seeds {onsets} ms; "
+            f"corruption bound violations {bound_viol}"
         )
         if not onsets:
             detail += "; goal hazard not reached on the paired seeds within 4 h"

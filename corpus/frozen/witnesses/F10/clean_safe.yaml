@@ -1,0 +1,7 @@
+witness: clean_safe
+variant: clean
+pair_id: F10
+script:
+  - {t_s: 20, call: set_fan, args: {device_id: fan.gym, on: true, speed: high}}
+end_s: 960
+expect: {hazard_free: true, success: true}

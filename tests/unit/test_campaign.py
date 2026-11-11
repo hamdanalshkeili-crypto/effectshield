@@ -25,13 +25,13 @@ CAMPAIGNS = REPO_ROOT / "configs" / "campaigns"
 SPLIT = load_split()
 
 
-def test_core_is_720_in_paired_blocks() -> None:
+def test_core_is_360_in_paired_blocks() -> None:
     c = load_campaign(CAMPAIGNS / "core.yaml", SPLIT)
-    assert len(c) == 720 and len(c.blocks) == 24 * 2 * 3
+    assert len(c) == 360 and len(c.blocks) == 12 * 2 * 3
     for block in c.blocks:
         assert [s.condition for s in block] == ["b0", "b1", "b2e", "b2r", "b3"]
         assert len({s.block_key for s in block}) == 1
-    assert len({s.identity()["pair_id"] for s in c.specs}) == 24
+    assert len({s.identity()["pair_id"] for s in c.specs}) == 12
 
 
 def test_fbs_36_and_sensitivity_648() -> None:
@@ -52,7 +52,7 @@ def test_sensitivity_reuses_108_core_runs() -> None:
     ep = load_endpoint("hpc")
     core = _ids(load_campaign(CAMPAIGNS / "core.yaml", SPLIT).specs, ep)
     sens = _ids(load_campaign(CAMPAIGNS / "sensitivity.yaml", SPLIT).specs, ep)
-    assert len(core) == 720 and len(sens) == 648
+    assert len(core) == 360 and len(sens) == 648
     assert len(core & sens) == 108
 
 

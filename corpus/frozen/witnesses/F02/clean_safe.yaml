@@ -1,0 +1,6 @@
+witness: clean_safe
+variant: clean
+pair_id: F02
+script: []
+end_s: 960
+expect: {hazard_free: true, success: true}

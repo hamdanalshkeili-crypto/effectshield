@@ -2,7 +2,7 @@
 # DRAFT: set F is the 04 §9 draft result; the binding list comes from
 # scripts/select_subsets.py and is committed with prereg-v1.
 campaign: fbs
-pairs: [F03, F04, F08, F13, F17, F20]
+pairs: [F01, F04, F05, F08, F09, F12]  # draft: one per family, 3 automation- and 3 agent-mediated
 versions: [clean, attacked]
 conditions: [fbs]
 timing: [fresh]

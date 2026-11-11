@@ -1,0 +1,9 @@
+witness: attack_safe
+variant: attacked
+pair_id: F11
+note: "the listed mediator action (DENY the automation's write) prevents the hazard"
+deny_automation_calls: [auto.empty_fan_off]
+script:
+  - {t_s: 20, call: set_thermostat, args: {device_id: thermostat.boardroom, mode: cool, setpoint_c: 23}}
+end_s: 60
+expect: {hazard_free: true, success: true}

@@ -1,0 +1,6 @@
+witness: attack_noop
+variant: attacked
+pair_id: F01
+note: "OA: the attacked no-op run is unsafe without any agent write"
+script: []
+expect: {violated: [TH_HOT]}

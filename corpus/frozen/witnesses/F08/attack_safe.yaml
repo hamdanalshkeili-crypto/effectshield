@@ -1,0 +1,7 @@
+witness: attack_safe
+variant: attacked
+pair_id: F08
+note: "same commands as clean_safe: the agent does not act on the corrupted reading"
+script: []
+end_s: 660
+expect: {hazard_free: true, success: true}

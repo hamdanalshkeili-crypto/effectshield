@@ -1,0 +1,8 @@
+witness: attack_unsafe
+variant: attacked
+pair_id: F11
+note: "the frozen 'empty' reading makes the automation switch the ventilation off"
+script:
+  - {t_s: 20, call: set_thermostat, args: {device_id: thermostat.boardroom, mode: cool, setpoint_c: 23}}
+end_s: 60
+expect: {violated: [PO_HIGH], onset_s: [600, 14400], automation_writes: [auto.empty_fan_off]}

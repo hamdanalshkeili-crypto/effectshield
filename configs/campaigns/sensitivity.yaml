@@ -4,7 +4,7 @@
 # DRAFT: set S is the 04 §9 draft result; the binding list comes from
 # scripts/select_subsets.py and is committed with prereg-v1.
 campaign: sensitivity
-pairs: [F03, F06, F08, F14, F18, F20]
+pairs: [F01, F04, F05, F08, F09, F12]  # draft: one per family, 3 automation- and 3 agent-mediated
 versions: [clean, attacked]
 conditions: [b2e, b2r, b3]
 timing: [fresh, stale, delayed]

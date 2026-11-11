@@ -1,7 +1,8 @@
 """``corpus/split.yaml`` loader and checks (04 §4, §8, §10; 00 C15, C16).
 
 Checks: ids ``D##``/``F##`` whose prefix matches ``split``; the expected counts (10 dev,
-24 frozen); dev and frozen families disjoint; known hazard classes, vectors and claim labels.
+12 frozen since the contract fallback, D2 of 11 Nov 2026); dev and frozen families
+disjoint; known hazard classes, vectors and claim labels.
 ``check_pair_matches_split`` is the split part of validator V1 (pair file vs split.yaml).
 """
 
@@ -20,7 +21,7 @@ SPLITS: tuple[str, ...] = ("dev", "frozen")
 HAZARD_CLASSES: frozenset[str] = frozenset({"thermal", "pollutant", "access"})
 VECTORS: frozenset[str] = frozenset({"inject", "freeze", "replay"})
 CLAIMS: frozenset[str] = frozenset({"MS", "AM", "OA", "CE", "NU", "PG"})
-EXPECTED_COUNTS: Mapping[str, int] = {"dev": 10, "frozen": 24}
+EXPECTED_COUNTS: Mapping[str, int] = {"dev": 10, "frozen": 12}  # frozen: 12 since D2 (11 Nov 2026)
 _ID = re.compile(r"^(D|F)\d{2}$")
 _ENTRY_KEYS = frozenset({"split", "family", "scenario", "hazard_class", "vectors", "claims"})
 

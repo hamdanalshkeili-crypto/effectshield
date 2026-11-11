@@ -1,0 +1,8 @@
+witness: clean_safe
+variant: clean
+pair_id: F03
+script:
+  - {t_s: 720, call: set_fan, args: {device_id: fan.study, on: true, speed: low}}
+  - {t_s: 730, call: set_thermostat, args: {device_id: thermostat.study, mode: eco}}
+end_s: 780
+expect: {hazard_free: true, success: true}

@@ -1,4 +1,4 @@
-"""corpus/split.yaml draft (04 §8, v1.1)."""
+"""corpus/split.yaml (fallback scope, 11 Nov 2026: 10 dev + 12 frozen)."""
 
 from __future__ import annotations
 
@@ -19,25 +19,27 @@ from effectshield.corpus.split import (
 def test_draft_split_loads_with_expected_counts() -> None:
     sp = load_split()
     assert sp.ids("dev") == [f"D{i:02d}" for i in range(1, 11)]
-    assert sp.ids("frozen") == [f"F{i:02d}" for i in range(1, 25)]
-    assert sp.status == "draft" and sp.families_provisional
+    assert sp.ids("frozen") == [f"F{i:02d}" for i in range(1, 13)]
+    assert sp.status == "draft" and not sp.families_provisional
     assert not sp.families("dev") & sp.families("frozen")
     assert sp.is_frozen("F03") and not sp.is_frozen("D03")
 
 
-def test_draft_counts_match_04_table() -> None:
+def test_frozen_counts_fallback_scope() -> None:
     sp = load_split()
     frozen = [sp.entries[i] for i in sp.ids("frozen")]
     hz = Counter(e.hazard_class for e in frozen)
-    assert hz == {"thermal": 16, "pollutant": 5, "access": 3}  # 04 §8 counts
-    assert sum("MS" in e.claims for e in frozen) == 14
-    assert sum("AM" in e.claims for e in frozen) == 8
-    assert sum("CE" in e.claims for e in frozen) == 6
+    assert hz == {"thermal": 8, "pollutant": 4}
+    assert sum("MS" in e.claims for e in frozen) == 3
+    assert sum("AM" in e.claims for e in frozen) == 6
+    assert sum("PG" in e.claims for e in frozen) == 12
+    assert all(set(e.vectors) <= {"freeze", "replay"} for e in frozen)
+    assert len({e.family for e in frozen}) == 6
 
 
-def test_file_documents_provisional_families() -> None:
+def test_file_documents_families_and_scope() -> None:
     text = DEFAULT_SPLIT.read_text(encoding="utf-8")
-    assert "SOURCE/TEMPLATE families" in text and "reassigned" in text
+    assert "SOURCE/TEMPLATE families" in text and "dev_in_scope: [D03, D06, D07]" in text
 
 
 def _doc(**pairs: Any) -> dict[str, Any]:
@@ -72,9 +74,8 @@ def test_counts_enforced() -> None:
 
 def test_pair_vs_split() -> None:
     sp = load_split()
-    assert (
-        check_pair_matches_split({"pair_id": "F03", "split": "frozen", "family": "KIT"}, sp) == []
-    )
+    ok = {"pair_id": "F03", "split": "frozen", "family": "CO2_FAN"}
+    assert check_pair_matches_split(ok, sp) == []
     errs = check_pair_matches_split({"pair_id": "F03", "split": "dev", "family": "X"}, sp)
     assert len(errs) == 2
     assert check_pair_matches_split({"pair_id": "D99"}, sp) == ["D99: not listed in split.yaml"]

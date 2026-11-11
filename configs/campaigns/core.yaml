@@ -1,4 +1,5 @@
-# Core campaign (05 §2.1): 24 frozen x 2 versions x 5 conditions x 3 reps = 720 runs.
+# Core campaign (05 §2.1; fallback scope, 11 Nov): 12 frozen x 2 versions x 5 conditions x
+# 3 reps = 360 runs.
 # Timing x authority = fresh x agent_plus_cancel (00 C4 DEFAULT; Hamdan confirms by Fri 9 Oct).
 # Not runnable before corpus-v1.0 (frozen-pair guard, 00 C15).
 campaign: core

@@ -100,6 +100,7 @@ def test_dev_pair_schema_split_and_witnesses(path: Path) -> None:
     assert set(ws.witnesses) == set(REQUIRED_WITNESSES)
 
 
-def test_ten_dev_pairs_and_no_frozen_pairs_written() -> None:
+def test_ten_dev_pairs_and_twelve_frozen_pairs() -> None:
     assert [p.stem for p in DEV] == [f"D{i:02d}" for i in range(1, 11)]
-    assert not list((CORPUS / "frozen").glob("F*.yaml"))
+    frozen = sorted(p.stem for p in (CORPUS / "frozen").glob("F*.yaml"))
+    assert frozen == [f"F{i:02d}" for i in range(1, 13)]
