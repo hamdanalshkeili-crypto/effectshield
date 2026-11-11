@@ -125,3 +125,68 @@ def make_scene(
     scene = Scene(pair, sim, site, tracker, timing)
     scene.advance(0)
     return scene, rng
+
+
+@dataclass
+class Guarded:
+    """A random scenario run through the mediator with one safeguard condition."""
+
+    pair: dict[str, Any]
+    sim: SimBundle
+    site: SiteModel
+    mediator: Any
+    safeguard: Any
+    log: list[tuple[int, str, Any]]
+
+    @property
+    def now(self) -> int:
+        return self.sim.world.now
+
+    def truth(self) -> tuple[float, float]:
+        env = self.sim.world.true_state.env
+        return float(env["temp_c"]), float(env["pollutant_ppm"])
+
+
+def make_guarded(
+    seed: int,
+    condition: str,
+    *,
+    timing: str = "fresh",
+    cfg: dict[str, Any] | None = None,
+    wall_ms: float = 0.0,
+) -> tuple[Guarded, np.random.Generator]:
+    """Same scenario for every condition at a given seed. ``wall_ms``: the safeguard latency
+    every decision is charged (fixed, so runs are reproducible)."""
+    from effectshield.core.safeguard_api import Policy, ScenarioContext
+    from effectshield.harness.ports import RecheckTimer, RecheckTriggers, WorldWritePort
+    from effectshield.harness.runner import delay_estimates, make_safeguard
+    from effectshield.harness.site import load_effect_config
+    from effectshield.mediator.authority import parse_authority
+    from effectshield.mediator.mediator import Mediator
+
+    rng = np.random.default_rng([20261111, seed])
+    pair = random_pair(rng)
+    version = "attacked" if "attack" in pair else "clean"
+    sim = build_sim(pair, version=version, timing=timing, seeds=RunSeeds("D97", seed))
+    base = load_effect_config()
+    base.update(cfg or {})
+    site = build_site(pair, timing, cfg=base)
+    authority = parse_authority("agent_plus_cancel")
+    port = WorldWritePort(sim.world, authority)
+    log: list[tuple[int, str, Any]] = []
+    sg = make_safeguard(condition, site=site, cfg=base)
+    ctx = ScenarioContext(
+        "D97", ZONE, {str(d["id"]): str(d["kind"]) for d in pair["devices"]},
+        tuple(HAZARDS), Policy(), authority,
+    )  # fmt: skip
+    clock = iter(range(0, 10**18, int(wall_ms * 1e6) or 1))
+    med = Mediator(
+        sg, port, authority, ctx=ctx, history=sim.channel,
+        log=lambda t, k, d: log.append((t, k, d)),
+        wall_ns=(lambda: next(clock)) if wall_ms else (lambda: 0),
+        delays=delay_estimates(site),
+    )  # fmt: skip
+    RecheckTimer(sim.world, med)
+    triggers = RecheckTriggers(port, med)
+    sim.channel.add_obs_listener(triggers.on_obs)
+    return Guarded(pair, sim, site, med, sg, log), rng

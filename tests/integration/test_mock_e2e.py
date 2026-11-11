@@ -160,7 +160,7 @@ def test_infrastructure_failure_moves_run_dir(tmp_path: Path) -> None:
 
 
 def test_unbuilt_condition_fails_cleanly(tmp_path: Path) -> None:
-    s = RunSpec("smoke", "D99", "clean", 0, "b3", "fresh", "agent_plus_cancel", "mock")
+    s = RunSpec("smoke", "D99", "clean", 0, "b9", "fresh", "agent_plus_cancel", "mock")
     out = run(tmp_path, s)
     assert out.status == "failed" and "not built" in (out.error or "")
 

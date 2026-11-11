@@ -282,7 +282,8 @@ def predict(
             elif not prev_cool or g == math.inf:
                 g = pieces[pi].t0 + lam_ms
         p = pieces[pi]
-        if settle and t >= last_boundary + lam_ms and t >= g and (until is None or t >= until):
+        ready = t >= last_boundary + lam_ms and (not p.all_cool or t >= g)
+        if settle and ready and (until is None or t >= until):
             verdict = _settled(site, p, hi_t, lo_t, hi_c, lookback, t, lam_ms, db, tick)
             if verdict is not None:
                 return result(None, verdict)

@@ -10,3 +10,10 @@ predict:
   coarse_cell_ms: 60000
   fine_horizon_ms: 900000
   rollout_cap_ms: 7200000
+max_predicts: 400               # per-decision cap on prediction roll-outs (cap -> UNDETERMINED)
+recheck_min_gap_ms: 5000        # observation-change rechecks closer than this are skipped
+# Tuned parameters (placeholders until dev tuning; grids in tuning_grid.yaml):
+b2e: {margin_ms: 0}
+b2r: {margin_ms: 0, recovery_margin_ms: 60000}
+b3: {margin_ms: 0, horizon: 2, terminal_set: true}
+fbs: {phi_ms: 60000, variant: source}   # variant: source (primary) | receipt (secondary)

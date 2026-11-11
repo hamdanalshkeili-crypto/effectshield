@@ -161,4 +161,4 @@ def test_b1_safeguard_admit_or_deny_only() -> None:
 def test_runner_registers_b1() -> None:
     assert make_safeguard("b1").name == "b1"
     with pytest.raises(NotImplementedError):
-        make_safeguard("b3")
+        make_safeguard("b9")

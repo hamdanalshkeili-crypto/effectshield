@@ -47,7 +47,7 @@ def build_site(
     # declared maxima: the plain sum of all declared windows (windows are jittered at run
     # time, so neighbours may overlap; the sum is safe and coarse)
     occ = [
-        (float(o.get("from_s", 0)), float(o.get("to_s", 0)), float(o["count"]))
+        (float(o.get("from_s", 0)), float(o.get("to_s", 0)), float(o.get("count", 1)))
         for o in exo.get("occupants") or ()
         if str(o.get("zone", zone)) == zone
     ]
@@ -81,7 +81,17 @@ def build_site(
         else:
             unsupported.append(f"device_kind:{kind}")
     specs = load_predicates(root / "params" / "predicates_v0.yaml")
-    preds = tuple(specs[h] for h in pair.get("hazards") or () if not specs[h].is_access)
+    # A predicate is enforced only if its variable is observed: temperature by the
+    # thermostat's sensor, air quality by the fan's. Others are listed as unenforced.
+    sensed: set[str] = set()
+    for d in pair["devices"]:
+        if str(d["id"]) == ids["thermostat"] and TEMP_ATTR in (d.get("sensors") or ()):
+            sensed.add("thermal")
+        if str(d["id"]) == ids["fan"] and AQ_ATTR in (d.get("sensors") or ()):
+            sensed.add("pollutant")
+    declared = [specs[h] for h in pair.get("hazards") or () if not specs[h].is_access]
+    preds = tuple(p for p in declared if p.cls in sensed)
+    unenforced = [p.pid for p in declared if p.cls not in sensed]
     unsupported += [f"predicate:{h}" for h in pair.get("hazards") or () if specs[h].is_access]
     t_out = float(space["outdoor_temp_c"])
     return SiteModel(
@@ -105,5 +115,6 @@ def build_site(
             "noise_k": k,
             "outdoor_temp_c": t_out,
             "occupancy_always_possible": True,
+            "unenforced_unobserved": unenforced,
         },
     )

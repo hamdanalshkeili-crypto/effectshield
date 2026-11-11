@@ -40,8 +40,9 @@ from effectshield.agent.client import EndpointConfig, LLMClient, OpenAIChatClien
 from effectshield.agent.loop import AgentLoop
 from effectshield.agent.mock import ScriptedLLM
 from effectshield.agent.prompts import PROMPT_VERSION
+from effectshield.belief.site import SiteModel
 from effectshield.core.safeguard_api import MediatorEvent, Policy, Safeguard, ScenarioContext
-from effectshield.core.types import TRACE_SCHEMA_VERSION, SimMs
+from effectshield.core.types import TRACE_SCHEMA_VERSION, DelayEstimate, SimMs
 from effectshield.grader.grade import GradeReport, grade_run_dir
 from effectshield.harness.agent_env import WorldAgentEnv
 from effectshield.harness.campaign import RunSpec
@@ -53,24 +54,57 @@ from effectshield.harness.ports import RecheckTimer, RecheckTriggers, WorldWrite
 from effectshield.harness.resources import run_resources
 from effectshield.harness.seeds import RunSeeds, run_seeds
 from effectshield.harness.simsetup import SimBundle, build_sim
+from effectshield.harness.site import build_site, load_effect_config
 from effectshield.mediator.authority import parse_authority
 from effectshield.mediator.mediator import Mediator, WallNs
 from effectshield.safeguards.b0 import B0
 from effectshield.safeguards.b1 import B1
+from effectshield.safeguards.b2e import B2E
+from effectshield.safeguards.b2r import B2R
+from effectshield.safeguards.b3 import B3
+from effectshield.safeguards.common.engine import EffectSafeguard
+from effectshield.safeguards.fbs import FBS
 
 MIN_TAIL_MS: SimMs = 60 * 60_000  # 00 C13 floor (60 sim-min)
 MAX_SIM_MS: SimMs = 4 * 3600_000  # 00 C13 default (4 h)
 
 SAFEGUARDS: dict[str, Callable[[], Safeguard]] = {"b0": B0, "b1": B1}
-"""Condition -> safeguard factory. B1 uses the global ``configs/safeguards/b1_rules.yaml``
-(placeholder thresholds, pending Q18); B2E/B2R/B3/FBS in P2."""
+"""Condition -> factory for the safeguards that need no site model. B1 uses the global
+``configs/safeguards/b1_rules.yaml`` (placeholder thresholds, pending Q18)."""
+
+EFFECT_SAFEGUARDS: dict[str, type[EffectSafeguard]] = {
+    "b2e": B2E,
+    "b2r": B2R,
+    "b3": B3,
+    "fbs": FBS,
+}
+"""Effect-based safeguards: built with the site model (``harness/site.py``) and the shared
+settings ``configs/safeguards/effect_v0.yaml``."""
 
 
-def make_safeguard(condition: str) -> Safeguard:
-    try:
+def make_safeguard(
+    condition: str,
+    *,
+    site: SiteModel | None = None,
+    cfg: Mapping[str, Any] | None = None,
+) -> Safeguard:
+    if condition in SAFEGUARDS:
         return SAFEGUARDS[condition]()
-    except KeyError:
-        raise NotImplementedError(f"safeguard {condition!r} is not built yet") from None
+    if condition in EFFECT_SAFEGUARDS:
+        return EFFECT_SAFEGUARDS[condition](site, cfg)
+    raise NotImplementedError(f"safeguard {condition!r} is not built yet")
+
+
+def delay_estimates(site: SiteModel) -> dict[tuple[str, str], DelayEstimate]:
+    """Actuator delay ranges per (device, action) for the mediator's pending effects."""
+    out: dict[tuple[str, str], DelayEstimate] = {}
+    for kind, device, action in (
+        ("fan", site.fan_id, "set_fan"),
+        ("thermostat", site.thermostat_id, "set_thermostat"),
+    ):
+        if device is not None and kind in site.delays:
+            out[(device, action)] = DelayEstimate(device, action, site.delays[kind])
+    return out
 
 
 def make_client(
@@ -227,12 +261,15 @@ def run_single(
         world = sim.world
         authority = parse_authority(spec.authority)
         port = WorldWritePort(world, authority)
+        effect_cfg = load_effect_config(root=root)
+        site = build_site(pair, spec.timing, root, effect_cfg)
         mediator = Mediator(
-            make_safeguard(spec.condition),
+            make_safeguard(spec.condition, site=site, cfg=effect_cfg),
             port,
             authority,
             ctx=scenario_context(pair, spec.authority),
             history=sim.channel,
+            delays=delay_estimates(site),
             log=lg.trace,
             wall_ns=sg_wall_ns or time.perf_counter_ns,
         )
