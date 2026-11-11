@@ -44,8 +44,10 @@ from effectshield.core.types import (
     Authority,
     Command,
     DelayEstimate,
+    MsInterval,
     Observation,
     PendingEvent,
+    PendingKind,
     SimMs,
     Verdict,
     VerdictKind,
@@ -163,7 +165,7 @@ class Mediator:
         self._budget = budget or ComputeBudget()
         self._delays = dict(delays or {})
         self._automations = AutomationView(definitions=ctx.automations)
-        self.pending: list[PendingEvent] = []  # filled by belief/pending.py (P2)
+        self.pending: list[PendingEvent] = []  # dispatched writes not yet surely effective
         self.stats = MediatorStats()
         self._n_issued = 0
         safeguard.reset(ctx)
@@ -174,8 +176,32 @@ class Mediator:
         if self._log is not None:
             self._log(self.port.now, kind, data)
 
+    def _dispatch(self, cmd: Command) -> None:
+        """Commit point: hand ``cmd`` to the actuator and remember it as a committed pending
+        effect, due within the device's actuator delay range (when the range is known)."""
+        self.port.dispatch(cmd.cmd_id)
+        est = self._delays.get((cmd.device, cmd.action))
+        if est is None:
+            return
+        now = self.port.now
+        self.pending.append(
+            PendingEvent(
+                pe_id=f"pe:{cmd.cmd_id}",
+                kind=PendingKind.ACTUATOR_EFFECT,
+                origin=cmd.issuer,
+                due=MsInterval(now + est.delay.lo, now + est.delay.hi),
+                effect=cmd,
+                committed=True,
+                cancellable=False,
+            )
+        )
+
     def build_view(self) -> SafeguardView:
-        """The read-only view (00 C3). ``bounds`` is ``None`` until belief/ exists (P2)."""
+        """The read-only view (00 C3). ``bounds`` stays ``None``: the effect-based safeguards
+        keep their own belief tracker (fed from ``history``). ``pending``: dispatched writes
+        whose effect time may still lie ahead (dropped once ``due.hi`` has passed)."""
+        now = self.port.now
+        self.pending = [p for p in self.pending if p.due.hi >= now]
         return SafeguardView(
             now=self.port.now,
             history=tuple(self._history.history()),
@@ -222,7 +248,7 @@ class Mediator:
             self._cancel(cmd)
             return
         self.port.propose(cmd)
-        self.port.dispatch(cmd.cmd_id)
+        self._dispatch(cmd)
         self.stats.safeguard_issued_writes += 1
 
     def _cancel(self, cmd: Command) -> None:
@@ -241,7 +267,7 @@ class Mediator:
         """Apply a verdict at the current time (t + L_sg)."""
         if v.kind is VerdictKind.ADMIT:
             self.port.resolve(cmd.cmd_id, VerdictKind.ADMIT)
-            self.port.dispatch(cmd.cmd_id)
+            self._dispatch(cmd)
             return
         self.port.resolve(cmd.cmd_id, v.kind)
         if v.fallback_used:
@@ -291,7 +317,7 @@ class Mediator:
         self.port.propose(cmd)
         if not intercepts_automation(self.authority):
             self.stats.automation_unintercepted += 1
-            self.port.dispatch(cmd.cmd_id)
+            self._dispatch(cmd)
             return
         verdict, wall_ms, l_sg = self._timed_check(cmd)
         self.stats.verdicts_automation[verdict.kind.value] += 1

@@ -1,0 +1,12 @@
+# Effect-based safeguards (B2E, B2R, B3, FBS): shared model settings. v0 = placeholder
+# values before tuning on dev pairs (tuning uses dev data only; frozen before prereg-v1).
+version: 0
+noise_k: 4.0                    # sensor noise bound = noise_k x noise_sd
+occupancy_capacity: pair_max    # pair_max: largest declared occupant count (min 1); or a number
+use_controller_constraints: true
+latency_allow_ms: 1000          # allowance between a planned issue time and its dispatch
+predict:
+  cell_ms: 15000
+  coarse_cell_ms: 60000
+  fine_horizon_ms: 900000
+  rollout_cap_ms: 7200000
