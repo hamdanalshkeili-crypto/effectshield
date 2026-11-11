@@ -45,3 +45,6 @@ Format: date | who decided | what | why | source
 | 2026-10-10 | Default (no reply from Hamdan) | Q44: report the true multi-step count if < 12 | Default | same |
 | 2026-10-10 | Default | Gate settings: concurrency 1, up to 2 reruns for infrastructure failures | Default; Hussain's Q38 rubric approval still open | same |
 | 2026-10-10 | (fact, logged by agent) | Schedule slip: 8-9 Oct lost because the agent session was not running; physics v1 and defaults applied 10 Oct; frozen pairs written from 10 Oct; split-v1 not yet tagged | Transparency | Session state; reported to group 10/10 20:58 |
+| 2026-11-11 | (fact, logged by agent) | Second schedule slip: no work between 10 Oct and 11 Nov (session not running). Gate (16 Oct), frozen pairs, model access, B2E/B2R/B3/FBS and all runs not done | Transparency | Session state; git log |
+| 2026-11-11 | Hamdan | New rules: (1) no WhatsApp for this project; (2) all work is carried in this session with Hamdan. Earlier "send to the group without approval" and "PDF to the group" rules are void | Hamdan's instruction | Hamdan in session |
+| 2026-11-11 | Hamdan | Fresh review of the whole plan (incl. novelty for a PhD course project) before moving to implementation | Earlier plan was made with an older model | Hamdan in session |
