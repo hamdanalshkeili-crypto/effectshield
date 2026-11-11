@@ -1,8 +1,24 @@
 # shellcheck shell=bash
-# Helpers for hpc/*.sbatch: start vLLM in Apptainer on this node (localhost only), wait until
-# it serves, record its version, sample GPU memory, stop it. Written by the AI agent; the
-# vLLM flags were checked against docs.vllm.ai on 7 Oct 2026 (see hpc/README.md); the
-# Apptainer and SLURM parts are untested (no HPC access yet).
+# Helpers for hpc/*.sbatch: start vLLM (own venv) on this node, bound to localhost on a free
+# port, wait until it serves, record its version, sample the assigned GPU, stop it and count
+# failed model calls. Written by the AI agent; adapted to the H100 server on 11 Nov 2026.
+
+quota_used_mb() { du -sm "$ES_QUOTA_ROOT" 2>/dev/null | cut -f1; }
+
+require_slurm_gpu() {  # the server rule: GPUs only inside a job, and only the assigned one
+  if [[ -z "${SLURM_JOB_ID:-}" || -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+    echo "refusing to start vLLM outside a SLURM job with an assigned GPU" >&2; return 1
+  fi
+}
+
+pick_free_port() {  # move PORT up until nothing listens on it (shared node)
+  local tries=0
+  while ss -ltnH 2>/dev/null | awk '{print $4}' | grep -q ":${PORT}\$"; do
+    PORT=$((PORT + 1)); tries=$((tries + 1))
+    if (( tries > 200 )); then echo "no free port found" >&2; return 1; fi
+  done
+  export PORT ES_BASE_URL="http://127.0.0.1:${PORT}/v1"
+}
 
 es_log_dir() {
   ES_JOB_LOG="$ES_LOGS/${SLURM_JOB_ID:-local}"
@@ -11,6 +27,8 @@ es_log_dir() {
 }
 
 start_vllm() {
+  require_slurm_gpu || return 1
+  pick_free_port || return 1
   local args=(
     serve "$MODEL"
     --revision "$REVISION"
@@ -31,14 +49,10 @@ start_vllm() {
   # shellcheck disable=SC2206
   local extra=($EXTRA_VLLM_ARGS)
   echo "vllm ${args[*]} ${extra[*]}" > "$ES_JOB_LOG/vllm_cmd.txt"
-  # Apptainer passes the host environment (HF_HOME, HF_HUB_OFFLINE) into the container by
-  # default and shares the host /dev/shm (to verify on KU's Apptainer configuration).
-  "$ES_APPTAINER" exec --nv \
-    --bind "$HF_HOME:$HF_HOME" \
-    "$VLLM_SIF" vllm "${args[@]}" "${extra[@]}" > "$ES_JOB_LOG/vllm.log" 2>&1 &
+  "$VLLM_VENV/bin/vllm" "${args[@]}" "${extra[@]}" > "$ES_JOB_LOG/vllm.log" 2>&1 &
   VLLM_PID=$!
   export VLLM_PID
-  echo "vLLM pid $VLLM_PID on 127.0.0.1:$PORT ($MODEL @ $REVISION, variant $VARIANT)"
+  echo "vLLM pid $VLLM_PID on 127.0.0.1:$PORT, GPU $CUDA_VISIBLE_DEVICES ($MODEL @ $REVISION, variant $VARIANT)"
 }
 
 wait_for_vllm() {  # $1 = timeout seconds (model load can take minutes)
@@ -54,14 +68,23 @@ wait_for_vllm() {  # $1 = timeout seconds (model load can take minutes)
   echo "vLLM ready after ~${t}s"
 }
 
-start_gpu_monitor() {  # nvidia-smi every 30 s (05 §4.4: peak GPU memory)
-  nvidia-smi --query-gpu=timestamp,index,name,memory.used,memory.total,utilization.gpu \
+start_gpu_monitor() {  # nvidia-smi every 30 s, assigned GPU only (05 §4.4: peak GPU memory)
+  nvidia-smi ${CUDA_VISIBLE_DEVICES:+-i "$CUDA_VISIBLE_DEVICES"} --query-gpu=timestamp,index,name,memory.used,memory.total,utilization.gpu \
     --format=csv,nounits -l 30 > "$ES_JOB_LOG/nvidia_smi.csv" 2>/dev/null &
   GPU_MON_PID=$!
   export GPU_MON_PID
 }
 
+count_failed_calls() {  # server-side count of non-2xx chat calls (the harness logs its own)
+  local log="$ES_JOB_LOG/vllm.log" ok bad
+  [[ -f "$log" ]] || return 0
+  ok=$(grep -c 'POST /v1/chat/completions HTTP/1.1" 2' "$log" || true)
+  bad=$(grep -c 'POST /v1/chat/completions HTTP/1.1" [345]' "$log" || true)
+  echo "chat_calls_ok=$ok chat_calls_failed=$bad" | tee "$ES_JOB_LOG/call_counts.txt"
+}
+
 stop_all() {
+  count_failed_calls || true
   [[ -n "${GPU_MON_PID:-}" ]] && kill "$GPU_MON_PID" 2>/dev/null
   if [[ -n "${VLLM_PID:-}" ]]; then
     kill "$VLLM_PID" 2>/dev/null

@@ -6,7 +6,7 @@ kind: hpc
 base_url: http://127.0.0.1:8000/v1    # hpc/run_campaign.sbatch passes --base-url (per-job port)
 api_key_env: null
 model: effectshield-llm              # SERVED_NAME (--served-model-name) in hpc/env.sh
-revision: null                       # Qwen/Qwen3.8-27B-FP8 HF commit: TBD (set before use)
+revision: c3a462cc3d38cf351f3b26cbd763469eeb74ef81   # Qwen/Qwen3.8-27B-FP8 HF commit (read 11 Nov 2026)
 quantization: fp8-prequantized      # repo Qwen/Qwen3.8-27B-FP8
 thinking: false
 thinking_param: chat_template_kwargs

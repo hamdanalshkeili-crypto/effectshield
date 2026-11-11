@@ -2,16 +2,16 @@
 # Serve the pinned model with vLLM's OpenAI-compatible server on one GPU node (localhost
 # only), for interactive checks from the same node (e.g. `srun --jobid=<id> --overlap` then
 # `curl 127.0.0.1:$PORT/v1/models`). Campaigns use hpc/run_campaign.sbatch instead.
-# Partition/account/GPU names are PLACEHOLDERS until Q15: override on the command line, e.g.
-#   sbatch -p <partition> -A <account> --gres=gpu:<type>:1 hpc/serve_vllm.sbatch
+# H100 server: 1 h is enough for a smoke test; use `-p gpu-debug --qos=gpu-debug` if preferred.
 #SBATCH --job-name=es-serve
-#SBATCH --partition=PARTITION_TBD
-#SBATCH --account=ACCOUNT_TBD
+#SBATCH --partition=gpu-student
+#SBATCH --qos=gpu-student
+#SBATCH --account=teaching
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
-#SBATCH --time=04:00:00
+#SBATCH --time=01:00:00
 #SBATCH --output=hpc_logs/es-serve-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"

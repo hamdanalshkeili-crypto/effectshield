@@ -11,3 +11,4 @@ __pycache__/
 dist/
 build/
 /hpc_logs/
+/plan/status/_print.html

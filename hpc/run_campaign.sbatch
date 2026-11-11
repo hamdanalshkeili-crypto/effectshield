@@ -1,24 +1,24 @@
 #!/bin/bash
-# One job = one GPU node: start vLLM (Apptainer, localhost only), wait until it serves, then
+# One job = one GPU node: start vLLM (own venv, localhost only), wait until it serves, then
 # run a campaign (MODE=campaign, default) or the latency pilot (MODE=pilot) against it on the
 # same node (01 §10), so network latency is not part of L_llm and the endpoint is never
 # exposed. Resumable: resubmitting the same job continues the campaign.
 #
-#   sbatch -p <partition> -A <account> --gres=gpu:<type>:1 \
-#     --export=ALL,CAMPAIGN=configs/campaigns/dev_b0_gate.yaml,CONCURRENCY=1 \
+#   sbatch --export=ALL,CAMPAIGN=configs/campaigns/dev_b0_gate.yaml,CONCURRENCY=1 \
 #     hpc/run_campaign.sbatch
 #   sbatch ... --export=ALL,MODE=pilot,VARIANT=fp8,PILOT_CONCURRENCY=1,4,8 hpc/run_campaign.sbatch
 #
-# Partition/account/GPU names are PLACEHOLDERS until Q15; resources are 01 §10 starting values
-# (to verify: time limit, memory, CPUs per GPU on KU HPC).
+# H100 server: gpu-student allows 6 h and at most 2 jobs for user1 across ALL sessions, so
+# every submit is announced to the phd-driver session first. Check with `sbatch --test-only`.
 #SBATCH --job-name=es-campaign
-#SBATCH --partition=PARTITION_TBD
-#SBATCH --account=ACCOUNT_TBD
+#SBATCH --partition=gpu-student
+#SBATCH --qos=gpu-student
+#SBATCH --account=teaching
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
-#SBATCH --time=08:00:00
+#SBATCH --time=06:00:00
 #SBATCH --output=hpc_logs/es-campaign-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
@@ -36,7 +36,7 @@ trap stop_all EXIT
 
 { echo "job ${SLURM_JOB_ID:-local} on $(hostname) $(date -Is)"; git -C "$ES_REPO" rev-parse HEAD
   echo "MODE=$MODE VARIANT=$VARIANT MODEL=$MODEL REVISION=$REVISION TP=$TP_SIZE"
-  echo "TOOL_PARSER=$TOOL_PARSER REASONING_PARSER=$REASONING_PARSER IMAGE=$VLLM_IMAGE_TAG"
+  echo "TOOL_PARSER=$TOOL_PARSER REASONING_PARSER=$REASONING_PARSER VLLM=$VLLM_VERSION GPU=${CUDA_VISIBLE_DEVICES:-none}"
   nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || true
 } > "$ES_JOB_LOG/job_info.txt"
 
