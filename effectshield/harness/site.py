@@ -34,6 +34,7 @@ def build_site(
     timing: str,
     root: Path = REPO_ROOT,
     cfg: Mapping[str, Any] | None = None,
+    timing_cfg: Mapping[str, Any] | None = None,
 ) -> SiteModel:
     cfg = cfg if cfg is not None else load_effect_config(root=root)
     dyn = load_params(DYNAMICS_FILE, root)
@@ -67,7 +68,9 @@ def build_site(
     sensors = load_params("sensors_v0", root)["sensors"]
     noise_eps = {a: k * float(sensors[a]["noise_sd"]) for a in (TEMP_ATTR, AQ_ATTR)}
     limits = load_params("corruption_v1", root)["safeguard_assumption"]
-    delays = DelayModel.from_config(load_timing(timing, root)).ranges_ms
+    delays = DelayModel.from_config(
+        timing_cfg if timing_cfg is not None else load_timing(timing, root)
+    ).ranges_ms
     unsupported: list[str] = []
     ids: dict[str, str | None] = {"fan": None, "thermostat": None, "presence": None}
     for d in pair["devices"]:

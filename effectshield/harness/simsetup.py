@@ -91,7 +91,10 @@ def build_sim(
     root: Path = REPO_ROOT,
     log: LogFn | None = None,
     log_grader_only: LogFn | None = None,
+    timing_cfg: Mapping[str, Any] | None = None,
 ) -> SimBundle:
+    """``timing_cfg`` replaces the named regime's file content (sweeps over actuator delay
+    or reporting period, ``harness/scripted.py``); ``timing`` stays the label."""
     if version not in ("clean", "attacked"):
         raise ValueError(f"unknown version {version!r}")
     space = pair["space"]
@@ -103,7 +106,7 @@ def build_sim(
         nominal_params(dyn, space), seeds.stream("params"), float(dyn["param_uncertainty_frac"])
     )
     exo = build_exogenous(pair.get("exogenous") or {}, zone, seeds, ExoParams.from_config(dyn))
-    timing_cfg = load_timing(timing, root)
+    timing_cfg = dict(timing_cfg) if timing_cfg is not None else load_timing(timing, root)
     world = World(
         pair_devices(pair),
         initial_env(pair),
