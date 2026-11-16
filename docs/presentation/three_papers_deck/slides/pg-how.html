@@ -1,15 +1,16 @@
 <section id="pg-how">
 <p class="eyebrow">PROBGUARD · HOW IT WORKS</p>
-<h2>Learn the agent’s habits from past runs, then read off the odds at every step</h2>
+<h2>Learn habits, then read the odds</h2>
 <div class="flow">
-<div class="card"><p class="k">1 · SIMPLIFY</p><h3>A few yes/no facts</h3><p class="t">An expert picks the facts that matter: stove on? agent in kitchen? more than ten minutes?</p></div>
+<div class="node"><x-icon name="Database"></x-icon><p>Past runs</p></div>
 <p class="arrow">→</p>
-<div class="card"><p class="k">2 · LEARN</p><h3>Count what follows what</h3><p class="t">Run the agent many times and count how often each situation leads to each next one.</p></div>
+<div class="node"><x-icon name="Chart"></x-icon><p>What usually follows what</p></div>
 <p class="arrow">→</p>
-<div class="card blue"><p class="k">3 · PREDICT</p><h3>Chance of staying safe</h3><p class="t">From the current situation, compute the probability that the run never reaches an unsafe one.</p></div>
+<div class="node key"><x-icon name="Activity"></x-icon><p>Chance of staying safe</p><p class="s">0.86</p></div>
 <p class="arrow">→</p>
-<div class="card dk"><p class="k">4 · INTERVENE</p><h3 class="t">Below the threshold</h3><p class="t">Either stop the agent, or send it a warning and let it reconsider.</p></div>
+<div class="node hot"><x-icon name="Warning"></x-icon><p>Warn or stop</p><p class="s">below 0.90</p></div>
 </div>
-<p class="note">Example from the paper: the estimate of staying safe falls to 0.86, the threshold is 0.9, so the monitor steps in. A stricter threshold is safer and interrupts more.</p>
+<div class="spacer"></div>
+<p class="hl">Like a weather forecast for the agent’s next steps.</p>
 <aside>Technical names. Step 1 is predicate abstraction: concrete states become vectors of Boolean predicates. Step 2 learns a discrete-time Markov chain from execution traces with Laplace smoothing; impossible transitions are excluded. Step 3 is probabilistic model checking with the PRISM tool on the property 'always not unsafe'; results are cached so the lookup takes milliseconds. Step 4 has two modes: stop halts the agent; reflect appends a structured risk alert to the agent's prompt and is advisory only. The statistical statement is a PAC guarantee: with enough traces the estimate is within epsilon of the truth with probability at least one minus delta. The weather-forecast analogy works well: on days that looked like today, how often did it rain?</aside>
 </section>

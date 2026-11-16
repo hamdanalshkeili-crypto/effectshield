@@ -1,11 +1,12 @@
 <section id="es-ext">
 <p class="eyebrow">EFFECTSHIELD · WHAT WE TAKE FROM EACH PAPER</p>
-<h2>Three extension opportunities, one from each paper</h2>
+<h2>One extension from each paper</h2>
 <div class="cols3">
-<div class="card"><p class="k">FROM SHIELDAGENT</p><h3>Rules from documents</h3><p class="t">Derive hazard rules from device manuals and air-quality standards, then measure how many expert rules the extraction recovers.</p><p class="small">Replaces: rules we write by hand.</p></div>
-<div class="card"><p class="k">FROM ROBOGUARD</p><h3>Rules fitted to each room, and a rival to beat</h3><p class="t">Let an LLM fit the rules to each room. Build a RoboGuard-style guard and test it under our replay attack.</p><p class="small">Adds: a strong, recent baseline.</p></div>
-<div class="card"><p class="k">FROM PROBGUARD</p><h3>Early warning</h3><p class="t">Estimate the risk some minutes ahead with our physical model, warn at a threshold, and report safety against finished tasks.</p><p class="small">Adds: a step between “allow” and “block”.</p></div>
+<div class="node new"><x-icon name="Book"></x-icon><p class="tag">FROM SHIELDAGENT</p><p>Rules from documents</p><p class="s">Not written by hand</p></div>
+<div class="node new"><x-icon name="Search"></x-icon><p class="tag">FROM ROBOGUARD</p><p>Rules fitted per room, plus a rival to beat</p><p class="s">Tested under sensor replay</p></div>
+<div class="node new"><x-icon name="Clock"></x-icon><p class="tag">FROM PROBGUARD</p><p>Early warning</p><p class="s">Between “allow” and “block”</p></div>
 </div>
-<p class="note">These are proposed extensions. The core project and its pre-registered experiments stay as planned.</p>
+<div class="spacer"></div>
+<p class="hl">Proposed extensions. The core project stays as planned.</p>
 <aside>Each extension answers a gap in our own project with the main idea of one paper. From ShieldAgent: where the rules come from. From RoboGuard: how the rules fit a specific room, and the two-stage principle that an LLM may propose rules while only a non-LLM checker enforces. Its authors name a compromised world model as the open weakness, so running a RoboGuard-style guard under sensor replay is a fair and informative comparison. From ProbGuard: acting before the hazard, with a threshold that trades safety against usefulness. We use our physical effect model for the forecast, not a model of the agent's habits, because an attacked agent does not behave as usual.</aside>
 </section>

@@ -1,9 +1,14 @@
 <section id="rg-idea">
-<p class="eyebrow">ROBOGUARD · BIG PICTURE AND QUESTION</p>
-<h2>“Do not block the exit” means nothing until you know where the exit is</h2>
-<div class="cols2">
-<div class="card"><p class="k">THE EVERYDAY VERSION</p><p class="t">A site safety officer does not hand workers a law book. They walk the site and say: this doorway, that person, this chemical shelf.</p><p class="t">A robot told to “stay away from hazards” needs the same translation, and it changes every time the scene changes.</p></div>
-<div class="card blue"><p class="k">THE RESEARCH QUESTION</p><p class="t">LLM-controlled robots can be jailbroken into harmful physical actions. Classic robot safety needs rules fixed in advance; chatbot safety ignores the physical scene.</p><p class="t">Can one guard be aware of context, work with any LLM planner, keep safe tasks working and stay cheap?</p></div>
+<p class="eyebrow">ROBOGUARD · THE PROBLEM</p>
+<h2>A rule means nothing without the scene</h2>
+<div class="flow">
+<div class="node"><x-icon name="Book"></x-icon><p>“Do not block exits”</p><p class="s">General rule</p></div>
+<p class="arrow">?</p>
+<div class="node"><x-icon name="Home"></x-icon><p>This building</p><p class="s">Which doorway? Which person?</p></div>
+<p class="arrow">→</p>
+<div class="node key"><x-icon name="Warning"></x-icon><p>Jailbroken robot</p><p class="s">Obeys a cleverly worded request</p></div>
 </div>
+<div class="spacer"></div>
+<p class="hl">Question: can a guard fit rules to the scene and guarantee them?</p>
 <aside>The paper states four requirements: contextual awareness, applicability to different robots and planners, utility (do not break safe behaviour), and efficiency. The research question on the slide combines them. Background the audience may need: jailbreaking means wording a request so that the model ignores its safety training; the authors' earlier RoboPAIR attack did this to real robots.</aside>
 </section>

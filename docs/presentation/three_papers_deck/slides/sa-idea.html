@@ -1,9 +1,14 @@
 <section id="sa-idea">
-<p class="eyebrow">SHIELDAGENT · BIG PICTURE AND QUESTION</p>
-<h2>The rules exist. They are buried in documents nobody can check by hand.</h2>
-<div class="cols2">
-<div class="card"><p class="k">THE EVERYDAY VERSION</p><p class="t">A company has a 200-page handbook. A new employee cannot recite it, so a compliance officer turns it into a checklist and watches the work against that list.</p><p class="t">For agents, the “handbook” is the EU AI Act, a platform’s terms of use, or GitLab’s policy pages.</p></div>
-<div class="card blue"><p class="k">THE RESEARCH QUESTION</p><p class="t">Earlier guardrails judge the text an LLM writes. An agent produces a sequence of actions in a changing environment.</p><p class="t">Can a guard extract verifiable rules from policy documents and use them to judge an agent’s actions, accurately and at reasonable cost?</p></div>
+<p class="eyebrow">SHIELDAGENT · THE PROBLEM</p>
+<h2>The rules are buried in documents</h2>
+<div class="flow">
+<div class="node"><x-icon name="Book"></x-icon><p>200-page policy</p><p class="s">EU AI Act, site terms</p></div>
+<p class="arrow">?</p>
+<div class="node"><x-icon name="Chat"></x-icon><p>Agent action</p><p class="s">“Delete this branch”</p></div>
+<p class="arrow">→</p>
+<div class="node key"><x-icon name="Warning"></x-icon><p>Allowed?</p><p class="s">Nobody can check by hand</p></div>
 </div>
+<div class="spacer"></div>
+<p class="hl">Question: can a guard read the policy and judge every action?</p>
 <aside>Problem statement in the authors' framing: existing guardrails were built for LLM outputs, not for action sequences, and the policies agents must follow live in long natural-language documents. The research question on the right is my wording of their goal; the paper states it as building the first guardrail agent that enforces explicit safety policy compliance through logical reasoning.</aside>
 </section>

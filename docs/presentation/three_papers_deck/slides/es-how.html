@@ -1,15 +1,17 @@
 <section id="es-how">
 <p class="eyebrow">EFFECTSHIELD · BEFORE THE EXTENSIONS</p>
-<h2>Today: a guard that predicts the physical effect of each command</h2>
-<div class="cols3">
-<div class="card"><x-icon name="Activity"></x-icon><h3>Predict the effect</h3><p class="t">Before a command reaches a device, a small physical model of the room predicts temperature and air quality.</p></div>
-<div class="card"><x-icon name="Tool"></x-icon><h3>Keep a way back</h3><p class="t">Stronger versions recover when a hazard is forming, or admit a command only if a checked recovery plan exists.</p></div>
-<div class="card"><x-icon name="Clock"></x-icon><h3>Ask how old the evidence is</h3><p class="t">One version refuses to act on sensor readings that are not fresh enough.</p></div>
+<h2>Today: predict the effect of each command</h2>
+<div class="flow">
+<div class="node"><x-icon name="Chat"></x-icon><p>Agent</p><p class="s">command</p></div>
+<p class="arrow">→</p>
+<div class="node hot"><x-icon name="Activity"></x-icon><p>EffectShield</p><p class="s">What will this do to the room? Is the data fresh?</p></div>
+<p class="arrow">→</p>
+<div class="node"><x-icon name="Settings"></x-icon><p>Devices</p><p class="s">AC · fan</p></div>
 </div>
 <div class="spacer"></div>
 <div class="cols2">
-<div class="card blue"><p class="k">WHAT EXISTS</p><p class="t">A simulator, twelve fixed attack scenarios, four guard designs compared against no guard and a rules-only guard.</p></div>
-<div class="card blue"><p class="k">WHAT DOES NOT EXIST YET</p><p class="t">Results with a real LLM agent. Those runs come next, so we show no numbers today.</p></div>
+<div class="node"><p>Built</p><p class="s">Simulator · 12 attack scenarios · 4 guard designs</p></div>
+<div class="node key"><p>Not yet</p><p class="s">Results with a real LLM. No numbers today.</p></div>
 </div>
 <aside>Our ladder of conditions, for questions: B0 no guard; B1 fixed rules; B2E one-step effect prediction; B2R effect prediction plus recovery at regular rechecks; B3 admit only if a verified plan back to safety exists; FBS adds a freshness bound on the evidence. Scope: three device types (thermostat, fan, presence sensor), one attack (sensor freeze and replay), four hazards (too hot, too cold, pollutant high, pollutant acute), each defined over a duration. Honest status: the safeguards are built and tested on synthetic scenarios; the experiments with a language model on the GPU server have not run. Hand-written parts today: the hazard rules and the room model.</aside>
 </section>

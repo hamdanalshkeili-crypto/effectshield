@@ -1,14 +1,14 @@
 <section id="analogy">
 <p class="eyebrow">THE BIG PICTURE</p>
-<h2>Think of the agent as a brilliant new employee who can be talked into anything</h2>
-<p class="lead">You would not give that employee the keys without a supervisor. All three papers build the supervisor: a checker that sits between the agent and the world.</p>
-<div class="spacer"></div>
+<h2>Every agent needs a supervisor</h2>
 <div class="flow">
-<div class="card blue"><p class="k">THE AGENT</p><h3>Proposes an action</h3><p class="t">“Go to the doorway.” “Delete the branch.” “Turn on the stove.”</p></div>
+<div class="node"><x-icon name="Chat"></x-icon><p>Agent</p><p class="s">proposes an action</p></div>
 <p class="arrow">→</p>
-<div class="card dk"><p class="k">THE GUARD</p><h3 class="t">Checks it first</h3><p class="t">Allow, block, replace or warn.</p></div>
+<div class="node hot"><x-icon name="Trust"></x-icon><p>Guard</p><p class="s">allow · block · warn</p></div>
 <p class="arrow">→</p>
-<div class="card blue"><p class="k">THE WORLD</p><h3>Only sees approved actions</h3><p class="t">A website, a robot, a home, a car.</p></div>
+<div class="node"><x-icon name="Globe"></x-icon><p>World</p><p class="s">sees approved actions only</p></div>
 </div>
+<div class="spacer"></div>
+<p class="hl">The agent: a brilliant new employee who believes anything.</p>
 <aside>The analogy for the whole talk. The agent is talented but naive: it follows instructions well, including bad ones. Nobody tries to make the employee perfect; companies add supervision. Technically this is called a guardrail, a shield or a runtime monitor. The three papers agree on this architecture and differ in what the supervisor knows and when it acts.</aside>
 </section>

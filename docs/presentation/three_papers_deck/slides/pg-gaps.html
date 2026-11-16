@@ -1,19 +1,14 @@
 <section id="pg-gaps">
-<p class="eyebrow">PROBGUARD · GAPS AND OPPORTUNITIES</p>
-<h2>It forecasts from habits of a well-meaning agent that sees the true state</h2>
-<div class="cols2">
-<div class="card"><p class="k">GAPS</p><ul class="list">
-<li>Habits are learned from normal runs. An attacked agent does not follow its habits.</li>
-<li>It assumes the observed state is the real one. A frozen sensor would freeze the forecast.</li>
-<li>Time is a yes/no fact (“more than ten minutes”), not physics.</li>
-<li>The authors note it may miss delayed effects, and that the bound does not cover a poor choice of facts.</li>
-<li>The warning mode is advice the agent may ignore.</li>
-</ul></div>
-<div class="card blue"><p class="k">OPPORTUNITIES FOR US</p><ul class="list">
-<li>Add an early-warning layer to EffectShield: a risk estimate with a threshold, before our hard block.</li>
-<li>Forecast with our physical model of the room in place of learned habits, so it still holds under attack.</li>
-<li>Report results their way: unsafe runs against completed tasks, for each threshold.</li>
-</ul></div>
+<p class="eyebrow">PROBGUARD · GAPS → OUR OPPORTUNITY</p>
+<h2>Forecasts from habits, not physics</h2>
+<div class="opp">
+<div class="gap">
+<div class="gapitem"><x-icon name="Users"></x-icon><p>Learns from normal runs only</p></div>
+<div class="gapitem"><x-icon name="Search"></x-icon><p>Trusts the observed state</p></div>
+<div class="gapitem"><x-icon name="Database"></x-icon><p>Guarantee needs 530+ runs; used 30</p></div>
+</div>
+<p class="arrow">→</p>
+<div class="node hot"><x-icon name="Lightbulb"></x-icon><p class="tag">OPPORTUNITY</p><p>Early warning driven by our physics model</p><p class="s">Still holds when the agent is attacked</p></div>
 </div>
 <aside>The first two gaps are our reading; the fourth is from the authors' threats to validity: the Markov assumption with a coarse abstraction may miss delayed effects or history-dependent behaviour, the PAC bound does not cover a misspecified abstraction, and the model is learned offline and not updated at runtime. Their future work: online updates, automatic discovery of predicates, natural language to specification. The opportunity for us is the idea, not the model: forecasting risk ahead of time fits a room that heats slowly, and we already have a physical effect model that does not depend on how the agent usually behaves.</aside>
 </section>

@@ -1,14 +1,26 @@
 <section id="es-after">
 <p class="eyebrow">EFFECTSHIELD · BEFORE AND AFTER</p>
-<h2>The core stays. The extensions fill in what was manual or missing.</h2>
-<div class="grid5">
-<p class="h"> </p><p class="h">Before</p><p class="h">After the extensions</p><p class="h">Idea from</p>
-<p class="r">Where rules come from</p><p>Written by us, by hand</p><p>Extracted from manuals and standards, checked against expert rules</p><p>ShieldAgent</p>
-<p class="r">Fit to each room</p><p>Set by hand per scenario</p><p>Proposed by an LLM, enforced only by a non-LLM checker</p><p>RoboGuard</p>
-<p class="r">When the guard acts</p><p>Allow, block or recover at the moment of the command</p><p>Also warns early when predicted risk passes a threshold</p><p>ProbGuard</p>
-<p class="r">Compared against</p><p>No guard and a rules-only guard</p><p>Also a RoboGuard-style guard under sensor replay</p><p>RoboGuard</p>
-<p class="r">How results are shown</p><p>Hazard violations per guard</p><p>Also safety against completed tasks for each threshold</p><p>ProbGuard</p>
-<p class="us">Unchanged core</p><p class="us">Predicting physical effects</p><p class="us">when sensor data may be stale or replayed</p><p class="us">Our contribution</p>
+<h2>The core stays. Three parts are added.</h2>
+<div class="flow">
+<p class="rowlab">Before</p>
+<div class="node"><p>Hand-written rules</p></div>
+<p class="arrow">→</p>
+<div class="node hot"><p>Effect check</p><p class="s">stale sensors</p></div>
+<p class="arrow">→</p>
+<div class="node"><p>Allow or block</p></div>
 </div>
+<div class="spacer"></div>
+<div class="flow">
+<p class="rowlab">After</p>
+<div class="node new"><p>Rules from documents</p><p class="tag">SHIELDAGENT</p></div>
+<p class="arrow">→</p>
+<div class="node new"><p>Fitted to each room</p><p class="tag">ROBOGUARD</p></div>
+<p class="arrow">→</p>
+<div class="node hot"><p>Effect check</p><p class="tag">OURS</p></div>
+<p class="arrow">→</p>
+<div class="node new"><p>Early warning</p><p class="tag">PROBGUARD</p></div>
+</div>
+<div class="spacer"></div>
+<p class="hl">Rules → place → time, built around our effect check.</p>
 <aside>The closing argument for the project. Read the table top to bottom: rules, place, time, the same three questions as the big picture, now answered inside our own system. The last row is what none of the three papers does and what stays ours: checking the physical effect of commands when the picture of the world cannot be trusted. Be explicit that the right-hand column is planned work; we have no experimental results yet for either column.</aside>
 </section>
