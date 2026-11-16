@@ -1,15 +1,27 @@
 <section id="rg-gaps">
-<p class="eyebrow">ROBOGUARD · GAPS → OUR OPPORTUNITY</p>
-<h2>Safe for the map, not for the world</h2>
-<div class="opp">
-<div class="gap">
-<div class="gapitem"><x-icon name="Warning"></x-icon><p>“Requires an accurate world model”</p></div>
-<div class="gapitem"><x-icon name="Chat"></x-icon><p>Attacks change words, never sensors</p></div>
-<div class="gapitem"><x-icon name="Clock"></x-icon><p>No physics over time</p></div>
+<p class="eyebrow">ROBOGUARD · GAPS</p>
+<h2>The guarantee is only as good as the map</h2>
+<div class="cols2">
+<div class="gapitem"><x-icon name="Search"></x-icon><div class="gtxt"><p>Needs an accurate map</p><p class="d">Stated by the authors</p></div></div>
+<div class="gapitem"><x-icon name="Activity"></x-icon><div class="gtxt"><p>No physics or timing</p><p class="d">Authors: logic may not fit when dynamics matter</p></div></div>
+<div class="gapitem"><x-icon name="Chat"></x-icon><div class="gtxt"><p>Every attack is a prompt</p><p class="d">None corrupts what the robot senses</p></div></div>
+<div class="gapitem"><x-icon name="Warning"></x-icon><div class="gtxt"><p>Stage 1 can be wrong</p><p class="d">Then the proof protects the wrong thing</p></div></div>
 </div>
-<p class="arrow">→</p>
-<div class="node hot"><x-icon name="Lightbulb"></x-icon><p class="tag">OPPORTUNITY</p><p>Test a RoboGuard-style guard under our sensor replay</p><p class="s">Its stated weak point is our threat</p></div>
-</div>
-<p class="foot">Quote: RoboGuard, limitations paragraph.</p>
-<aside>The three limitations the authors state: it needs an accurate world model and a severely compromised one would cause safety failures; scaling the trusted LLM to larger maps and rule sets is open; and linear temporal logic may not fit cases where system dynamics are critical to safety. The second bullet is our observation: even their strongest attacker can read the world model but never corrupts it. This is the cleanest link to EffectShield: we study exactly the case they set aside, where the picture of the world is stale and the harm comes from slow physical dynamics.</aside>
+<div class="spacer"></div>
+<p class="hl">Nobody has tested it when the robot’s picture of the world is false.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• RoboGuard's proof assumes the world model is right. That assumption is never attacked in the paper.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• The authors write that RoboGuard "requires an accurate world model" and that a badly compromised one would cause safety failures.</p>
+<p>• They also say temporal logic may not suit cases where system dynamics are critical to safety. Heat building up in a room is such a case.</p>
+<p>• Our observation: all their attacks go through the prompt. None corrupts perception.</p>
+<p>• And stage 1 is still an LLM: if it writes the wrong constraint, stage 2 faithfully enforces the wrong thing.</p>
+<p> </p>
+<p>▸ BE HONEST</p>
+<p>• First two points are the authors' own. Last two are our reading.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
 </section>

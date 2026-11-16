@@ -10,8 +10,22 @@
 </div>
 <div class="spacer"></div>
 <div class="cols2">
-<div class="node"><p>Built</p><p class="s">Simulator · 12 attack scenarios · 4 guard designs</p></div>
+<div class="node"><p>Built</p><p class="s">Simulator · 12 attack scenarios · the guards on the next slide</p></div>
 <div class="node key"><p>Not yet</p><p class="s">Results with a real LLM. No numbers today.</p></div>
 </div>
-<aside>Our ladder of conditions, for questions: B0 no guard; B1 fixed rules; B2E one-step effect prediction; B2R effect prediction plus recovery at regular rechecks; B3 admit only if a verified plan back to safety exists; FBS adds a freshness bound on the evidence. Scope: three device types (thermostat, fan, presence sensor), one attack (sensor freeze and replay), four hazards (too hot, too cold, pollutant high, pollutant acute), each defined over a duration. Honest status: the safeguards are built and tested on synthetic scenarios; the experiments with a language model on the GPU server have not run. Hand-written parts today: the hazard rules and the room model.</aside>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• EffectShield checks each command by predicting its physical effect and by asking how fresh the evidence is.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Every command from the agent passes through EffectShield before it reaches a device.</p>
+<p>• Two questions: what will this do to the room, and is the sensor data recent enough to trust?</p>
+<p>• Built so far: the room simulator, 12 frozen attack scenarios, and the guard designs on the next slide.</p>
+<p> </p>
+<p>▸ BE HONEST</p>
+<p>• We have no results with a real LLM yet. Evidence so far is from synthetic tests only.</p>
+<p>• We show no numbers today for that reason.</p>
+<p> </p>
+<p>▸ TIME: 1 minute</p>
+</aside>
 </section>

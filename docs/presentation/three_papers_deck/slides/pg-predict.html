@@ -1,0 +1,35 @@
+<section id="pg-predict">
+<p class="eyebrow">PROBGUARD · STEPS 3 AND 4</p>
+<h2>Below the threshold, step in</h2>
+<div class="flow">
+<div class="node"><x-icon name="Search"></x-icon><p>Current state</p><p class="s">Stove on, agent just left</p></div>
+<p class="arrow">→</p>
+<div class="node key"><p>Chance of staying safe: 0.86</p><p class="s">Threshold: 0.90</p></div>
+<p class="arrow">→</p>
+<div class="node hot"><x-icon name="Warning"></x-icon><p>Intervene</p><p class="s">0.86 is below 0.90</p></div>
+</div>
+<div class="spacer"></div>
+<div class="cols2">
+<div class="node"><p>Option A: stop</p><p class="s">End the run. Safest, loses the task.</p></div>
+<div class="node new"><p>Option B: warn</p><p class="s">Tell the agent the risk and let it rethink.</p></div>
+</div>
+<p class="foot">0.86 against 0.9 is the paper’s example. The paper calls option B “reflect”.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• At runtime the monitor compares one number, the chance of staying safe, with a threshold chosen by the designer.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• The paper's example: the chance of staying safe is 0.86, the threshold is 0.9, so the monitor intervenes.</p>
+<p>• Two ways to intervene.</p>
+<p>• Stop: end the run. Very safe, but the task is lost.</p>
+<p>• Warn (the paper says "reflect"): send the agent a message about the risk and let it choose a different path.</p>
+<p> </p>
+<p>▸ NOTE</p>
+<p>• The warning is advice. The agent may ignore it. We return to this in the gaps.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• Speed: 5 to 28 milliseconds when the answer is cached, about 430 milliseconds when not.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
+</section>

@@ -10,5 +10,23 @@
 <div class="spacer"></div>
 <p class="hl">Early warning cuts unsafe runs by two thirds. Safety costs finished tasks.</p>
 <p class="foot">Household agent, SafeAgentBench, threshold 0.9.</p>
-<aside>Household results on SafeAgentBench with a GPT-4o-mini agent. No monitor: 40.63% unsafe, 59.38% completed. Reflect at threshold 0.9: 14.07% unsafe, 47.74% completed; the paper reports this as a 65% relative reduction in unsafe runs while keeping about 80% of baseline completion. Stop at 0.9: 2.60% unsafe but only 10.42% completed. Stop at 0.3: 29.17% and 48.96%. Driving results on Baidu Apollo, which is not an LLM agent: 100% of violations detected; warning times from 0.01 s to 38.66 s depending on scenario and threshold; false alarms on safe traces 0% at threshold 0.3, 75% at 0.5 and 100% at 0.7. Overhead: about 100 ms in driving; 5 to 30 ms with caching for the household agent. The statistical guarantee needs between 530 and 100,000 recorded runs per task; the experiments used 30, as the authors state. Message: prediction works and is cheap, and the threshold is a real safety-versus-usefulness dial.</aside>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• Warning the agent early cuts unsafe runs by about two thirds and keeps most of the finished tasks.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• No monitor: 40.6% of runs end unsafe; 59.4% of tasks completed.</p>
+<p>• Warn mode: unsafe falls to 14.1%; completion 47.7%.</p>
+<p>• Stop mode: unsafe falls to 2.6%, but only 10.4% of tasks finish.</p>
+<p>• Read both bars together: safety is bought with unfinished tasks.</p>
+<p> </p>
+<p>▸ THE HEADLINE NUMBERS</p>
+<p>• Warn mode: 65% fewer unsafe runs, 80% of the original completion kept.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• All at threshold 0.9. Lower thresholds stop less: at 0.3, unsafe 29.2% and completion 49.0%.</p>
+<p>• Uses 12% fewer tokens than AgentSpec, an earlier monitor.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
 </section>

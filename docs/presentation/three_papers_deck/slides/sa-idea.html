@@ -1,14 +1,23 @@
 <section id="sa-idea">
-<p class="eyebrow">SHIELDAGENT · THE PROBLEM</p>
-<h2>The rules are buried in documents</h2>
-<div class="flow">
-<div class="node"><x-icon name="Book"></x-icon><p>200-page policy</p><p class="s">EU AI Act, site terms</p></div>
-<p class="arrow">?</p>
-<div class="node"><x-icon name="Chat"></x-icon><p>Agent action</p><p class="s">“Delete this branch”</p></div>
-<p class="arrow">→</p>
-<div class="node key"><x-icon name="Warning"></x-icon><p>Allowed?</p><p class="s">Nobody can check by hand</p></div>
+<p class="eyebrow">SHIELDAGENT · PROBLEM AND QUESTION</p>
+<h2>Old guardrails judge words, not actions</h2>
+<div class="cols2">
+<div class="node"><x-icon name="Chat"></x-icon><p>Earlier guardrails</p><p class="s">Judge one piece of text an LLM wrote: “is this harmful?”</p></div>
+<div class="node key"><x-icon name="Play"></x-icon><p>Agents</p><p class="s">Take many actions on changing pages, under policies written in long documents</p></div>
 </div>
 <div class="spacer"></div>
-<p class="hl">Question: can a guard read the policy and judge every action?</p>
-<aside>Problem statement in the authors' framing: existing guardrails were built for LLM outputs, not for action sequences, and the policies agents must follow live in long natural-language documents. The research question on the right is my wording of their goal; the paper states it as building the first guardrail agent that enforces explicit safety policy compliance through logical reasoning.</aside>
+<p class="hl">Question: can a guard read the policy and judge every action, accurately and cheaply?</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• The research gap: guardrails were built for LLM text, not for sequences of agent actions governed by written policy.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Two things make agents harder: they act step by step in a changing environment, and the rules live in long natural-language documents.</p>
+<p>• Agents can also be attacked: by poisoning their memory, or by hiding instructions in a web page.</p>
+<p> </p>
+<p>▸ RESEARCH QUESTION (our wording)</p>
+<p>• Can a guard extract verifiable rules from policy documents and use them to judge agent actions, accurately and at reasonable cost?</p>
+<p> </p>
+<p>▸ TIME: 1 minute</p>
+</aside>
 </section>

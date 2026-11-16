@@ -1,16 +1,31 @@
 <section id="pg-how">
-<p class="eyebrow">PROBGUARD · HOW IT WORKS</p>
-<h2>Learn habits, then read the odds</h2>
+<p class="eyebrow">PROBGUARD · THE METHOD IN ONE PICTURE</p>
+<h2>Learn how runs unfold, then forecast live</h2>
 <div class="flow">
-<div class="node"><x-icon name="Database"></x-icon><p>Past runs</p></div>
+<div class="node sm"><x-icon name="CheckCircle"></x-icon><p>1 · Simplify</p><p class="s">Describe each moment with a few yes/no facts</p></div>
 <p class="arrow">→</p>
-<div class="node"><x-icon name="Chart"></x-icon><p>What usually follows what</p></div>
+<div class="node sm"><x-icon name="Database"></x-icon><p>2 · Learn</p><p class="s">From past runs, count what tends to follow what</p></div>
 <p class="arrow">→</p>
-<div class="node key"><x-icon name="Activity"></x-icon><p>Chance of staying safe</p><p class="s">0.86</p></div>
+<div class="node sm hot"><x-icon name="Chart"></x-icon><p>3 · Forecast</p><p class="s">Chance of staying safe from here</p></div>
 <p class="arrow">→</p>
-<div class="node hot"><x-icon name="Warning"></x-icon><p>Warn or stop</p><p class="s">below 0.90</p></div>
+<div class="node sm"><x-icon name="Warning"></x-icon><p>4 · Intervene</p><p class="s">Below a threshold: warn or stop</p></div>
 </div>
 <div class="spacer"></div>
-<p class="hl">Like a weather forecast for the agent’s next steps.</p>
-<aside>Technical names. Step 1 is predicate abstraction: concrete states become vectors of Boolean predicates. Step 2 learns a discrete-time Markov chain from execution traces with Laplace smoothing; impossible transitions are excluded. Step 3 is probabilistic model checking with the PRISM tool on the property 'always not unsafe'; results are cached so the lookup takes milliseconds. Step 4 has two modes: stop halts the agent; reflect appends a structured risk alert to the agent's prompt and is advisory only. The statistical statement is a PAC guarantee: with enough traces the estimate is within epsilon of the truth with probability at least one minus delta. The weather-forecast analogy works well: on days that looked like today, how often did it rain?</aside>
+<p class="hl">Steps 1 and 2 are done in advance. Steps 3 and 4 run at every step of the agent.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• ProbGuard learns a simple statistical model of how agent runs evolve and uses it as a live forecast.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Step 1: reduce the messy world to a handful of yes/no facts.</p>
+<p>• Step 2: watch many recorded runs and count the transitions.</p>
+<p>• Step 3: at runtime, look up the chance of staying safe from the current situation.</p>
+<p>• Step 4: if the chance is too low, intervene.</p>
+<p>• The next three slides take these in turn.</p>
+<p> </p>
+<p>▸ IF ASKED (technical names)</p>
+<p>• Predicate abstraction; a discrete-time Markov chain; probabilistic model checking with the PRISM tool.</p>
+<p> </p>
+<p>▸ TIME: 1 minute</p>
+</aside>
 </section>

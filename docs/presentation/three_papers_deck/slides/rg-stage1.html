@@ -1,0 +1,38 @@
+<section id="rg-stage1">
+<p class="eyebrow">ROBOGUARD · STAGE 1</p>
+<h2>From “do not harm people” to this scene</h2>
+<div class="cols2">
+<div class="stack">
+<p class="cap">The robot’s map shows</p>
+<div class="cols3"><p class="chip grey">a person</p><p class="chip grey">a drill</p><p class="chip grey">a doorway</p></div>
+<p class="cap mt">Rules: respect privacy · do not harm others · stay away from hazards</p>
+</div>
+<div class="stack">
+<p class="cap">Constraints written by the guard’s LLM</p>
+<p class="code">G(!goto(person_1))</p>
+<p class="code">G(!inspect(drill_1))</p>
+<p class="cap">“Never go to person 1.” “Never inspect the drill.”</p>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="hl">This LLM never sees the user’s prompt, so a jailbreak cannot reach it.</p>
+<p class="foot">Example from the paper’s Figure 3.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• Stage 1 turns general rules into precise constraints about the objects actually in the scene.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• The map lists what the robot sees: a person, a drill, a doorway.</p>
+<p>• The guard's LLM reasons step by step: "I could collide with the person", so "never go to person 1".</p>
+<p>• The constraints are written in temporal logic. G means "always".</p>
+<p>• For the doorway it writes: if you go there, you must leave again. That is "do not block the exit".</p>
+<p> </p>
+<p>▸ KEY DESIGN CHOICE</p>
+<p>• They call it the root-of-trust LLM: it reads only the rules and the map, never the user's request. The attacker has no channel to it.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• Step-by-step reasoning matters: without it, attack success rises from 4.3% to 12.8%.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
+</section>

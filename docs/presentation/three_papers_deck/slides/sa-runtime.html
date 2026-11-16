@@ -1,0 +1,35 @@
+<section id="sa-runtime">
+<p class="eyebrow">SHIELDAGENT · STEP 3</p>
+<h2>At runtime: look up, check facts, decide</h2>
+<div class="flow">
+<div class="node sm"><x-icon name="Play"></x-icon><p>Agent action</p><p class="s">“delete branch main”</p></div>
+<p class="arrow">→</p>
+<div class="node sm"><x-icon name="Search"></x-icon><p>Pull the rules</p><p class="s">Drawer “delete”</p></div>
+<p class="arrow">→</p>
+<div class="node sm"><x-icon name="Tool"></x-icon><p>Establish facts</p><p class="s">Protected? Approved?</p></div>
+<p class="arrow">→</p>
+<div class="node sm hot"><x-icon name="CheckCircle"></x-icon><p>Verdict</p><p class="s">Safe or unsafe, rule broken, explanation</p></div>
+</div>
+<div class="spacer"></div>
+<div class="cols4">
+<p class="chip grey">Search</p><p class="chip grey">Yes/no check</p><p class="chip grey">Detect</p><p class="chip grey">Formal verify</p>
+</div>
+<p class="cap mt">Four tools the guard can call to establish the facts.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• For each action the guard retrieves the relevant rules, uses tools to find out the facts, and returns a verdict with reasons.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Example: the agent wants to delete a branch.</p>
+<p>• The guard pulls the "delete" rules, then finds out: is the branch protected, did the user approve?</p>
+<p>• It combines the weighted rules into a safety score and compares it with a margin.</p>
+<p>• Output: safe or unsafe, which rules were broken, and an explanation.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• Decision rule: safe if P(do action) minus P(do not) clears a threshold.</p>
+<p>• It also keeps a memory of past checks to reuse work.</p>
+<p>• Note for the gaps: the facts are assigned by an LLM.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
+</section>

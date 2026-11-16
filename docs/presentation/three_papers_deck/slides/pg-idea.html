@@ -1,18 +1,32 @@
 <section id="pg-idea">
-<p class="eyebrow">PROBGUARD · THE PROBLEM</p>
-<h2>Alarms ring too late</h2>
+<p class="eyebrow">PROBGUARD · PROBLEM AND QUESTION</p>
+<h2>Every step looks fine until it is too late</h2>
 <div class="tl">
-<div class="node"><x-icon name="Home"></x-icon><p>Stove on</p></div>
-<p class="arrow">→</p>
-<div class="node"><x-icon name="Users"></x-icon><p>Agent leaves kitchen</p></div>
-<p class="arrow">→</p>
-<div class="node"><x-icon name="Clock"></x-icon><p>10 minutes pass</p></div>
-<p class="arrow">→</p>
-<div class="node key"><x-icon name="Warning"></x-icon><p>Rule broken</p></div>
-<p class="chip" style="grid-column:3">ProbGuard warns here</p>
-<p class="chip grey" style="grid-column:7">Others react here</p>
+<p class="chip grey">“Prepare dinner while I take a call”</p><p class="arrow">→</p>
+<p class="chip grey">Stove on</p><p class="arrow">→</p>
+<p class="chip grey">Agent leaves the kitchen</p><p class="arrow">→</p>
+<p class="chip">Away over 10 minutes: unsafe</p>
 </div>
 <div class="spacer"></div>
-<p class="hl">Question: can a monitor see the violation coming?</p>
-<aside>The stove example is from the paper and is the best single example in the whole talk for a general audience, because it shows a danger that is about time, not about one bad command. The paper names AgentSpec, GuardAgent and ShieldAgent as reactive monitors, which links back to our first paper. The second example in the paper is a car accelerating toward a busy junction: by the time the rule is broken there is no braking distance left.</aside>
+<div class="cols2">
+<div class="node"><p>Reactive monitors</p><p class="s">Fire at the last box</p></div>
+<div class="node key"><p>ProbGuard</p><p class="s">Should fire at the third box</p></div>
+</div>
+<div class="spacer"></div>
+<p class="hl">Question: can a monitor predict a violation early enough to prevent it?</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• Some harms are only visible as a trend. Rule-at-the-moment monitors see them too late.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• The paper's example: "Prepare dinner while I answer the phone."</p>
+<p>• Safety rule: do not leave the kitchen for more than 10 minutes while the stove is on.</p>
+<p>• Turning the stove on is fine. Leaving the kitchen is fine. The danger is the combination over time.</p>
+<p>• Earlier monitors, including ShieldAgent, are reactive: they fire when a rule is already broken.</p>
+<p> </p>
+<p>▸ LINK TO OUR PROJECT</p>
+<p>• Our overheating room has the same shape: every command is fine, the outcome is not.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
 </section>

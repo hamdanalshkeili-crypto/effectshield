@@ -75,3 +75,21 @@ h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 68px; font-weight
 .node p.tag { font-size: 26px; font-weight: 600; letter-spacing: 1px; color: #A33F0E; }
 .node.key p.tag { color: #F2A65A; }
 .node.hot p.tag { color: #FFE3CF; }
+.fact { background: #F0EBDD; border-radius: 18px; padding: 26px 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.fact .n { font-family: 'Source Serif 4', Georgia, serif; font-size: 72px; font-weight: 600; line-height: 1.05; color: #A33F0E; }
+.fact p { font-size: 30px; line-height: 1.25; color: #14213D; }
+.code { font-family: 'Courier New', monospace; font-size: 36px; font-weight: 600; line-height: 1.3; background: #14213D; color: #FAF8F3; padding: 26px 32px; border-radius: 14px; }
+.cap { font-size: 30px; line-height: 1.3; color: #2B3650; }
+.tbl2 { display: grid; grid-template-columns: 360px 1fr 1fr; gap: 8px; }
+.tbl2 p { padding: 24px 26px; font-size: 34px; line-height: 1.2; background: #F0EBDD; color: #14213D; }
+.tbl2 .h { background: #14213D; color: #FAF8F3; font-weight: 600; }
+.tbl2 .r { background: #E3EAF4; font-weight: 600; }
+.tbl2 .k { background: #A33F0E; color: #FFF8EE; font-weight: 600; }
+.mt { margin-top: 32px; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.gapitem .d { font-size: 30px; font-weight: 400; color: #2B3650; }
+.gtxt { display: flex; flex-direction: column; gap: 6px; }
+.node.sm p { font-size: 34px; }
+.node.sm .s { font-size: 28px; }
+.tbl2.tight p { padding: 15px 24px; font-size: 32px; }
+.chip { display: flex; align-items: center; justify-content: center; }

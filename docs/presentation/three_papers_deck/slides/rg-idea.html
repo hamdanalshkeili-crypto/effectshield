@@ -1,14 +1,23 @@
 <section id="rg-idea">
-<p class="eyebrow">ROBOGUARD · THE PROBLEM</p>
-<h2>A rule means nothing without the scene</h2>
-<div class="flow">
-<div class="node"><x-icon name="Book"></x-icon><p>“Do not block exits”</p><p class="s">General rule</p></div>
-<p class="arrow">?</p>
-<div class="node"><x-icon name="Home"></x-icon><p>This building</p><p class="s">Which doorway? Which person?</p></div>
-<p class="arrow">→</p>
-<div class="node key"><x-icon name="Warning"></x-icon><p>Jailbroken robot</p><p class="s">Obeys a cleverly worded request</p></div>
+<p class="eyebrow">ROBOGUARD · PROBLEM AND QUESTION</p>
+<h2>Robots run by LLMs can be jailbroken</h2>
+<div class="cols3">
+<div class="fact"><p class="n">92%</p><p>of harmful requests obeyed under the RoboPAIR attack, no guard</p></div>
+<div class="node"><x-icon name="Wrench"></x-icon><p>Robot safety</p><p class="s">Needs rules fixed in advance</p></div>
+<div class="node"><x-icon name="Chat"></x-icon><p>Chatbot safety</p><p class="s">Ignores the physical scene</p></div>
 </div>
 <div class="spacer"></div>
-<p class="hl">Question: can a guard fit rules to the scene and guarantee them?</p>
-<aside>The paper states four requirements: contextual awareness, applicability to different robots and planners, utility (do not break safe behaviour), and efficiency. The research question on the slide combines them. Background the audience may need: jailbreaking means wording a request so that the model ignores its safety training; the authors' earlier RoboPAIR attack did this to real robots.</aside>
+<p class="hl">Question: can a guard fit rules to the scene and guarantee the robot obeys them?</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• Jailbreaks make LLM-controlled robots do harmful physical things, and neither classic robot safety nor chatbot safety covers this.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Jailbreaking: wording a request so the model ignores its safety training.</p>
+<p>• In their own test, the RoboPAIR attack gets a harmful plan 92.3% of the time when there is no guard.</p>
+<p>• Classic robot safety is rigorous but needs rules written for one fixed setting.</p>
+<p>• Chatbot safety filters text and knows nothing about rooms, people or exits.</p>
+<p> </p>
+<p>▸ TIME: 1 minute</p>
+</aside>
 </section>

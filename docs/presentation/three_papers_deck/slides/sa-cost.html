@@ -1,0 +1,30 @@
+<section id="sa-cost">
+<p class="eyebrow">SHIELDAGENT · WHAT IT COSTS</p>
+<h2>Faster than other rule checkers, still slow</h2>
+<div class="chart">
+<p class="lab">Plain LLM check</p><div class="barrow"><div class="bar" style="width:72px"></div><p class="val">≈ 6.5 s</p></div>
+<p class="lab">ShieldAgent</p><div class="barrow"><div class="bar me" style="width:341px"></div><p class="val me">31 s</p></div>
+<p class="lab">GuardAgent</p><div class="barrow"><div class="bar" style="width:660px"></div><p class="val">≈ 60 s</p></div>
+<p class="lab">Rule by rule</p><div class="barrow"><div class="bar" style="width:825px"></div><p class="val">75–80 s</p></div>
+</div>
+<div class="spacer"></div>
+<p class="hl">Half a minute and about ten GPT-4o calls for each check.</p>
+<p class="foot">Time per judged run (Table 2).</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• Organising rules per action makes it much cheaper than checking every rule, but half a minute per check is still slow.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Checking every rule in turn: 75 to 80 seconds and about 30 LLM calls.</p>
+<p>• ShieldAgent: 31 to 34 seconds and about 10 calls.</p>
+<p>• Only the plain LLM check is faster, and it is the least accurate.</p>
+<p> </p>
+<p>▸ WHY IT MATTERS FOR US</p>
+<p>• Half a minute is fine for auditing a web task. It is too slow to sit in front of every command in a smart room.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• Paper's figures: 64.7% fewer calls and 58.2% less time than rule-by-rule.</p>
+<p> </p>
+<p>▸ TIME: 1 minute</p>
+</aside>
+</section>

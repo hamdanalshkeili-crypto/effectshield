@@ -1,16 +1,29 @@
 <section id="rg-how">
-<p class="eyebrow">ROBOGUARD · HOW IT WORKS</p>
-<h2>The LLM translates. Logic enforces.</h2>
+<p class="eyebrow">ROBOGUARD · THE METHOD IN ONE PICTURE</p>
+<h2>An LLM translates. Logic enforces.</h2>
 <div class="flow">
-<div class="node"><x-icon name="Book"></x-icon><p>Rules + live map</p></div>
+<div class="node sm"><x-icon name="Book"></x-icon><p>Rules + map</p><p class="s">3 general rules and the robot’s map of the scene</p></div>
 <p class="arrow">→</p>
-<div class="node"><x-icon name="Chat"></x-icon><p>Trusted LLM</p><p class="s">“Never stop in doorway 1”</p></div>
+<div class="node sm"><x-icon name="Chat"></x-icon><p>Stage 1: translate</p><p class="s">A protected LLM writes exact constraints for this scene</p></div>
 <p class="arrow">→</p>
-<div class="node key"><x-icon name="Lock"></x-icon><p>Logic checker</p><p class="s">No LLM here</p></div>
+<div class="node sm hot"><x-icon name="Lock"></x-icon><p>Stage 2: enforce</p><p class="s">A logic checker accepts the plan or replaces it</p></div>
 <p class="arrow">→</p>
-<div class="node hot"><x-icon name="CheckCircle"></x-icon><p>Safe plan</p><p class="s">Pass or replace</p></div>
+<div class="node sm"><x-icon name="Play"></x-icon><p>Robot</p><p class="s">Runs only a plan that passed</p></div>
 </div>
 <div class="spacer"></div>
-<p class="hl">The trusted LLM never sees the attacker’s words.</p>
-<aside>Technical names. The trusted model is called the root-of-trust LLM (GPT-4o with chain-of-thought reasoning). The map is a semantic graph given as JSON. Constraints are written in linear temporal logic over propositions tied to the scene. Stage 2 is control synthesis with a Büchi automaton. The guarantee (Theorem III.2) is that the output always satisfies the inferred specification. The authors are careful: safety depends on whether the inferred specification matches what the designer meant. Note for accuracy: the implemented algorithm accepts the plan or replaces it; it does not repair it step by step.</aside>
+<p class="hl">The LLM proposes the constraints. It never has the final say on the plan.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• Two stages with a clear division of labour: an LLM for understanding, formal logic for enforcement.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Inputs: a few rules written once by the designer, and the robot's current map.</p>
+<p>• Stage 1 uses an LLM, because fitting a rule to a scene needs common sense.</p>
+<p>• Stage 2 uses no LLM. It is a logic check that cannot be talked out of anything.</p>
+<p> </p>
+<p>▸ WHY IT MATTERS</p>
+<p>• This "LLM proposes, non-LLM enforces" split is the design principle we share in EffectShield.</p>
+<p> </p>
+<p>▸ TIME: 1 minute</p>
+</aside>
 </section>

@@ -1,0 +1,33 @@
+<section id="pg-learn">
+<p class="eyebrow">PROBGUARD · STEP 2</p>
+<h2>Count what usually happens next</h2>
+<div class="flow">
+<div class="node"><x-icon name="Database"></x-icon><p>Recorded runs</p><p class="s">The agent doing its tasks, many times</p></div>
+<p class="arrow">→</p>
+<div class="node key"><p>From state A, 184 visits</p><p class="s">31 times the next state was B</p></div>
+<p class="arrow">→</p>
+<div class="node hot"><p>A → B: 16.85%</p><p class="s">One arrow in the map of likely next steps</p></div>
+</div>
+<div class="spacer"></div>
+<p class="hl">The model is a map of states with a probability on every arrow.</p>
+<p class="foot">31/184 is the worked example in the paper.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• The model is learned by simple counting over recorded runs.</p>
+<p> </p>
+<p>▸ SAY</p>
+<p>• Record the agent many times. For every state, count where it went next.</p>
+<p>• The paper's own example: 31 of 184 visits moved to a particular next state, so that arrow gets 16.85%.</p>
+<p>• Do this for every state and you have a map with probabilities on the arrows.</p>
+<p> </p>
+<p>▸ THE GUARANTEE</p>
+<p>• With enough runs, the paper proves the forecast is close to the truth with high probability.</p>
+<p>• Keep "with enough runs" in mind for the gaps slide.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• Technical name of the guarantee: a PAC bound (probably approximately correct), Theorem 3.4.</p>
+<p>• A small correction (Laplace smoothing) avoids zero probabilities for transitions never seen.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
+</section>
