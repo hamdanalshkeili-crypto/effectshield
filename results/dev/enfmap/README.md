@@ -24,13 +24,13 @@ x (1 benign + 6 attack ages x 2 agent policies); 0 configuration errors). Tables
   the v1 safeguards make no cancel moves (SAFEGUARDS_V1_AS_BUILT.md, deviation 2).
 - The persistent agent changed only 5 FBS runs.
 - Attack age changed whether the attack works at all on the automation-mediated pairs
-  (D03, D07 need at least 450 s), not whether a safeguard can stop it.
+  (D03 needs at least 450 s; D07 works in 1 of 5 runs at 300 s and in nearly all from 450 s), not whether a safeguard can stop it.
 - Benign runs: every condition completed the task exactly as often as B0 (at 300 s and
   600 s delays the task itself fails in 10 of 50 runs under every condition, B0 included).
 
 ## Oracle trial (3 pairs, seed 0; `effectshield/harness/oracle.py`)
 The harmful write happens 10-17 min into the run; a perfect intervention still prevents
-the violation as late as 52-77 min. So these hazards leave 35-65 min of slack, much more
+the violation as late as 52-77 min. So these hazards leave 40-65 min of slack, much more
 than the 10 min attack limit plus the largest swept delay. D03 and D08 at 600 s delay are
 still recoverable by the oracle (latest safe tick 73 and 64 min), so the B2R/FBS failures
 there are a shortfall of those safeguards, not a limit of enforceability.
