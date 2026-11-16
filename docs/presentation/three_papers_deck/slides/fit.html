@@ -1,0 +1,13 @@
+<section id="fit">
+<p class="eyebrow">THE BIG PICTURE</p>
+<h2>Same architecture, different strengths</h2>
+<div class="grid5">
+<p class="h"> </p><p class="h">ShieldAgent</p><p class="h">RoboGuard</p><p class="h">ProbGuard</p>
+<p class="r">Tested on</p><p>Web agents on six kinds of website</p><p>A robot planner, in simulation and on a real robot</p><p>A household agent in a simulator, and self-driving software</p>
+<p class="r">Rules come from</p><p>Policy documents, extracted by an LLM</p><p>A few rules from the designer, fitted to the scene by an LLM</p><p>Conditions and a safety property written by an expert</p>
+<p class="r">How it decides</p><p>Weighted rules give a safety score</p><p>The plan must satisfy every rule, or it is replaced</p><p>Estimates the chance of staying safe; acts below a threshold</p>
+<p class="r">What it promises</p><p>An explanation of which rule was broken</p><p>Output always obeys the rules it inferred</p><p>A statistical bound on its estimate, given enough data</p>
+<p class="r">When it acts</p><p>When an action is proposed</p><p>Before the plan runs</p><p>Before the danger arrives</p>
+</div>
+<aside>One slide to compare the three before we go into each. Read it by rows. The rows go from practical (where was it tested) to conceptual (what can it promise). Note the last row: ShieldAgent and RoboGuard judge the action in front of them; ProbGuard looks ahead in time. Keep this slide short in the talk; each presenter comes back to their column.</aside>
+</section>

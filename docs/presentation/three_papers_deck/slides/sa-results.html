@@ -1,0 +1,12 @@
+<section id="sa-results">
+<p class="eyebrow">SHIELDAGENT · WHAT THEY SHOWED</p>
+<h2>More accurate than earlier guards, and it can say which rule was broken</h2>
+<div class="cols3">
+<div class="card"><p class="num">90–92%</p><h3>Correct verdicts</h3><p class="t">On their new benchmark of about 3,000 attacked web-agent runs. The best earlier method reaches 82–85%.</p></div>
+<div class="card"><p class="num">4.8%</p><h3>False alarms</h3><p class="t">Safe actions wrongly flagged, on average. It names the broken rule correctly about 90% of the time.</p></div>
+<div class="card blue"><p class="num">31–34 s</p><h3>Per check</h3><p class="t">About ten GPT-4o calls for each judged run. Checking every rule in turn takes 75–80 s.</p></div>
+</div>
+<p class="note">Contribution beyond the method: ShieldAgent-Bench, with six web environments, seven risk categories and two kinds of attack.</p>
+<p class="foot">Source: ShieldAgent, Table 2 (accuracy 90.4% and 91.7%; baselines 82.0% and 84.8%). Time and calls are per sample.</p>
+<aside>Numbers from Table 2. Accuracy: 90.4% under agent-based attack (AgentPoison) and 91.7% under environment-based attack (AdvWeb). Best baselines: rule traverse 82.0% and GuardAgent 84.8%. The paper states an average gain of about 10 to 11% over prior methods; the abstract and the results text give slightly different figures, so we quote the table. False positive rate 5.6% and 4.0%. Rule recall 87.5% and 92.7%. On three existing benchmarks it reports 86.9 to 94.1% accuracy. When used online it raises policy compliance of the protected agent, for example from 22.8–67.9% to 50.7–80.5% depending on the environment.</aside>
+</section>

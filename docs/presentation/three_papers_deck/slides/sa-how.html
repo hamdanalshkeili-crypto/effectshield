@@ -1,0 +1,15 @@
+<section id="sa-how">
+<p class="eyebrow">SHIELDAGENT · HOW IT WORKS</p>
+<h2>Build the rulebook once, then check every action against the right page</h2>
+<div class="flow">
+<div class="card"><p class="k">1 · OFFLINE</p><h3>Extract</h3><p class="t">An LLM reads the documents and writes each policy as a logic rule. Vague rules are refined, duplicates merged.</p></div>
+<p class="arrow">→</p>
+<div class="card"><p class="k">2 · OFFLINE</p><h3>Organise</h3><p class="t">Rules are grouped by the action they govern, such as “delete” or “buy”. Each rule gets a learned weight.</p></div>
+<p class="arrow">→</p>
+<div class="card blue"><p class="k">3 · AT RUNTIME</p><h3>Look up</h3><p class="t">For each action the guard pulls only the rules for that action and uses tools to establish the facts.</p></div>
+<p class="arrow">→</p>
+<div class="card blue"><p class="k">4 · AT RUNTIME</p><h3>Decide</h3><p class="t">The weighted rules give a safety score. Output: safe or unsafe, the rules broken, and an explanation.</p></div>
+</div>
+<p class="note">Example: the agent is about to delete a code branch. The guard retrieves the “delete” rules and checks: is the branch protected, did the user ask for this?</p>
+<aside>Technical names if the professor asks. Step 1 and 2 produce the Action-based Safety Policy Model: rules in linear temporal logic, clustered per action into probabilistic rule circuits (a Markov logic network), with weights learned from labelled or pseudo-labelled data. Step 3 uses a tool library (search, binary check, detect, formal verify) and a memory of past workflows. Step 4 labels the action safe if the probability gap between doing and not doing the action clears a margin. Important detail for the gaps slide: the truth of each fact is assigned by an LLM, and the final decision is a learned soft score.</aside>
+</section>

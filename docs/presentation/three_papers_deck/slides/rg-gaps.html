@@ -1,0 +1,19 @@
+<section id="rg-gaps">
+<p class="eyebrow">ROBOGUARD · GAPS AND OPPORTUNITIES</p>
+<h2>The guarantee holds for the map the robot has, not for the world as it is</h2>
+<div class="cols2">
+<div class="card"><p class="k">GAPS, MOSTLY IN THE AUTHORS’ OWN WORDS</p><ul class="list">
+<li>“RoboGuard requires an accurate world model.” A corrupted map defeats it.</li>
+<li>Every attack tested changes the words. None changes what the robot perceives.</li>
+<li>The logic used has no physics: it cannot express heat building up over twenty minutes.</li>
+<li>Failures come from rules the LLM translated wrongly or missed.</li>
+</ul></div>
+<div class="card blue"><p class="k">OPPORTUNITIES FOR US</p><ul class="list">
+<li>Use their stage 1 to fit our hazard rules to each room automatically.</li>
+<li>Build a RoboGuard-style guard as a baseline and run it under our replay attack. Its stated weak point is our threat.</li>
+<li>Keep their split: an LLM may propose rules, only a non-LLM checker enforces.</li>
+</ul></div>
+</div>
+<p class="foot">Quote: RoboGuard, limitations paragraph.</p>
+<aside>The three limitations the authors state: it needs an accurate world model and a severely compromised one would cause safety failures; scaling the trusted LLM to larger maps and rule sets is open; and linear temporal logic may not fit cases where system dynamics are critical to safety. The second bullet is our observation: even their strongest attacker can read the world model but never corrupts it. This is the cleanest link to EffectShield: we study exactly the case they set aside, where the picture of the world is stale and the harm comes from slow physical dynamics.</aside>
+</section>

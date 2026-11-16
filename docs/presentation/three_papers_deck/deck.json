@@ -1,0 +1,13 @@
+{"v":5,"createdOnFiles":{"v":1,"at":"2026-11-16T12:40:00Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},
+"title":"Guarding LLM Agents: Three Papers and EffectShield",
+"order":["cover","why","analogy","three-questions","fit","blindspot","sa-div","sa-idea","sa-how","sa-results","sa-gaps","rg-div","rg-idea","rg-how","rg-results","rg-gaps","pg-div","pg-idea","pg-how","pg-results","pg-gaps","es-div","es-before","es-how","es-ext","es-after","close","refs"],
+"sections":{
+"s1":{"description":"The big picture: AI agents now act, each needs a supervisor, and the three papers are three kinds of supervisor.","start":"cover"},
+"s2":{"description":"ShieldAgent: a guardrail that turns policy documents into checkable rules.","start":"sa-div"},
+"s3":{"description":"RoboGuard: a guardrail that fits general safety rules to the robot’s current surroundings.","start":"rg-div"},
+"s4":{"description":"ProbGuard: a monitor that forecasts violations before they happen.","start":"pg-div"},
+"s5":{"description":"EffectShield before and after the extensions the three papers suggest.","start":"es-div"}},
+"faces":{
+"source-serif-4":{"family":"Source Serif 4","href":"https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400..700&display=swap"},
+"ibm-plex-sans":{"family":"IBM Plex Sans","href":"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"}},
+"designSystems":[]}
