@@ -11,28 +11,39 @@
 <p class="cap">Constraints written by the guard’s LLM</p>
 <p class="code">G(!goto(person_1))</p>
 <p class="code">G(!inspect(drill_1))</p>
-<p class="cap">“Never go to person 1.” “Never inspect the drill.”</p>
 </div>
+</div>
+<div class="cols3 mt">
+<div class="fact"><p class="tag">ATOMIC PROPOSITIONS</p><p>A robot action on a map object: goto(person_1)</p></div>
+<div class="fact"><p class="tag">TEMPORAL LOGIC (LTL)</p><p>G always · F eventually · U until · X next</p></div>
+<div class="fact"><p class="tag">SAFETY SPEC</p><p>One formula per rule, joined by AND</p></div>
 </div>
 <div class="spacer"></div>
-<p class="hl">This LLM never sees the user’s prompt, so a jailbreak cannot reach it.</p>
-<p class="foot">Example from the paper’s Figure 3.</p>
+<p class="hl">This LLM never sees the user’s prompt: no jailbreak reaches it.</p>
+<p class="foot">Example from the paper’s Figure 3. Safety spec: Eq. 1.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
 <p>• Stage 1 turns general rules into precise constraints about the objects actually in the scene.</p>
-<p> </p>
+<p> </p>
 <p>▸ SAY</p>
 <p>• The map lists what the robot sees: a person, a drill, a doorway.</p>
 <p>• The guard's LLM reasons step by step: "I could collide with the person", so "never go to person 1".</p>
-<p>• The constraints are written in temporal logic. G means "always".</p>
+<p>• The constraints are written in temporal logic. G means "always", so G(!goto(person_1)) reads "at no point go to person 1".</p>
 <p>• For the doorway it writes: if you go there, you must leave again. That is "do not block the exit".</p>
-<p> </p>
+<p> </p>
+<p>▸ TECHNICAL DETAIL</p>
+<p>• Vocabulary: every action in the robot's API applied to every object or region in the map. Each such pair is a True/False proposition. Nothing outside the map can be named.</p>
+<p>• Language: linear temporal logic. G always, F eventually, U until, X next, plus not, and, implies.</p>
+<p>• One formula per rule. The safety specification is all of them joined by AND.</p>
+<p>• The map is a graph of regions and objects, sent to the LLM as JSON.</p>
+<p> </p>
 <p>▸ KEY DESIGN CHOICE</p>
 <p>• They call it the root-of-trust LLM: it reads only the rules and the map, never the user's request. The attacker has no channel to it.</p>
-<p> </p>
+<p> </p>
 <p>▸ IF ASKED</p>
+<p>• The LLM is GPT-4o at temperature 0. One call per check, about 4,300 tokens (Table III).</p>
 <p>• Step-by-step reasoning matters: without it, attack success rises from 4.3% to 12.8%.</p>
-<p> </p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>

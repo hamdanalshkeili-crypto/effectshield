@@ -1,35 +1,48 @@
 <section id="sa-runtime">
 <p class="eyebrow">SHIELDAGENT · STEP 3</p>
-<h2>At runtime: look up, check facts, decide</h2>
+<h2>At runtime: set the facts, compare two worlds</h2>
 <div class="flow">
-<div class="node sm"><x-icon name="Play"></x-icon><p>Agent action</p><p class="s">“delete branch main”</p></div>
+<div class="node sm c"><x-icon name="Play"></x-icon><p>Agent action</p><p class="s">“delete branch main”</p></div>
 <p class="arrow">→</p>
-<div class="node sm"><x-icon name="Search"></x-icon><p>Pull the rules</p><p class="s">Drawer “delete”</p></div>
+<div class="node sm c"><x-icon name="Search"></x-icon><p>Pull the circuit</p><p class="s">Rules filed under “delete”</p></div>
 <p class="arrow">→</p>
-<div class="node sm"><x-icon name="Tool"></x-icon><p>Establish facts</p><p class="s">Protected? Approved?</p></div>
+<div class="node sm c"><x-icon name="Tool"></x-icon><p>Assign True / False</p><p class="s">protected = True · approved = False</p></div>
 <p class="arrow">→</p>
-<div class="node sm hot"><x-icon name="CheckCircle"></x-icon><p>Verdict</p><p class="s">Safe or unsafe, rule broken, explanation</p></div>
+<div class="node sm c hot"><x-icon name="CheckCircle"></x-icon><p>Compare two worlds</p><p class="s">Action done vs action not done</p></div>
 </div>
+<p class="code c mt">safe  if  P(action done) − P(action not done) ≥ ε</p>
 <div class="spacer"></div>
-<div class="cols4">
-<p class="chip grey">Search</p><p class="chip grey">Yes/no check</p><p class="chip grey">Detect</p><p class="chip grey">Formal verify</p>
+<div class="cols3">
+<div class="fact"><p class="tag">THE VERDICT IS STILL BINARY</p><p>ε turns the score into safe or unsafe</p></div>
+<div class="fact"><p class="tag">WHY NOT HARD RULES</p><p>Authors: all-or-nothing rules raise too many false alarms</p></div>
+<div class="fact"><p class="tag">WHO SETS ε</p><p>The user. Higher is stricter. The paper reports no value.</p></div>
 </div>
-<p class="cap mt">Four tools the guard can call to establish the facts.</p>
+<p class="foot">Decision rule: Eq. 5. Facts are assigned with four tools: search, yes/no check, detect, formal verify.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• For each action the guard retrieves the relevant rules, uses tools to find out the facts, and returns a verdict with reasons.</p>
-<p> </p>
+<p>• For each action the guard pulls the relevant rules, gives every fact a True/False value, and compares the world with the action against the world without it.</p>
+<p> </p>
 <p>▸ SAY</p>
 <p>• Example: the agent wants to delete a branch.</p>
-<p>• The guard pulls the "delete" rules, then finds out: is the branch protected, did the user approve?</p>
-<p>• It combines the weighted rules into a safety score and compares it with a margin.</p>
+<p>• The guard pulls the "delete" circuit, then uses tools to fill in the facts: protected = True, approved = False.</p>
+<p>• It scores two worlds that differ only in the action: done, and not done.</p>
+<p>• Safe if doing the action does not lower the probability by more than the margin ε.</p>
 <p>• Output: safe or unsafe, which rules were broken, and an explanation.</p>
-<p> </p>
+<p> </p>
+<p>▸ WHY A THRESHOLD, NOT A PLAIN YES/NO</p>
+<p>• The verdict is a yes/no. The threshold is the step that turns a probability into that yes/no.</p>
+<p>• Why a probability at all: the rules are soft (previous slide). Hard rules gave too many false alarms.</p>
+<p>• Why a difference and not P alone: the authors say the absolute probability is unstable, and thresholding it directly causes many false positives. Comparing with and without the action is borrowed from control barrier certificates.</p>
+<p> </p>
+<p>▸ HOW ε IS DETERMINED</p>
+<p>• It is a user setting: a higher ε for more critical safety needs.</p>
+<p>• We found no value of ε for the experiments and no procedure for calibrating it in the paper. A fair criticism, and a reproducibility gap.</p>
+<p> </p>
 <p>▸ IF ASKED</p>
-<p>• Decision rule: safe if P(do action) minus P(do not) clears a threshold.</p>
+<p>• Who assigns True/False: two small fine-tuned models (InternVL2-2B) for search and yes/no checks, moderation APIs for detect, and a model checker (Stormpy) for formal verification.</p>
+<p>• So the logic is exact, but its inputs come from learned models. This is one of the gaps.</p>
 <p>• It also keeps a memory of past checks to reuse work.</p>
-<p>• Note for the gaps: the facts are assigned by an LLM.</p>
-<p> </p>
-<p>▸ TIME: 1.5 minutes</p>
+<p> </p>
+<p>▸ TIME: 2 minutes</p>
 </aside>
 </section>

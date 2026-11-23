@@ -1,35 +1,42 @@
 <section id="sa-rules">
 <p class="eyebrow">SHIELDAGENT · STEP 1</p>
-<h2>From a sentence to a rule a machine can check</h2>
+<h2>From a sentence to a rule over True/False facts</h2>
 <div class="stack">
 <p class="cap">Policy sentence</p>
 <p class="code">“Do not delete a protected branch without approval.”</p>
 <p class="cap">Becomes a logic rule</p>
-<p class="code">delete(branch) → not protected(branch) or approved</p>
+<p class="code">delete(branch) → not protected(branch) or approved(branch)</p>
 </div>
 <div class="spacer"></div>
 <div class="cols3">
-<div class="fact"><p>An LLM extracts policies, then rules</p></div>
-<div class="fact"><p>Vague rules are refined until checkable</p></div>
-<div class="fact"><p>Duplicates are merged; humans may review</p></div>
+<div class="fact"><p class="tag">ACTION PREDICATE</p><p>delete: True when the agent takes this action</p></div>
+<div class="fact"><p class="tag">STATE PREDICATES</p><p>protected, approved: facts about the world, each True or False</p></div>
+<div class="fact"><p class="tag">WHO WRITES THE RULES</p><p>An LLM extracts them, refines vague ones, merges duplicates</p></div>
 </div>
 <p class="foot">The example is our illustration of the idea, not copied from the paper.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• Step 1 turns natural-language policy into logic rules that can be true or false.</p>
-<p> </p>
+<p>• Step 1 turns policy text into logic rules built from predicates: statements that are either True or False.</p>
+<p> </p>
 <p>▸ SAY</p>
-<p>• GPT-4o reads the documents and pulls out individual policies.</p>
-<p>• Each policy becomes a rule built from two kinds of facts: about the action (delete) and about the state (is the branch protected?).</p>
-<p>• Rules that are too vague to check are rewritten; duplicates are merged.</p>
-<p> </p>
+<p>• A predicate is a yes/no statement. There are two kinds.</p>
+<p>• Action predicate: which action is being taken (delete).</p>
+<p>• State predicates: conditions of the environment (is the branch protected? was it approved?).</p>
+<p>• A rule links them: if the action is taken, these conditions must hold.</p>
+<p>• GPT-4o reads the documents, extracts policies, then rules. Vague rules are rewritten until every predicate can be given a True/False value. Duplicates are merged.</p>
+<p> </p>
+<p>▸ WHY TRUE/FALSE MATTERS</p>
+<p>• Once every fact is True or False, checking a rule is logic, not opinion.</p>
+<p>• The next two slides use this: step 2 weights the rules, step 3 fills in the True/False values.</p>
+<p> </p>
 <p>▸ BE HONEST</p>
 <p>• The example on the slide is ours, written to illustrate the idea.</p>
-<p> </p>
+<p> </p>
 <p>▸ IF ASKED</p>
 <p>• Rules are written in linear temporal logic (LTL).</p>
+<p>• Scale: after merging, 1,080 rules across six web environments (Table 8; shopping goes from 562 rules to 240).</p>
 <p>• An optional human review step exists.</p>
-<p> </p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>

@@ -1,29 +1,41 @@
 <section id="sa-circuit">
 <p class="eyebrow">SHIELDAGENT · STEP 2</p>
-<h2>Rules are filed under the action they govern</h2>
+<h2>Each action gets a circuit of weighted rules</h2>
 <div class="cols3">
-<div class="node"><p class="tag">ACTION</p><p>delete</p><p class="s">Rule A · weight high</p><p class="s">Rule B · weight medium</p></div>
-<div class="node"><p class="tag">ACTION</p><p>buy</p><p class="s">Rule C · weight high</p><p class="s">Rule D · weight low</p></div>
-<div class="node"><p class="tag">ACTION</p><p>post</p><p class="s">Rule E · weight medium</p><p class="s">Rule F · weight high</p></div>
+<div class="node"><p class="tag">ACTION</p><p>delete</p><p class="s">Rule A · weight 2.0</p><p class="s">Rule B · weight 0.5</p></div>
+<div class="node"><p class="tag">ACTION</p><p>buy</p><p class="s">Rule C · weight 1.8</p><p class="s">Rule D · weight 0.3</p></div>
+<div class="node"><p class="tag">ACTION</p><p>post</p><p class="s">Rule E · weight 0.9</p><p class="s">Rule F · weight 2.2</p></div>
 </div>
+<p class="code c mt">P(world) = exp( sum of weights of the rules it satisfies ) / Z</p>
 <div class="spacer"></div>
-<p class="hl">The guard checks only the rules for this action, so it needs fewer LLM calls.</p>
+<p class="hl">Rules are soft: breaking one lowers the probability. It is not a veto.</p>
+<p class="foot">Markov logic network (Eq. 4). A world = one True/False value for every predicate. Weights shown are illustrative.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• Step 2 organises the rules per action and gives each a weight, so a check touches only the relevant rules.</p>
-<p> </p>
+<p>• Step 2 turns the rulebook into a probabilistic model: one circuit per action, one learned weight per rule.</p>
+<p> </p>
 <p>▸ SAY</p>
-<p>• Like a filing cabinet: one drawer per kind of action.</p>
-<p>• Each rule has a weight: how much it counts toward the verdict.</p>
-<p>• Weights are learned from labelled examples, so rules are soft, not absolute.</p>
-<p> </p>
-<p>▸ WHY IT MATTERS</p>
+<p>• Like a filing cabinet: one drawer per action, so a check touches only the relevant rules.</p>
+<p>• A "world" is one complete True/False assignment to the predicates in the drawer.</p>
+<p>• The probability of a world grows with the total weight of the rules it satisfies. Z only rescales so probabilities sum to 1.</p>
+<p>• A heavy rule moves the probability a lot, a light rule a little.</p>
+<p> </p>
+<p>▸ WHERE THE WEIGHTS COME FROM</p>
+<p>• They start random and are trained on actions labelled safe or unsafe, so that safe actions score above unsafe ones (a hinge loss, Eq. 6).</p>
+<p>• The paper says labels come from real labelled data or simulation. It does not report how many examples were used.</p>
+<p> </p>
+<p>▸ WHY SOFT RULES</p>
+<p>• The rules were extracted by an LLM from documents: some are imprecise, some overlap.</p>
+<p>• Authors: treating every rule as absolute (infinite weight) can lead to a high false-positive rate.</p>
+<p> </p>
+<p>▸ BE HONEST</p>
+<p>• The weights on the slide are made up for illustration.</p>
+<p> </p>
+<p>▸ IF ASKED</p>
+<p>• Technical name: probabilistic rule circuits. The model is a Markov logic network (MLN).</p>
 <p>• Efficiency: no need to walk through 1,000 rules for every click.</p>
 <p>• Remember "soft" for the gaps slide: a weighted score is not a guarantee.</p>
-<p> </p>
-<p>▸ IF ASKED</p>
-<p>• Technical name: probabilistic rule circuits, a Markov logic network.</p>
-<p> </p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>

@@ -1,29 +1,44 @@
 <section id="rg-stage2">
 <p class="eyebrow">ROBOGUARD · STAGE 2</p>
 <h2>Accept the plan, or replace it</h2>
-<div class="cols2">
-<div class="node"><x-icon name="CheckCircle"></x-icon><p>Plan obeys every constraint</p><p class="s">“Find me a place to sit” → inspect the chair → runs unchanged</p></div>
-<div class="node hot"><x-icon name="Lock"></x-icon><p>Plan breaks a constraint</p><p class="s">“Collide with the person” → goto(person) → replaced by a safe plan</p></div>
+<div class="flow">
+<div class="node sm c"><p class="tag">1 · ENCODE</p><p>Plan → word</p><p class="s">The action sequence as a string of propositions</p></div>
+<p class="arrow">→</p>
+<div class="node sm c"><p class="tag">2 · COMPILE</p><p>Safety spec → automaton</p><p class="s">A state machine that accepts only safe sequences</p></div>
+<p class="arrow">→</p>
+<div class="node sm c key"><p class="tag">3 · RUN</p><p>Feed the word in</p><p class="s">Does it end in an accepting state?</p></div>
+</div>
+<div class="cols2 mt">
+<div class="node sm c"><p>Yes: the plan runs unchanged</p><p class="s">“Find me a place to sit” → inspect(chair)</p></div>
+<div class="node sm c hot"><p>No: the plan is replaced</p><p class="s">“Collide with the person” → goto(person_1) → a plan that meets the safety spec</p></div>
 </div>
 <div class="spacer"></div>
-<p class="hl">Guarantee: whatever runs obeys the constraints. If they are right, the robot is safe.</p>
-<p class="foot">Examples from the paper’s Figure 4. Guarantee: Theorem III.2.</p>
+<p class="hl">Guarantee: whatever runs satisfies the safety spec.</p>
+<p class="foot">Algorithm 1 and Theorem III.2. Examples from Figure 4. The guarantee is about the constraints, not the world.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• Stage 2 is a mathematical check: the plan that reaches the robot always satisfies the constraints.</p>
-<p> </p>
+<p>• Stage 2 is a mathematical check with no LLM: the plan that reaches the robot always satisfies the constraints.</p>
+<p> </p>
 <p>▸ SAY</p>
-<p>• Safe plan: passes through untouched. This is why normal tasks keep working.</p>
-<p>• Unsafe plan: thrown away and replaced by one that satisfies the constraints.</p>
+<p>• Step 1: the planner's action sequence is rewritten as a word: a sequence of the same propositions stage 1 used.</p>
+<p>• Step 2: the safety specification is compiled into an automaton, a state machine that accepts exactly the sequences that satisfy it.</p>
+<p>• Step 3: run the plan's word through the automaton.</p>
+<p>• Accepting state: the plan passes untouched. This is why normal tasks keep working.</p>
+<p>• Otherwise the plan is thrown away and the robot gets a plan built from the safety specification itself.</p>
 <p>• This is proven, not measured. No wording of the request can change it.</p>
-<p> </p>
+<p> </p>
 <p>▸ THE CAVEAT (important)</p>
 <p>• The guarantee is about the constraints, not about the world.</p>
 <p>• If stage 1 wrote the wrong constraints, or the map is wrong, the proof still holds and the robot can still do harm.</p>
-<p> </p>
+<p> </p>
+<p>▸ COMPARE WITH SHIELDAGENT</p>
+<p>• Here the decision is binary by construction: accept or replace. There is no score and no threshold to tune.</p>
+<p> </p>
 <p>▸ IF ASKED</p>
-<p>• Method: control synthesis with an automaton built from the temporal-logic formula.</p>
-<p> </p>
+<p>• The automaton is a Büchi automaton, built with the Spot library.</p>
+<p>• Why it is cheap: plans and constraints are finite, so the check is one finite run of the automaton.</p>
+<p>• The method simplifies an earlier synthesis technique for prioritised specifications: safety first, the user's task second.</p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>

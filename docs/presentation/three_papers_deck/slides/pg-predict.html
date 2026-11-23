@@ -2,34 +2,43 @@
 <p class="eyebrow">PROBGUARD · STEPS 3 AND 4</p>
 <h2>Below the threshold, step in</h2>
 <div class="flow">
-<div class="node"><x-icon name="Search"></x-icon><p>Current state</p><p class="s">Stove on, agent just left</p></div>
+<div class="node sm"><x-icon name="Search"></x-icon><p>Current state</p><p class="s">Stove on, agent just left</p></div>
 <p class="arrow">→</p>
-<div class="node key"><p>Chance of staying safe: 0.86</p><p class="s">Threshold: 0.90</p></div>
+<div class="node sm key"><p>Chance of staying safe: 0.86</p><p class="s">Computed on the Markov chain by a model checker</p></div>
 <p class="arrow">→</p>
-<div class="node hot"><x-icon name="Warning"></x-icon><p>Intervene</p><p class="s">0.86 is below 0.90</p></div>
+<div class="node sm hot"><x-icon name="Warning"></x-icon><p>0.86 &lt; θ = 0.90</p><p class="s">Stop the run, or warn the agent</p></div>
 </div>
 <div class="spacer"></div>
-<div class="cols2">
-<div class="node"><p>Option A: stop</p><p class="s">End the run. Safest, loses the task.</p></div>
-<div class="node new"><p>Option B: warn</p><p class="s">Tell the agent the risk and let it rethink.</p></div>
+<div class="cols3">
+<div class="fact"><p class="tag">WHY A THRESHOLD</p><p>The forecast is a probability. θ turns it into act or wait.</p></div>
+<div class="fact"><p class="tag">HOW θ IS CHOSEN</p><p>No general rule. Driving: 0.3, the only tested value with no false alarms.</p></div>
+<div class="fact"><p class="tag">THE TRADE-OFF</p><p>Higher θ is safer but finishes fewer tasks. Household runs sweep 0.3 to 0.9.</p></div>
 </div>
-<p class="foot">0.86 against 0.9 is the paper’s example. The paper calls option B “reflect”.</p>
+<p class="foot">0.86 against 0.9 is the paper’s example. “Warn” is what the paper calls “reflect”.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• At runtime the monitor compares one number, the chance of staying safe, with a threshold chosen by the designer.</p>
-<p> </p>
+<p>• At runtime the monitor compares one number, the chance of staying safe, with a threshold θ chosen by the designer.</p>
+<p> </p>
 <p>▸ SAY</p>
 <p>• The paper's example: the chance of staying safe is 0.86, the threshold is 0.9, so the monitor intervenes.</p>
 <p>• Two ways to intervene.</p>
 <p>• Stop: end the run. Very safe, but the task is lost.</p>
 <p>• Warn (the paper says "reflect"): send the agent a message about the risk and let it choose a different path.</p>
-<p> </p>
+<p> </p>
+<p>▸ WHY A THRESHOLD, AND HOW IT IS CHOSEN</p>
+<p>• The model cannot say "safe" or "unsafe". It gives the probability that the run never reaches an unsafe state. θ is the lowest probability we accept.</p>
+<p>• A larger θ is a stricter monitor.</p>
+<p>• The paper gives no general rule for choosing θ.</p>
+<p>• Driving: they tested 0.3, 0.5 and 0.7 on six safe scenarios. False alarms were 0%, 75% and 100%, so 0.3 is the practical value.</p>
+<p>• Household: stop mode is reported at 0.3 to 0.9 and warn mode at 0.9. There is no calibration on safe runs there.</p>
+<p> </p>
 <p>▸ NOTE</p>
 <p>• The warning is advice. The agent may ignore it. We return to this in the gaps.</p>
-<p> </p>
+<p> </p>
 <p>▸ IF ASKED</p>
+<p>• The query is written in the logic PCTL and solved by the PRISM model checker.</p>
 <p>• Speed: 5 to 28 milliseconds when the answer is cached, about 430 milliseconds when not.</p>
-<p> </p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>

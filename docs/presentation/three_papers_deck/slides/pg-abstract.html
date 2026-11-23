@@ -1,35 +1,42 @@
 <section id="pg-abstract">
 <p class="eyebrow">PROBGUARD · STEP 1</p>
-<h2>The world as a few yes/no facts</h2>
+<h2>The world as a vector of True/False facts</h2>
 <div class="cols3">
-<div class="fact"><p class="n">Yes</p><p>Is the stove on?</p></div>
-<div class="fact"><p class="n">No</p><p>Is the agent in the kitchen?</p></div>
-<div class="fact"><p class="n">No</p><p>Away for more than 10 minutes?</p></div>
+<div class="fact"><p class="n">True</p><p>Is the stove on?</p></div>
+<div class="fact"><p class="n">False</p><p>Is the agent in the kitchen?</p></div>
+<div class="fact"><p class="n">False</p><p>Away for more than 10 minutes?</p></div>
 </div>
-<div class="spacer"></div>
-<div class="cols2">
-<div class="node"><p>Each combination is one “state”</p><p class="s">A run becomes a path through states</p></div>
-<div class="node key"><p>An expert picks the facts</p><p class="s">About 200 to 250 lines of code per domain</p></div>
+<p class="code c mt">state = (1, 0, 0)  ·  n facts give at most 2^n states</p>
+<div class="cols2 mt">
+<div class="node c"><p>A run is a path through states</p><p class="s">Only the facts in the safety rule are kept</p></div>
+<div class="node c key"><p>An expert picks the facts</p><p class="s">About 200 to 250 lines of code per domain</p></div>
 </div>
 <div class="spacer"></div>
 <p class="hl">Unsafe = stove on, and away too long.</p>
 <p class="foot">Facts shown are our simplified illustration of the paper’s stove example.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• The agent's situation is compressed into a small set of true/false facts chosen by an expert.</p>
-<p> </p>
+<p>• The agent's situation is compressed into a short vector of True/False facts chosen by an expert.</p>
+<p> </p>
 <p>▸ SAY</p>
 <p>• The real world has endless detail. The monitor keeps only what matters for the safety rule.</p>
-<p>• Each combination of answers is one state. A run of the agent is a walk through these states.</p>
-<p>• The unsafe states are defined by the rule.</p>
-<p> </p>
+<p>• Each fact is a predicate: a function that looks at the real state and answers 1 or 0.</p>
+<p>• The abstract state is the vector of answers, here (1, 0, 0).</p>
+<p>• A run of the agent is a walk through these states. The unsafe states are the ones where the rule is broken.</p>
+<p> </p>
+<p>▸ TECHNICAL DETAIL</p>
+<p>• With n facts there are at most 2^n states. Combinations that cannot happen are removed.</p>
+<p>• The unsafe set is a formula over the facts, for example: stove on AND agent not in kitchen AND elapsed time over the limit.</p>
+<p>• The property monitored is "always not unsafe" (AG not unsafe in temporal logic).</p>
+<p> </p>
 <p>▸ WHY IT MATTERS</p>
 <p>• This keeps the model small enough to learn and to check quickly.</p>
 <p>• The cost: an expert must choose the facts. Choose badly and the forecast is wrong. We return to this in the gaps.</p>
-<p> </p>
+<p> </p>
 <p>▸ IF ASKED</p>
+<p>• Technical name: predicate abstraction.</p>
 <p>• Time limits are handled with a countdown built into the state.</p>
-<p> </p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>
