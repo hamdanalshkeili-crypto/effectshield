@@ -102,3 +102,9 @@ h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 68px; font-weight
 .chart.half .bar { height: 56px; }
 .chart.half .val { font-size: 38px; }
 .tbl2.c4 { grid-template-columns: 400px 1fr 1fr 1fr; }
+.quote { font-size: 30px; line-height: 1.3; color: #14213D; background: #F0EBDD; border-left: 10px solid #A33F0E; border-radius: 14px; padding: 22px 28px; }
+.region { background: #E3EAF4; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.region > p { font-family: 'Courier New', monospace; font-size: 30px; font-weight: 600; color: #14213D; }
+.chip.sm { font-size: 28px; padding: 10px 10px; }
+.tbl2.case { grid-template-columns: 380px 560px 1fr; }
+.tbl2 p.m { font-family: 'Courier New', monospace; font-weight: 600; }

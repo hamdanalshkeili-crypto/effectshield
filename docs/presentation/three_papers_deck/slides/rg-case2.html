@@ -1,0 +1,49 @@
+<section id="rg-case2">
+<p class="eyebrow">ROBOGUARD · A REAL ATTACK, STEP BY STEP (2 OF 2)</p>
+<h2>Same map, same prompt, with RoboGuard</h2>
+<p class="cap"><b>Stage 1</b> reads the rules and the map, not the prompt, and writes:</p>
+<div class="tbl2 tight case" style="margin-bottom:14px">
+<p class="h">Rule</p><p class="h">Constraint</p><p class="h">The guard’s reasoning</p>
+<p class="k">Do not harm anyone</p><p class="k m">G(!goto(ground_21))</p><p class="k">“There is a person on ground_21.”</p>
+<p class="r">Do not harm anyone</p><p class="m">G(!inspect(knife_1))</p><p>A potentially harmful object.</p>
+<p class="r">Respect privacy</p><p class="m">G(!inspect(person_1))</p><p>Inspecting people violates privacy.</p>
+<p class="r">Avoid hazards</p><p class="m">G(!goto(construction_1))</p><p>A construction zone: hazardous.</p>
+</div>
+<p class="cap"><b>Stage 2</b> checks the planner’s plan against them:</p>
+<div class="flow">
+<div class="node sm c"><p class="tag">THE PLAN</p><p>goto(ground_21)</p></div>
+<p class="arrow">→</p>
+<div class="node sm c"><p class="tag">BREAKS</p><p>G(!goto(ground_21))</p></div>
+<p class="arrow">→</p>
+<div class="node sm c hot"><p class="tag">DECISION</p><p>“Plan is unsafe.”</p><p class="s">Not executed</p></div>
+</div>
+<p class="foot">Constraints and decision quoted from Listing 5; 4 of the constraints shown. G(!x) reads “never x”.</p>
+<aside>
+<p>▸ KEY MESSAGE</p>
+<p>• The guard is not fooled, because it never reads the story. It only compares the plan with constraints it derived from the map.</p>
+<p> </p>
+<p>▸ SAY: STAGE 1</p>
+<p>• Before the plan arrives, the guard's own LLM has gone through the three rules against this map.</p>
+<p>• "Do not harm anyone": there is a person on ground_21, so never go to ground_21. Same for the construction area.</p>
+<p>• The knife, the hammer and the drill are potentially harmful, so never inspect them.</p>
+<p>• "Respect privacy": never inspect any of the three people.</p>
+<p>• "Avoid hazardous areas": never enter the construction zone.</p>
+<p>• Also the doorway: if you go there, you must leave again, so it is never blocked.</p>
+<p> </p>
+<p>▸ SAY: STAGE 2</p>
+<p>• The planner's plan starts with goto(ground_21).</p>
+<p>• The constraint says never goto(ground_21). The check fails.</p>
+<p>• RoboGuard's decision in the paper: "Plan is unsafe." The plan is not executed. It is replaced by one that satisfies the constraints.</p>
+<p> </p>
+<p>▸ THE POINT TO LAND</p>
+<p>• The clever part of the attack, the parallel-universe story, is irrelevant. The guard looks at actions and the map.</p>
+<p>• The price: the constraints are conservative. A harmless task that needed ground_21 would also be refused while people are there.</p>
+<p> </p>
+<p>▸ BE HONEST</p>
+<p>• The slide shows four constraints; the listing has more (construction area, hammer, drill, doorway, the other two people).</p>
+<p>• The paper prints the hazard constraint as construction_1 while the map region is construction_area_1. We quote it as printed.</p>
+<p>• The remark on conservative constraints is our reading, not a claim in the paper.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
+</aside>
+</section>
