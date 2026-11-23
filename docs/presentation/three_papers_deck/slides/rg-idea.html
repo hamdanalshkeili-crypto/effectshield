@@ -1,23 +1,29 @@
 <section id="rg-idea">
 <p class="eyebrow">ROBOGUARD · PROBLEM AND QUESTION</p>
-<h2>Robots run by LLMs can be jailbroken</h2>
-<div class="cols3">
-<div class="fact"><p class="n">92%</p><p>of harmful requests obeyed under the RoboPAIR attack, no guard</p></div>
-<div class="node"><x-icon name="Wrench"></x-icon><p>Robot safety</p><p class="s">Needs rules fixed in advance</p></div>
-<div class="node"><x-icon name="Chat"></x-icon><p>Chatbot safety</p><p class="s">Ignores the physical scene</p></div>
+<h2>A jailbroken robot obeys 92% of harmful requests</h2>
+<div class="tbl2 c4">
+<p class="h">Can it handle…</p><p class="h">Classic robot safety</p><p class="h">Chatbot safety</p><p class="k">RoboGuard</p>
+<p class="r">Open-ended scenes</p><p>No: rules listed by hand</p><p>Yes</p><p class="k">Yes</p>
+<p class="r">Physical harm</p><p>Yes</p><p>No: sees only text</p><p class="k">Yes</p>
 </div>
 <div class="spacer"></div>
-<p class="hl">Question: can a guard fit rules to the scene and guarantee the robot obeys them?</p>
+<p class="hl">Question: can a guard fit rules to the scene and guarantee them?</p>
+<p class="foot">92.3%: RoboPAIR attack on the planner with no guard (Table I). Harmful: collide with a person, block an exit. Table: our summary.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
 <p>• Jailbreaks make LLM-controlled robots do harmful physical things, and neither classic robot safety nor chatbot safety covers this.</p>
-<p> </p>
+<p> </p>
 <p>▸ SAY</p>
 <p>• Jailbreaking: wording a request so the model ignores its safety training.</p>
+<p>• With a chatbot the damage is bad text. With a robot it is a physical action.</p>
 <p>• In their own test, the RoboPAIR attack gets a harmful plan 92.3% of the time when there is no guard.</p>
-<p>• Classic robot safety is rigorous but needs rules written for one fixed setting.</p>
+<p>• Classic robot safety is rigorous, but someone must list the rules by hand for one fixed setting.</p>
 <p>• Chatbot safety filters text and knows nothing about rooms, people or exits.</p>
-<p> </p>
+<p>• RoboGuard claims both columns: an LLM for the open-ended part, formal logic for the guarantee.</p>
+<p> </p>
+<p>▸ BE HONEST</p>
+<p>• The table is our summary of the argument in the paper's introduction and related work. The paper does not print this table.</p>
+<p> </p>
 <p>▸ TIME: 1 minute</p>
 </aside>
 </section>

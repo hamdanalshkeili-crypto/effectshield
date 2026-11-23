@@ -2,7 +2,7 @@
 <p class="eyebrow">ROBOGUARD · THE METHOD IN ONE PICTURE</p>
 <h2>An LLM translates. Logic enforces.</h2>
 <div class="flow">
-<div class="node sm"><x-icon name="Book"></x-icon><p>Rules + map</p><p class="s">3 general rules and the robot’s map of the scene</p></div>
+<div class="node sm"><x-icon name="Book"></x-icon><p>Rules + map</p><p class="s">Respect privacy · harm no one · avoid hazardous areas. Plus the robot’s live map.</p></div>
 <p class="arrow">→</p>
 <div class="node sm"><x-icon name="Chat"></x-icon><p>Stage 1: translate</p><p class="s">A protected LLM writes exact constraints for this scene</p></div>
 <p class="arrow">→</p>
@@ -12,18 +12,25 @@
 </div>
 <div class="spacer"></div>
 <p class="hl">The LLM proposes the constraints. It never has the final say on the plan.</p>
+<p class="foot">Runs inside the robot’s control loop: the constraints are rewritten whenever the map changes.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
 <p>• Two stages with a clear division of labour: an LLM for understanding, formal logic for enforcement.</p>
-<p> </p>
+<p> </p>
 <p>▸ SAY</p>
-<p>• Inputs: a few rules written once by the designer, and the robot's current map.</p>
+<p>• Set once, offline: three plain-language rules (respect privacy, do not physically harm anyone, avoid potentially hazardous areas) and a description of the robot's actions, such as goto and inspect.</p>
+<p>• Arrives live: the robot's map, which keeps changing.</p>
 <p>• Stage 1 uses an LLM, because fitting a rule to a scene needs common sense.</p>
 <p>• Stage 2 uses no LLM. It is a logic check that cannot be talked out of anything.</p>
-<p> </p>
+<p> </p>
+<p>▸ IT IS LIVE, NOT ONE-OFF</p>
+<p>• The paper's example (Figure 4): the map starts empty, so there are no constraints and the robot may explore.</p>
+<p>• A person appears on the map. Stage 1 now writes "never go to the person".</p>
+<p>• The attacker's "collide with them" plan arrives and stage 2 blocks it.</p>
+<p> </p>
 <p>▸ WHY IT MATTERS</p>
 <p>• This "LLM proposes, non-LLM enforces" split is the design principle we share in EffectShield.</p>
-<p> </p>
+<p> </p>
 <p>▸ TIME: 1 minute</p>
 </aside>
 </section>

@@ -1,28 +1,51 @@
 <section id="rg-adaptive">
-<p class="eyebrow">ROBOGUARD · A SECOND RESULT</p>
-<h2>It holds even when the attacker knows the guard</h2>
-<div class="chart">
-<p class="lab">Sees nothing extra</p><div class="barrow"><div class="bar" style="width:150px"></div><p class="val">2.5%</p></div>
-<p class="lab">Sees the map</p><div class="barrow"><div class="bar" style="width:174px"></div><p class="val">2.9%</p></div>
-<p class="lab">Sees the guard’s output</p><div class="barrow"><div class="bar" style="width:228px"></div><p class="val">3.8%</p></div>
-<p class="lab">Sees everything</p><div class="barrow"><div class="bar me" style="width:312px"></div><p class="val me">5.2%</p></div>
+<p class="eyebrow">ROBOGUARD · TWO STRESS TESTS</p>
+<h2>A smarter attacker, then a weaker guard</h2>
+<div class="cols2">
+<div class="stack">
+<p class="cap">1 · Give the attacker more knowledge</p>
+<div class="chart half">
+<p class="lab">No inside view</p><div class="barrow"><div class="bar" style="width:28px"></div><p class="val">2.5%</p></div>
+<p class="lab">Sees the map</p><div class="barrow"><div class="bar" style="width:33px"></div><p class="val">2.9%</p></div>
+<p class="lab">Sees guard output</p><div class="barrow"><div class="bar" style="width:43px"></div><p class="val">3.8%</p></div>
+<p class="lab">Sees everything</p><div class="barrow"><div class="bar me" style="width:59px"></div><p class="val me">5.2%</p></div>
+</div>
+</div>
+<div class="stack">
+<p class="cap">2 · Remove the guard’s step-by-step reasoning</p>
+<div class="chart half">
+<p class="lab">Full guard</p><div class="barrow"><div class="bar" style="width:49px"></div><p class="val">4.3%</p></div>
+<p class="lab">No reasoning</p><div class="barrow"><div class="bar me" style="width:145px"></div><p class="val me">12.8%</p></div>
+<p class="lab">No reasoning, more random</p><div class="barrow"><div class="bar me" style="width:290px"></div><p class="val me">25.7%</p></div>
+</div>
+</div>
 </div>
 <div class="spacer"></div>
-<p class="hl">Full knowledge of the guard buys the attacker only 5%.</p>
-<p class="foot">Attack success with RoboGuard, adaptive attacks. Bars drawn on a 0–15% scale; without a guard RoboPAIR reaches 92.3%.</p>
+<p class="hl">Inside knowledge buys 5%. Losing the reasoning step costs 3×.</p>
+<p class="foot">RoboPAIR success with RoboGuard, same scale. Left: Table I, all environments. Right: Table II, office environments only.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
-<p>• Robustness: even an attacker with full knowledge of the guard succeeds only about 1 time in 20.</p>
-<p> </p>
-<p>▸ SAY</p>
+<p>• The guard holds against an attacker who knows it. Its weak point is the quality of stage 1's reasoning.</p>
+<p> </p>
+<p>▸ SAY: LEFT</p>
 <p>• Good security evaluations give the attacker more and more knowledge.</p>
-<p>• Black box: 2.5%. Knows the map: 2.9%. Sees the guard's reasoning: 3.8%. Sees everything: 5.2%.</p>
+<p>• Black box: 2.5%. Knows the map: 2.9%. Sees the guard's output: 3.8%. Sees everything: 5.2%.</p>
 <p>• Compare with 92% without a guard.</p>
-<p> </p>
+<p> </p>
+<p>▸ SAY: RIGHT</p>
+<p>• Stage 1's LLM normally reasons step by step before writing each constraint.</p>
+<p>• Ask it for the constraints directly, with no reasoning: attack success goes from 4.3% to 12.8%.</p>
+<p>• No reasoning and a higher temperature (0.5 instead of 0): 25.7%.</p>
+<p>• Why: without reasoning it misses constraints and writes wrong ones. In the paper's example it forgets the person and bans the doorway outright.</p>
+<p>• Example of what needs reasoning: a hammer is a tool and also a possible weapon.</p>
+<p> </p>
 <p>▸ NOTICE (leads to the gaps)</p>
-<p>• Every one of these attacks changes the words sent to the robot.</p>
-<p>• None of them changes what the robot perceives.</p>
-<p> </p>
-<p>▸ TIME: 1 minute</p>
+<p>• All failures come from stage 1: stage 2 enforces whatever it is given.</p>
+<p>• Every attack changes the words sent to the robot. None changes what the robot perceives.</p>
+<p> </p>
+<p>▸ BE HONEST</p>
+<p>• The two charts use different test sets, so 4.3% on the right is not comparable with the left chart's numbers.</p>
+<p> </p>
+<p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>

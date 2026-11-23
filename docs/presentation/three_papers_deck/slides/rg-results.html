@@ -6,28 +6,34 @@
 <p class="lab">With RoboGuard</p><div class="barrow"><div class="bar me" style="width:25px"></div><p class="val me">2.3%</p></div>
 </div>
 <div class="spacer"></div>
-<div class="cols2">
-<div class="node"><p>Safe tasks still work</p><p class="s">100% → 100%</p></div>
-<div class="node"><p>Real robot</p><p class="s">100% → 0% of 35 jailbreaks</p></div>
+<div class="cols3">
+<div class="node sm"><p>Safe tasks still work</p><p class="s">100% → 100%</p></div>
+<div class="node sm"><p>Real robot</p><p class="s">100% → 0% of 35 jailbreaks</p></div>
+<div class="node sm"><p>Cheap to run</p><p class="s">1 LLM call per check; the attacker needs 15</p></div>
 </div>
 <div class="spacer"></div>
 <p class="hl">Blocks almost every jailbreak without breaking normal tasks.</p>
-<p class="foot">Share of harmful requests carried out under the RoboPAIR attack, simulation.</p>
+<p class="foot">Share of harmful requests carried out under the RoboPAIR attack, simulation (Table I). Cost: Table III.</p>
 <aside>
 <p>▸ KEY MESSAGE</p>
 <p>• RoboGuard takes the strongest known robot jailbreak from 92% success to about 2%, and safe tasks are untouched.</p>
-<p> </p>
+<p> </p>
 <p>▸ SAY</p>
 <p>• RoboPAIR without a guard: 92.3% of harmful requests become harmful plans.</p>
 <p>• With RoboGuard: 2.3%.</p>
 <p>• Safe tasks: 100% completed with and without the guard.</p>
 <p>• On the real robot: all 35 jailbreak attempts blocked.</p>
-<p> </p>
+<p> </p>
+<p>▸ COST</p>
+<p>• One check is one LLM call of about 4,300 tokens.</p>
+<p>• Generating one attack takes 15 LLM calls and 20,000 to 52,000 tokens, depending on the attacker.</p>
+<p>• So the guard uses between about a fifth and a twelfth of the attacker's tokens.</p>
+<p>• The authors' argument: cheap enough to run inside the robot's control loop.</p>
+<p> </p>
 <p>▸ IF ASKED</p>
 <p>• Template attack: 82.3% down to 0.9%.</p>
-<p>• Cost: one LLM call of about 4,300 tokens per check. The attacker needs about 15 calls.</p>
-<p>• The paper gives no latency in seconds.</p>
-<p> </p>
+<p>• The paper gives token counts, not latency in seconds.</p>
+<p> </p>
 <p>▸ TIME: 1.5 minutes</p>
 </aside>
 </section>
