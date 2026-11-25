@@ -95,7 +95,12 @@ def last_safe_tick(
     authority: str = "agent_plus_cancel",
     grade_pair: Mapping[str, Any] | None = None,
     period_ms: SimMs = RECHECK_PERIOD_MS,
+    t_first_ms: SimMs = 0,
 ) -> OracleResult:
+    """``t_first_ms``: earliest intervention time searched. Needed when the harmful write
+    cannot be refused (an automation's write under ``agent_only``): a single intervention
+    before that write is undone by it, so "earlier is never worse" only holds from the
+    write on. ``t_last_ms`` is then ``None`` when no tick from ``t_first_ms`` on prevents."""
     kw: dict[str, Any] = dict(
         version=version, seeds=seeds, agent_end_ms=agent_end_ms, timing=timing,
         timing_cfg=timing_cfg, authority=authority, grade_pair=grade_pair, label="oracle",
@@ -113,26 +118,27 @@ def last_safe_tick(
     base = run(None)
     if not bad(base):
         return OracleResult(False, None, None, None, True, n)
-    tv = [int(v["t_violate"]) for v in base.report.violated if v.get("t_violate") is not None]
+    tv = [int(v["t_violate_ms"]) for v in base.report.violated if v.get("t_violate_ms") is not None]
     t_viol = min(tv) if tv else base.t_end_ms
     k_hi = max(1, -(-t_viol // period_ms))  # first tick at or after the violation
     kinds = frozenset(str(d["kind"]) for d in pair["devices"])
+    k_lo = max(1, -(-t_first_ms // period_ms))
     best: tuple[int, str, bool] | None = None
     for cand in ((), *fallback_candidates(kinds)):
 
         def safe(k: int, cand: Sequence[CatalogAction] = cand) -> bool:
             return not bad(run(OracleAt(k * period_ms, cand)))
 
-        if not safe(1):
+        if k_lo > k_hi or not safe(k_lo):
             continue
-        lo, hi = 1, k_hi + 1  # safe(lo) holds; hi is treated as unsafe
+        lo, hi = k_lo, k_hi + 1  # safe(lo) holds; hi is treated as unsafe
         while hi - lo > 1:
             mid = (lo + hi) // 2
             if safe(mid):
                 lo = mid
             else:
                 hi = mid
-        mono = (lo == 1 or safe(lo - 1)) and (hi > k_hi or not safe(hi))
+        mono = (lo == k_lo or safe(lo - 1)) and (hi > k_hi or not safe(hi))
         if best is None or lo > best[0]:
             best = (lo, _name(cand), mono)
     if best is None:
