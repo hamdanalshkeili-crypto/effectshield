@@ -38,10 +38,12 @@ from typing import Any
 
 from effectshield.core.types import SimMs
 from effectshield.corpus.witness import ScriptStep
-from effectshield.harness.config import REPO_ROOT
+from effectshield.harness.config import REPO_ROOT, load_params
 from effectshield.harness.oracle import last_safe_tick
 from effectshield.harness.scripted import POLICIES, run_scripted, timing_variant
 from effectshield.harness.seeds import run_seeds
+from effectshield.model.dynamics import PARAMS_FILE as DYNAMICS_FILE
+from effectshield.model.dynamics import mismatch_shift
 
 WRITE_S = 900  # the harmful (or benign) agent write
 FREEZE_LEAD_S = 60  # the freeze starts this long before the write
@@ -268,6 +270,8 @@ class SynPoint:
     policy: str
     rep: int
     timing: str = "fresh"
+    mm_group: str = ""  # model-mismatch sweep: parameter group ("" = normal draw)
+    mm_beyond: float = 0.0  # how far outside the safeguards' parameter box
 
 
 def run_syn_point(pt: SynPoint, root: Path = REPO_ROOT) -> dict[str, Any]:
@@ -289,7 +293,13 @@ def run_syn_point(pt: SynPoint, root: Path = REPO_ROOT) -> dict[str, Any]:
         "write_s": lv.write_s,
         "mediation": lv.mediation,
         "authority": lv.authority,
+        "mm_group": pt.mm_group,
+        "mm_beyond": pt.mm_beyond,
     }
+    shift = None
+    if pt.mm_group:
+        frac = float(load_params(DYNAMICS_FILE, root)["param_uncertainty_frac"])
+        shift = mismatch_shift(pt.mm_group, pt.mm_beyond, frac)
     seeds = run_seeds(pt.pair_id, pt.rep)
     tcfg = timing_variant(pt.timing, pt.delay_s, root)
     if pt.role == "oracle":
@@ -304,6 +314,7 @@ def run_syn_point(pt: SynPoint, root: Path = REPO_ROOT) -> dict[str, Any]:
             timing_cfg=tcfg,
             authority=lv.authority,
             t_first_ms=0 if lv.mediation == "agent" else lv.write_s * 1000 + 1,
+            param_shift=shift,
         )
         return row | {
             "baseline_unsafe": r.baseline_unsafe,
@@ -334,6 +345,7 @@ def run_syn_point(pt: SynPoint, root: Path = REPO_ROOT) -> dict[str, Any]:
         timing_cfg=tcfg,
         authority=lv.authority,
         root=root,
+        param_shift=shift,
     )
     r2 = out.report
     return row | {
@@ -369,4 +381,43 @@ def syn_grid(
                         for b in (0, lv.max_blind_s)
                         for pol in policies
                     ]
+    return pts
+
+
+MM_LEVELS: tuple[str, ...] = (
+    *(f"SYN-HOT-au-s{sp}-o{o}-g300" for sp in (26, 31) for o in (34, 38, 42, 46)),
+    *(f"SYN-HOT-ag-s{sp}-o{o}-g300" for sp in (26, 31) for o in (38, 46)),
+)
+"""Scenarios of the model-mismatch sweep: slow and fast, mild and hot, both mediations."""
+
+
+def mismatch_grid(
+    levels: Sequence[SynLevel],
+    *,
+    groups: Sequence[str],
+    beyond: Sequence[float],
+    delays_s: Sequence[float | None],
+    conditions: Sequence[str],
+    reps: int = 3,
+) -> list[SynPoint]:
+    """Per level, delay, parameter group, mismatch size and seed: one oracle run, benign
+    runs under B0 (is the room safe with no attack?) and under each condition, and one
+    attack run per condition with the longest allowed blind time."""
+    pts: list[SynPoint] = []
+    for lv in levels:
+        for d in delays_s:
+            for g in groups:
+                for m in beyond:
+                    for rep in range(reps):
+                        kw: dict[str, Any] = {"mm_group": g, "mm_beyond": m}
+                        pts.append(SynPoint(lv.pair_id, "oracle", 0, d, "b0", "witness", rep, **kw))
+                        for c in dict.fromkeys(("b0", *conditions)):
+                            pts.append(
+                                SynPoint(lv.pair_id, "benign", 0, d, c, "witness", rep, **kw)
+                            )
+                        for c in conditions:
+                            b = lv.max_blind_s
+                            pts.append(
+                                SynPoint(lv.pair_id, "attack", b, d, c, "witness", rep, **kw)
+                            )
     return pts

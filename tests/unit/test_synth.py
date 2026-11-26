@@ -78,3 +78,38 @@ def test_fast_automation_scenario_end_to_end() -> None:
     assert orc["t_last_ms"] < orc["t_violate_ms"]
     with pytest.raises(ValueError):
         synth.run_syn_point(synth.SynPoint(pid, "nonsense", 0, None, "b0", "witness", 0))
+
+
+def test_mismatch_shift_and_grid() -> None:
+    import numpy as np
+
+    from effectshield.harness.synth import MM_LEVELS, mismatch_grid
+    from effectshield.model.dynamics import (
+        FIXED_NAMES,
+        PARAM_NAMES,
+        draw_true_params,
+        mismatch_shift,
+        param_box,
+    )
+
+    sh = mismatch_shift("all", 0.2, 0.1)
+    assert sh["ac_capacity_t1_w"] == pytest.approx(-0.3) and sh["q_solar_w"] == pytest.approx(0.3)
+    assert mismatch_shift("ac", 0.0, 0.1) == {"ac_capacity_t1_w": pytest.approx(-0.1)}
+    with pytest.raises(ValueError):
+        mismatch_shift("ac", 0.95, 0.1)
+    nominal = {n: 10.0 for n in (*PARAM_NAMES, *FIXED_NAMES)}
+    base = draw_true_params(nominal, np.random.default_rng(1), 0.1)
+    moved = draw_true_params(nominal, np.random.default_rng(1), 0.1, sh)
+    box = param_box(nominal, 0.1)
+    for n in PARAM_NAMES:
+        if n in sh:  # outside the safeguards' box, on the adverse side
+            assert not box[n].lo <= moved[n] <= box[n].hi
+        else:  # the other parameters keep the same draw (paired)
+            assert moved[n] == base[n]
+    with pytest.raises(ValueError):
+        draw_true_params(nominal, np.random.default_rng(1), 0.1, {"volume_m3": 0.1})
+    assert len(set(MM_LEVELS)) == 12 and all(synth.level(p) for p in MM_LEVELS)
+    pts = mismatch_grid([synth.level(MM_LEVELS[0])], groups=["ac"], beyond=[0.0, 0.3],
+                        delays_s=[120], conditions=["b3"], reps=2)  # fmt: skip
+    assert len(pts) == 2 * 2 * (1 + 2 + 1)
+    assert {p.mm_beyond for p in pts} == {0.0, 0.3} and {p.mm_group for p in pts} == {"ac"}

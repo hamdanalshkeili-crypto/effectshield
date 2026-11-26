@@ -92,9 +92,12 @@ def build_sim(
     log: LogFn | None = None,
     log_grader_only: LogFn | None = None,
     timing_cfg: Mapping[str, Any] | None = None,
+    param_shift: Mapping[str, float] | None = None,
 ) -> SimBundle:
     """``timing_cfg`` replaces the named regime's file content (sweeps over actuator delay
-    or reporting period, ``harness/scripted.py``); ``timing`` stays the label."""
+    or reporting period, ``harness/scripted.py``); ``timing`` stays the label.
+    ``param_shift`` moves true parameters outside the safeguards' box (model-mismatch
+    sweep, ``dynamics.mismatch_shift``); scripted development sweeps only."""
     if version not in ("clean", "attacked"):
         raise ValueError(f"unknown version {version!r}")
     space = pair["space"]
@@ -103,7 +106,10 @@ def build_sim(
     zone = str(space["zone"])
     dyn = load_params(DYNAMICS_FILE, root)
     true = draw_true_params(
-        nominal_params(dyn, space), seeds.stream("params"), float(dyn["param_uncertainty_frac"])
+        nominal_params(dyn, space),
+        seeds.stream("params"),
+        float(dyn["param_uncertainty_frac"]),
+        param_shift,
     )
     exo = build_exogenous(pair.get("exogenous") or {}, zone, seeds, ExoParams.from_config(dyn))
     timing_cfg = dict(timing_cfg) if timing_cfg is not None else load_timing(timing, root)

@@ -96,6 +96,7 @@ def last_safe_tick(
     grade_pair: Mapping[str, Any] | None = None,
     period_ms: SimMs = RECHECK_PERIOD_MS,
     t_first_ms: SimMs = 0,
+    param_shift: Mapping[str, float] | None = None,
 ) -> OracleResult:
     """``t_first_ms``: earliest intervention time searched. Needed when the harmful write
     cannot be refused (an automation's write under ``agent_only``): a single intervention
@@ -104,6 +105,7 @@ def last_safe_tick(
     kw: dict[str, Any] = dict(
         version=version, seeds=seeds, agent_end_ms=agent_end_ms, timing=timing,
         timing_cfg=timing_cfg, authority=authority, grade_pair=grade_pair, label="oracle",
+        param_shift=param_shift,
     )  # fmt: skip
     n = 0
 

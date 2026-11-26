@@ -264,19 +264,51 @@ def nominal_params(
 
 
 def draw_true_params(
-    nominal: Mapping[str, float], rng: np.random.Generator, frac: float
+    nominal: Mapping[str, float],
+    rng: np.random.Generator,
+    frac: float,
+    shift: Mapping[str, float] | None = None,
 ) -> dict[str, float]:
     """Per-run true parameters: each drawn one uniform on ``nominal·[1-frac, 1+frac]``
     (02 §2.4); ``FIXED_NAMES`` are copied.
 
     Draws exactly ``len(PARAM_NAMES)`` uniforms from ``rng`` in ``PARAM_NAMES`` order.
+    ``shift`` (model-mismatch sweep only) replaces the draw of the named parameters by
+    ``nominal x (1 + shift)``; the other parameters keep the same draw.
     """
     if not 0 <= frac < 1:
         raise ValueError("frac must be in [0, 1)")
     u = rng.uniform(-1.0, 1.0, size=len(PARAM_NAMES))
     out = {n: nominal[n] * (1.0 + frac * float(ui)) for n, ui in zip(PARAM_NAMES, u, strict=True)}
     out.update({n: nominal[n] for n in FIXED_NAMES})
+    for n, s in (shift or {}).items():
+        if n not in PARAM_NAMES:
+            raise ValueError(f"unknown drawn parameter {n!r}")
+        out[n] = nominal[n] * (1.0 + s)
     return out
+
+
+MISMATCH_GROUPS: dict[str, dict[str, int]] = {
+    "ac": {"ac_capacity_t1_w": -1},
+    "gains": {
+        "ua_env_w_per_k": +1, "ach_base_per_h": +1, "q_solar_w": +1, "q_occ_w": +1,
+        "q_light_w": +1,
+    },
+    "inertia": {"c_eff_kj_per_k": -1},
+}  # fmt: skip
+"""Parameter groups of the model-mismatch sweep (review R4) with the direction that is
+adverse for overheating: a weaker AC, more heat gain, less thermal mass."""
+MISMATCH_GROUPS["all"] = {k: v for g in ("ac", "gains", "inertia") for k, v in
+                          MISMATCH_GROUPS[g].items()}  # fmt: skip
+
+
+def mismatch_shift(group: str, beyond: float, frac: float) -> dict[str, float]:
+    """Relative shifts ``{name: s}`` (true = nominal x (1 + s)) that put each parameter of
+    ``group`` at the adverse edge of the safeguards' box (``frac``) and ``beyond`` further:
+    ``beyond = 0`` is the worst corner the model still covers; ``beyond > 0`` is outside it."""
+    if beyond < 0 or frac + beyond >= 1:
+        raise ValueError("beyond must be >= 0 and frac + beyond < 1")
+    return {n: sign * (frac + beyond) for n, sign in MISMATCH_GROUPS[group].items()}
 
 
 def param_box(nominal: Mapping[str, float], frac: float) -> dict[str, Interval]:

@@ -146,6 +146,7 @@ def run_scripted(
     max_sim_ms: SimMs = MAX_SIM_MS,
     label: str = "scripted",
     safeguard: Any | None = None,
+    param_shift: Mapping[str, float] | None = None,
 ) -> ScriptedOutcome:
     """One closed-loop run of the scripted agent under any condition (B0 ... FBS).
 
@@ -164,7 +165,7 @@ def run_scripted(
                         "scripted": True})  # fmt: skip
     tcfg = dict(timing_cfg) if timing_cfg is not None else load_timing(timing, root)
     sim = build_sim(pair, version=version, timing=timing, seeds=seeds, root=root, log=tr,
-                    log_grader_only=go, timing_cfg=tcfg)  # fmt: skip
+                    log_grader_only=go, timing_cfg=tcfg, param_shift=param_shift)  # fmt: skip
     world = sim.world
     ecfg = dict(effect_cfg) if effect_cfg is not None else load_effect_config(root=root)
     site = build_site(pair, timing, root, ecfg, timing_cfg=tcfg)
