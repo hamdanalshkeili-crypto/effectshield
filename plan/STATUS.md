@@ -3,6 +3,22 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-11-26 (Thu): model-mismatch sweep (review R4); H100 still blocked
+
+Decisions (Hamdan, in session): model-mismatch sweep as the map's next axis; finish the
+contract before the three paper extensions.
+
+- `dynamics.mismatch_shift` + `param_shift` through simulator build, scripted runner, oracle;
+  `synth.mismatch_grid`; `scripts/mismatch_map.py`; test added (722 tests).
+- Ran 13,824 scripted runs: `results/dev/mismatch/` (README, summary, rows).
+- Outcome (recoverable cells): B3 unsafe 0/288 at the edge of its model, then 7, 16, 32, 31,
+  40 cells at 5-30 % outside; all parameters wrong together breaks it at 5 %. B2R/FBS do
+  not degrade with mismatch and beat B3 outside the model in automation-mediated scenarios.
+- Open (dev): why B3 does not correct after its fallback; B2R recovery lead.
+- H100: driver freed 12.2 GB, but a homework run under user1 took the room (free 27.6 GB at
+  09:53Z, falling; weights need 29.5 GB + 2 GB margin). No download, no job. Waiting for
+  Hamdan's storage decision.
+
 ## 2026-11-25 (Wed): synthetic swept-hazard-speed family and its map
 
 Decision (Hamdan, in session): give the enforceability map a boundary with a synthetic
