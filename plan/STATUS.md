@@ -3,6 +3,23 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-11-25 (Wed): synthetic swept-hazard-speed family and its map
+
+Decision (Hamdan, in session): give the enforceability map a boundary with a synthetic
+scenario family in which hazard speed is swept. Frozen corpus and dev pairs untouched.
+
+- Built `effectshield/harness/synth.py` (36 SYN-HOT scenarios generated in code, agent- and
+  automation-mediated) and `scripts/synth_map.py`; tests in `tests/unit/test_synth.py`.
+- Oracle fixes: reads `t_violate_ms`; search can start after a write that cannot be refused.
+- Ran 13,680 scripted runs (no LLM): `results/dev/synthmap/` (README, summary, rows).
+- Outcome: slack swept from 45 min to 1 min; nothing unrecoverable; B3 0/1,440 attack runs
+  unsafe; B2R about 3 in 10, not ordered by hazard speed (fixed recovery lead vs actuator
+  delay: a safeguard shortfall, not an enforceability limit). No boundary found for
+  thermal hazards.
+- Open: B2R recovery lead (dev tuning); whether the map needs another axis (model mismatch,
+  R4) to show a boundary: to put to Hamdan.
+- H100 (26 Nov read): quota still 81,957 MB used; weights not downloaded.
+
 ## 2026-10-10 (Sat): physics v1, attacker limits v1, B1 off-when-hot, dev pairs re-validated
 
 Implements the decisions recorded in DECISIONS.md on 7 and 10 Oct: Q39 (physics v1 = M1–M4),
