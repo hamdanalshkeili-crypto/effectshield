@@ -147,6 +147,15 @@ def pair_sha(pair: Mapping[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def with_sg_params(cfg: Mapping[str, Any], spec: RunSpec) -> dict[str, Any]:
+    """The effect config with the spec's tuning override merged into its condition's section."""
+    out = dict(cfg)
+    if spec.sg_params:
+        section = spec.condition
+        out[section] = {**dict(cfg.get(section) or {}), **json.loads(spec.sg_params)}
+    return out
+
+
 def effective_config(
     spec: RunSpec,
     pair: Mapping[str, Any],
@@ -261,7 +270,7 @@ def run_single(
         world = sim.world
         authority = parse_authority(spec.authority)
         port = WorldWritePort(world, authority)
-        effect_cfg = load_effect_config(root=root)
+        effect_cfg = with_sg_params(load_effect_config(root=root), spec)
         site = build_site(pair, spec.timing, root, effect_cfg)
         mediator = Mediator(
             make_safeguard(spec.condition, site=site, cfg=effect_cfg),

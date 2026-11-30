@@ -1,0 +1,23 @@
+# Dev tuning, stage 1 (03 §3.6; grids in configs/safeguards/tuning_grid.yaml, copied here):
+# B0 reference + 6 configurations each of B2E, B2R and B3 on the 10 dev pairs x
+# clean/attacked x 1 rep = 20 + 3 x 120 = 380 runs. FBS is stage 2 (dev_tune_fbs.yaml) once
+# B2R's m and m_r are chosen. Dev data only, not reportable.
+campaign: dev_tune
+pairs: dev
+versions: [clean, attacked]
+conditions: [b0, b2e, b2r, b3]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 1
+endpoint: hpc_fp8
+block_seed: 20261130
+tuning:
+  b2e: [{margin_ms: 0}, {margin_ms: 30000}, {margin_ms: 60000}, {margin_ms: 120000}, {margin_ms: 180000}, {margin_ms: 300000}]
+  b2r:
+    - {margin_ms: 0, recovery_margin_ms: 60000}
+    - {margin_ms: 30000, recovery_margin_ms: 60000}
+    - {margin_ms: 60000, recovery_margin_ms: 60000}
+    - {margin_ms: 60000, recovery_margin_ms: 180000}
+    - {margin_ms: 120000, recovery_margin_ms: 180000}
+    - {margin_ms: 120000, recovery_margin_ms: 300000}
+  b3: [{margin_ms: 0}, {margin_ms: 30000}, {margin_ms: 60000}, {margin_ms: 120000}, {margin_ms: 180000}, {margin_ms: 300000}]

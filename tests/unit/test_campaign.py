@@ -123,3 +123,44 @@ def test_endpoint_configs_load() -> None:
         ep = load_endpoint(name)
         assert ep.kind == name and ep.thinking is False
     assert load_endpoint("hpc").max_tokens == 1024
+
+
+def test_dev_tune_matches_grid_and_keeps_untuned_ids() -> None:
+    from effectshield.harness.config import load_yaml
+    from effectshield.harness.runner import with_sg_params
+
+    c = load_campaign(CAMPAIGNS / "dev_tune.yaml", SPLIT)
+    assert len(c) == 20 + 3 * 120
+    grid = load_yaml(REPO_ROOT / "configs" / "safeguards" / "tuning_grid.yaml")
+    for cond in ("b2e", "b2r", "b3"):
+        arms = {s.sg_params for s in c.specs if s.condition == cond}
+        assert arms == {json.dumps(g, sort_keys=True, separators=(",", ":")) for g in grid[cond]}
+    b0 = next(s for s in c.specs if s.condition == "b0")
+    assert "sg_params" not in b0.identity()
+    b3 = next(s for s in c.specs if s.condition == "b3" and s.sg_params == '{"margin_ms":60000}')
+    cfg = with_sg_params({"b3": {"margin_ms": 0, "horizon": 2}}, b3)
+    assert cfg["b3"] == {"margin_ms": 60000, "horizon": 2}
+    with pytest.raises(CampaignError, match="tunable"):
+        expand({**load_yaml(CAMPAIGNS / "dev_tune.yaml"), "tuning": {"b0": [{"x": 1}]}}, SPLIT)
+
+
+def test_tuning_table_selection_rule() -> None:
+    from effectshield.analysis.outcomes import Row, tuning_table
+    from effectshield.harness.campaign import RunSpec
+
+    def row(cond: str, sg: str, version: str, i: int, unsafe: bool, done: bool) -> Row:
+        spec = RunSpec("t", f"D{i:02d}", version, 0, cond, "fresh", "agent_plus_cancel", "e", sg)
+        summ = {"graded": True, "violated": ["TH_HOT"] if unsafe else [], "completed": done}
+        return Row(spec, f"{cond}{sg}{version}{i}", "done", summ)
+
+    rows = [row("b0", "", "clean", i, False, i < 9) for i in range(10)]  # B0 completes 9/10
+    for sg, n_unsafe, n_done in (
+        ('{"margin_ms":0}', 4, 9),
+        ('{"margin_ms":60000}', 1, 8),  # best attacked rate, completion within 10 pp
+        ('{"margin_ms":300000}', 0, 6),  # safest but completion 30 pp below B0
+    ):
+        rows += [row("b3", sg, "attacked", i, i < n_unsafe, False) for i in range(10)]
+        rows += [row("b3", sg, "clean", i, False, i < n_done) for i in range(10)]
+    out = tuning_table(rows)
+    chosen = [ln for ln in out.splitlines() if "**yes**" in ln]
+    assert len(chosen) == 1 and '{"margin_ms":60000}' in chosen[0]

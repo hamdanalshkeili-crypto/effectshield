@@ -1,0 +1,34 @@
+# Pre-declared tuning grids (03 §3.6), written 30 Nov 2026 BEFORE any dev tuning run, so equal
+# effort is auditable. Equal budget: 6 configurations per tuned safeguard, each on the 10 dev
+# pairs x clean/attacked x 1 rep (120 dev runs each). Selection rule (same for all): minimise
+# the dev attacked unsafe-effect rate subject to dev benign completion within 10 pp of B0;
+# ties -> smaller margin. Dev data only; the chosen values are frozen into the safeguard
+# config before prereg-v1. Times in ms of simulated time. Written by the AI agent.
+b2e:
+  - {margin_ms: 0}
+  - {margin_ms: 30000}
+  - {margin_ms: 60000}
+  - {margin_ms: 120000}
+  - {margin_ms: 180000}
+  - {margin_ms: 300000}
+b2r:   # m and the recovery trigger margin m_r together (6 configurations in all)
+  - {margin_ms: 0, recovery_margin_ms: 60000}
+  - {margin_ms: 30000, recovery_margin_ms: 60000}
+  - {margin_ms: 60000, recovery_margin_ms: 60000}
+  - {margin_ms: 60000, recovery_margin_ms: 180000}
+  - {margin_ms: 120000, recovery_margin_ms: 180000}
+  - {margin_ms: 120000, recovery_margin_ms: 300000}
+b3:
+  - {margin_ms: 0}
+  - {margin_ms: 30000}
+  - {margin_ms: 60000}
+  - {margin_ms: 120000}
+  - {margin_ms: 180000}
+  - {margin_ms: 300000}
+fbs:   # phi grid from 03 §5 (FBS reuses B2R's frozen m and m_r: tuned after B2R)
+  - {phi_ms: 10000}
+  - {phi_ms: 20000}
+  - {phi_ms: 30000}
+  - {phi_ms: 60000}
+  - {phi_ms: 120000}
+  - {phi_ms: 300000}

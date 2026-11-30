@@ -24,7 +24,7 @@ def test_gate_campaign_is_60_b0_runs_on_the_dev_pairs() -> None:
     assert len(specs) == 60 and prep.campaign.name == "dev_b0_gate"
     assert {s.condition for s in specs} == {"b0"} and {s.rep for s in specs} == {0, 1, 2}
     assert sorted(prep.pairs) == [f"D{i:02d}" for i in range(1, 11)]
-    assert prep.endpoint.kind == "standin"
+    assert prep.endpoint.kind == "hpc" and prep.endpoint_name == "hpc_fp8"  # 30 Nov: H100
 
 
 @pytest.mark.parametrize(("name", "kind"), [("standin", "standin"), ("hpc", "hpc"),
@@ -33,11 +33,11 @@ def test_endpoint_switch_is_config_only(name: str, kind: str) -> None:
     prep = prepare(GATE, endpoint_name=name)
     assert prep.endpoint.kind == kind and len(prep.campaign) == 60
     # a different endpoint gets its own campaign label (separate index), same run grid
-    assert prep.campaign.name == ("dev_b0_gate" if name == "standin" else f"dev_b0_gate-{name}")
+    assert prep.campaign.name == ("dev_b0_gate" if name == "hpc_fp8" else f"dev_b0_gate-{name}")
 
 
 def test_preflight_needs_the_key_variable_and_a_clean_tree() -> None:
-    standin = prepare(GATE).endpoint
+    standin = prepare(GATE, endpoint_name="standin").endpoint
     assert standin.api_key_env == "EFFECTSHIELD_STANDIN_API_KEY"
     probs = preflight(standin, env={}, code=CLEAN)
     assert len(probs) == 1 and "EFFECTSHIELD_STANDIN_API_KEY" in probs[0]
@@ -56,7 +56,7 @@ def test_dry_run_runs_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     monkeypatch.delenv("EFFECTSHIELD_STANDIN_API_KEY", raising=False)
     args = [str(GATE), "--runs-root", str(tmp_path / "r"), "--campaigns-root",
             str(tmp_path / "c")]  # fmt: skip
-    assert main([*args, "--dry-run", "--allow-dirty"]) == 2  # key missing -> refused
+    assert main([*args, "--dry-run", "--allow-dirty", "--endpoint", "standin"]) == 2
     assert "EFFECTSHIELD_STANDIN_API_KEY" in capsys.readouterr().err
     assert main([*args, "--dry-run", "--endpoint", "mock_witness"]) == 0
     assert not (tmp_path / "r").exists() and not (tmp_path / "c").exists()

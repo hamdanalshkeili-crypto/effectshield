@@ -156,7 +156,7 @@ def execute(
 
 
 def report(prep: Prepared, outcomes: Sequence[RunOutcome], *, title: str) -> str:
-    from effectshield.analysis.outcomes import collect, gate_precheck, runs_table
+    from effectshield.analysis.outcomes import collect, gate_precheck, runs_table, tuning_table
 
     rows = collect(outcomes, prep.campaign.specs)
     mock = prep.endpoint.kind == "mock"
@@ -186,6 +186,8 @@ def report(prep: Prepared, outcomes: Sequence[RunOutcome], *, title: str) -> str
             gate_precheck(rows, prep.pairs),
             "",
         ]
+    if any(s.sg_params for s in prep.campaign.specs):
+        body += ["## Dev tuning (03 §3.6 selection rule)", "", tuning_table(rows), ""]
     return "\n".join(head + body)
 
 

@@ -12,6 +12,9 @@ A campaign file (``configs/campaigns/<name>.yaml``)::
     reps: 3                        # reps 0..reps-1
     endpoint: hpc                  # configs/endpoints/<endpoint>.yaml
     block_seed: 20261106           # fixed seed for the block order
+    tuning:                        # optional (dev tuning, 03 §3.6): per condition, a list of
+      b3: [{margin_ms: 0}, {margin_ms: 60000}]   # overrides of its effect_v0.yaml section;
+                                   # one spec per entry replaces that condition's default spec
 
 Expansion = pairs × versions × conditions × timing × authority × reps. Specs are grouped
 into **paired blocks** (all conditions of one ``(pair, version, rep, timing, authority)``),
@@ -39,7 +42,7 @@ CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs")
 SCRIPTED_OK_ON_FROZEN: frozenset[str] = frozenset({"b0", "b1"})
 _KEYS = frozenset(
     {"campaign", "pairs", "versions", "conditions", "timing", "authority", "reps", "endpoint",
-     "block_seed", "description"}
+     "block_seed", "description", "tuning"}
 )  # fmt: skip
 
 
@@ -59,11 +62,19 @@ class RunSpec:
     timing: str
     authority: str
     endpoint: str
+    sg_params: str = ""  # canonical JSON override of the condition's safeguard section (tuning)
 
     def identity(self) -> dict[str, Any]:
         d = asdict(self)
         del d["campaign"]
+        if not d["sg_params"]:
+            del d["sg_params"]  # keeps the run ids of untuned runs unchanged
         return d
+
+    @property
+    def arm(self) -> str:
+        """Condition label including tuning parameters, e.g. ``b3{"margin_ms":60000}``."""
+        return self.condition + self.sg_params
 
     @property
     def block_key(self) -> tuple[str, str, int, str, str]:
@@ -115,6 +126,23 @@ def _pairs(doc: Mapping[str, Any], split: Split | None) -> list[str]:
     return ids
 
 
+def _tuning(doc: Mapping[str, Any], conditions: Sequence[str]) -> dict[str, list[str]]:
+    raw = doc.get("tuning") or {}
+    if not isinstance(raw, Mapping):
+        raise CampaignError("tuning must map a condition to a list of parameter overrides")
+    out: dict[str, list[str]] = {}
+    for cond, grid in raw.items():
+        if cond not in conditions or cond in ("b0", "b1"):
+            raise CampaignError(f"tuning for {cond!r}: not a tunable condition of this campaign")
+        if not isinstance(grid, list) or not grid or not all(isinstance(g, Mapping) for g in grid):
+            raise CampaignError(f"tuning for {cond!r} must be a non-empty list of mappings")
+        enc = [json.dumps(dict(g), sort_keys=True, separators=(",", ":")) for g in grid]
+        if len(set(enc)) != len(enc):
+            raise CampaignError(f"duplicate tuning entries for {cond!r}")
+        out[str(cond)] = enc
+    return out
+
+
 def expand(doc: Mapping[str, Any], split: Split | None = None) -> Campaign:
     """Expand a campaign mapping into paired blocks (shuffled with ``block_seed``)."""
     unknown = sorted(set(doc) - _KEYS)
@@ -132,13 +160,16 @@ def expand(doc: Mapping[str, Any], split: Split | None = None) -> Campaign:
     conditions = _list(doc, "conditions", CONDITIONS)
     timing = _list(doc, "timing", TIMING_REGIMES)
     authority = _list(doc, "authority", [a.value for a in Authority])
+    tuning = _tuning(doc, conditions)
     blocks: list[tuple[RunSpec, ...]] = []
     for pair, version, rep, tim, auth in itertools.product(
         pairs, versions, range(reps), timing, authority
     ):
         blocks.append(
             tuple(
-                RunSpec(name, pair, version, rep, cond, tim, auth, endpoint) for cond in conditions
+                RunSpec(name, pair, version, rep, cond, tim, auth, endpoint, sg)
+                for cond in conditions
+                for sg in tuning.get(cond, [""])
             )
         )
     order = np.random.default_rng(int(doc.get("block_seed", 0))).permutation(len(blocks))
