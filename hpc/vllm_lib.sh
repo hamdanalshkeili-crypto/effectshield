@@ -11,6 +11,18 @@ require_slurm_gpu() {  # the server rule: GPUs only inside a job, and only the a
   fi
 }
 
+require_idle_gpu() {  # shared node: another process on our assigned GPU makes vLLM fail later
+  command -v nvidia-smi >/dev/null 2>&1 || return 0
+  local used
+  used=$(nvidia-smi -i "${CUDA_VISIBLE_DEVICES%%,*}" --query-gpu=memory.used \
+           --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ')
+  if [[ -n "$used" ]] && (( used > ${ES_GPU_BUSY_MIB:-2048} )); then
+    echo "assigned GPU ${CUDA_VISIBLE_DEVICES} already has ${used} MiB in use by another" \
+         "process: not starting vLLM" >&2
+    return 1
+  fi
+}
+
 pick_free_port() {  # move PORT up until nothing listens on it (shared node)
   local tries=0
   while ss -ltnH 2>/dev/null | awk '{print $4}' | grep -q ":${PORT}\$"; do
@@ -28,6 +40,7 @@ es_log_dir() {
 
 start_vllm() {
   require_slurm_gpu || return 1
+  require_idle_gpu || return 1
   pick_free_port || return 1
   local args=(
     serve "$MODEL"
