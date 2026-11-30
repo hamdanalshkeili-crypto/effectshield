@@ -16,9 +16,19 @@ fi
 "$UV" --version
 if [[ ! -x "$VLLM_VENV/bin/vllm" ]]; then
   "$UV" venv --python "$VLLM_PYTHON" "$VLLM_VENV"
-  "$UV" pip install --python "$VLLM_VENV/bin/python" "vllm==$VLLM_VERSION"
+  "$UV" pip install --python "$VLLM_VENV/bin/python" "vllm==$VLLM_VERSION" \
+    --torch-backend="$TORCH_BACKEND"
 fi
 "$VLLM_VENV/bin/vllm" --version
+# The CUDA build of torch must not be newer than what the node's driver supports.
+"$VLLM_VENV/bin/python" - <<'PY'
+import subprocess, torch
+drv = subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout
+cap = drv.split("CUDA Version:")[1].split()[0] if "CUDA Version:" in drv else None
+print("torch", torch.__version__, "CUDA build", torch.version.cuda, "driver supports", cap)
+if cap and tuple(map(int, torch.version.cuda.split(".")[:1])) > tuple(map(int, cap.split(".")[:1])):
+    raise SystemExit("torch is built for a newer CUDA major version than the driver supports")
+PY
 "$UV" pip freeze --python "$VLLM_VENV/bin/python" > "$ES_PROJECT_DIR/vllm-venv.freeze.txt"
 "$UV" sync --frozen                       # harness environment (.venv in the repo copy)
 "$UV" cache clean                         # wheels are several GB; the quota is shared

@@ -22,7 +22,7 @@ Rules these scripts follow:
 |---|---|
 | `env.sh` | All settings: folder, tool paths, model variant (model, commit, endpoint config), vLLM options, port. |
 | `push_repo.sh` | Run locally. `push`: copy the committed repo to the server. `pull`: fetch `runs/` and `hpc_logs/`. |
-| `setup_h100.sh` | Run once on the server (CPU and network only): uv, Python 3.12, vLLM 0.33.0, the harness environment. |
+| `setup_h100.sh` | Run once on the server (CPU and network only): uv, Python 3.12, vLLM 0.31.0 with torch 2.13.0+cu129, the harness environment. |
 | `fetch_weights.sh` | Run once per variant on the server: quota check, then download the pinned commit. |
 | `vllm_lib.sh` | `start_vllm`, `wait_for_vllm`, `start_gpu_monitor`, `count_failed_calls`, `stop_all`. |
 | `serve_vllm.sbatch` | Server only, 1 h, for a smoke test. |
@@ -62,7 +62,7 @@ The campaign preflight refuses a dirty git tree. A campaign is never resumed at 
 
 ## Still to verify on the server
 
-- vLLM 0.33.0 installs under uv-managed Python 3.12 and matches the node's NVIDIA driver.
+- vLLM 0.31.0 with torch 2.13.0+cu129 under uv-managed Python 3.12. The node's driver is 560.35 (CUDA 12.6): vLLM 0.33.0 (torch 2.14.0, CUDA 13.0 build only) failed at start in job 1284 on 30 Nov 2026; the earlier note that it matched the driver had not been checked on a GPU.
 - Flags: tool parser `qwen3_coder` and reasoning parser `qwen3` are from the vLLM recipe for
   this model (recipes.vllm.ai, read 11 Nov 2026); `--language-model-only` and the other flags
   are to check with `vllm serve --help`.

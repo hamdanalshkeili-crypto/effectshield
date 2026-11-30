@@ -23,10 +23,14 @@ export HF_HUB_DISABLE_TELEMETRY=1
 # Nothing goes to $HOME (13 GB free on the root filesystem): uv's cache and its Python builds
 # are redirected. No credentials are stored on the server (the repo arrives by rsync).
 : "${UV:=$ES_PROJECT_DIR/bin/uv}"
-: "${VLLM_VERSION:=0.33.0}"                               # PyPI, 2 Nov 2026; needs Python >= 3.11
+: "${VLLM_VERSION:=0.31.0}"                               # PyPI; needs Python >= 3.11
+# The node's NVIDIA driver is 560.35 (CUDA 12.6). vLLM 0.33.0 needs torch 2.14.0, which has
+# no CUDA 12.8/12.9 build; its default CUDA 13.0 build fails at start ("driver too old",
+# job 1284, 30 Nov 2026). vLLM 0.31.0 + torch 2.13.0+cu129 resolves and supports the model.
+: "${TORCH_BACKEND:=cu129}"
 : "${VLLM_PYTHON:=3.12}"
 : "${VLLM_VENV:=$ES_PROJECT_DIR/vllm-venv}"
-export UV VLLM_VERSION VLLM_PYTHON VLLM_VENV
+export UV VLLM_VERSION VLLM_PYTHON VLLM_VENV TORCH_BACKEND
 export UV_CACHE_DIR="$ES_PROJECT_DIR/uv-cache"
 export UV_PYTHON_INSTALL_DIR="$ES_PROJECT_DIR/uv-python"
 export XDG_CACHE_HOME="$ES_PROJECT_DIR/cache"
