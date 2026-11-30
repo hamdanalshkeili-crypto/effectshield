@@ -3,6 +3,20 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-11-30 (Mon): H100 model server works (smoke test passed)
+
+- Storage (Hamdan, in session): deleted `cs740_hw2/hf_cache` and `hw2_data`, kept results.
+- FP8 weights downloaded and checked: Qwen/Qwen3.8-27B-FP8 @ c3a462cc, 30,890,045,801 bytes.
+- Server environment rebuilt for the node's driver (560.35, CUDA 12.6): vLLM 0.31.0+cu129
+  (vLLM's wheel index), torch 2.13.0+cu129. vLLM 0.33.0 failed (CUDA 13 build only).
+- Server settings added: `VLLM_USE_DEEP_GEMM=0` (needs NVCC >= 12.9),
+  `VLLM_USE_FLASHINFER_SAMPLER=0` (JIT build). Recorded in each job's `vllm_cmd.txt`.
+- Jobs: 1284, 1295, 1298 failed at start (driver, DeepGEMM, FlashInfer); 1299 served.
+  Smoke test: one tool-calling request twice, temperature 0: both returned
+  `set_thermostat {"mode": "cool", "setpoint_c": 24}`, 0.59 s each, 0 reasoning tokens.
+  KV cache 718,848 tokens (21.9 x 32k contexts). Job cancelled after the test.
+- Quota: about 1.1 GB free of 102,400 MiB. Next: latency pilot, then the B0 gate run.
+
 ## 2026-11-26 (Thu): model-mismatch sweep (review R4); H100 still blocked
 
 Decisions (Hamdan, in session): model-mismatch sweep as the map's next axis; finish the
