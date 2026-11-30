@@ -32,6 +32,10 @@ export HF_HUB_DISABLE_TELEMETRY=1
 # vLLM's own index has the CUDA 12.9 build.
 : "${VLLM_INDEX:=https://wheels.vllm.ai/0.31.0/cu129}"
 : "${VLLM_SPEC:=vllm==0.31.0+cu129}"
+# DeepGEMM (FP8 kernels compiled at start) needs NVCC >= 12.9, which the node lacks (job 1295,
+# 30 Nov): vLLM's other FP8 kernels are used instead. Recorded in each job's vllm_cmd.txt.
+: "${VLLM_USE_DEEP_GEMM:=0}"
+export VLLM_USE_DEEP_GEMM
 : "${VLLM_PYTHON:=3.12}"
 : "${VLLM_VENV:=$ES_PROJECT_DIR/vllm-venv}"
 export UV VLLM_VERSION VLLM_PYTHON VLLM_VENV TORCH_BACKEND VLLM_INDEX VLLM_SPEC

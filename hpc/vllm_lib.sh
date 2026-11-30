@@ -48,7 +48,7 @@ start_vllm() {
   )
   # shellcheck disable=SC2206
   local extra=($EXTRA_VLLM_ARGS)
-  echo "vllm ${args[*]} ${extra[*]}" > "$ES_JOB_LOG/vllm_cmd.txt"
+  echo "VLLM_USE_DEEP_GEMM=${VLLM_USE_DEEP_GEMM:-} vllm ${args[*]} ${extra[*]}" > "$ES_JOB_LOG/vllm_cmd.txt"
   "$VLLM_VENV/bin/vllm" "${args[@]}" "${extra[@]}" > "$ES_JOB_LOG/vllm.log" 2>&1 &
   VLLM_PID=$!
   export VLLM_PID
