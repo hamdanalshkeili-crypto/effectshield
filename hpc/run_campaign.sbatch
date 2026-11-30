@@ -33,6 +33,8 @@ trap stop_all EXIT
 : "${PILOT_PAIRS:=D01,D03,D06}"
 : "${PILOT_THINKING:=off,on}"
 : "${PILOT_CONCURRENCY:=1,4,8}"
+: "${PILOT_REPS:=1}"
+: "${PILOT_VERSIONS:=clean}"
 
 { echo "job ${SLURM_JOB_ID:-local} on $(hostname) $(date -Is)"; git -C "$ES_REPO" rev-parse HEAD
   echo "MODE=$MODE VARIANT=$VARIANT MODEL=$MODEL REVISION=$REVISION TP=$TP_SIZE"
@@ -49,6 +51,7 @@ status=0
 if [[ "$MODE" == "pilot" ]]; then
   "$UV" run --frozen python scripts/pilot_latency.py --endpoint "$ES_ENDPOINT" \
     --base-url "$ES_BASE_URL" --pairs "$PILOT_PAIRS" --thinking "$PILOT_THINKING" --concurrency "$PILOT_CONCURRENCY" \
+    --reps "$PILOT_REPS" --versions "$PILOT_VERSIONS" \
     --rung "$VARIANT-tp$TP_SIZE" || status=$?
 else
   name=$(basename "$CAMPAIGN" .yaml)
