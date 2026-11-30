@@ -6,7 +6,7 @@
 #
 #   sbatch --export=ALL,CAMPAIGN=configs/campaigns/dev_b0_gate.yaml,CONCURRENCY=1 \
 #     hpc/run_campaign.sbatch
-#   sbatch ... --export=ALL,MODE=pilot,VARIANT=fp8,PILOT_CONCURRENCY=1,4,8 hpc/run_campaign.sbatch
+#   sbatch ... --export=ALL,MODE=pilot,VARIANT=fp8 hpc/run_campaign.sbatch   (PILOT_CONCURRENCY defaults to 1,4,8; sbatch --export splits on commas, so a list cannot be passed there)
 #
 # H100 server: gpu-student allows 6 h and at most 2 jobs for user1 across ALL sessions, so
 # every submit is announced to the phd-driver session first. Check with `sbatch --test-only`.

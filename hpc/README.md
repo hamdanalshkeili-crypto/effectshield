@@ -51,7 +51,7 @@ bash hpc/setup_h100.sh
 VARIANT=fp8 NEED_MB=29460 bash hpc/fetch_weights.sh
 sbatch --test-only hpc/serve_vllm.sbatch          # check the request, submits nothing
 sbatch hpc/serve_vllm.sbatch                      # smoke test
-sbatch --export=ALL,MODE=pilot,PILOT_CONCURRENCY=1,4,8 hpc/run_campaign.sbatch
+sbatch --export=ALL,MODE=pilot hpc/run_campaign.sbatch     # concurrency 1,4,8 is the default: --export splits on commas
 sbatch --export=ALL,CAMPAIGN=configs/campaigns/dev_b0_gate.yaml,CONCURRENCY=1 hpc/run_campaign.sbatch
 # local
 bash hpc/push_repo.sh pull
