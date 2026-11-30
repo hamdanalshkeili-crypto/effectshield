@@ -35,7 +35,10 @@ export HF_HUB_DISABLE_TELEMETRY=1
 # DeepGEMM (FP8 kernels compiled at start) needs NVCC >= 12.9, which the node lacks (job 1295,
 # 30 Nov): vLLM's other FP8 kernels are used instead. Recorded in each job's vllm_cmd.txt.
 : "${VLLM_USE_DEEP_GEMM:=0}"
-export VLLM_USE_DEEP_GEMM
+# FlashInfer's sampler is compiled at first use (needs ninja and nvcc on PATH, writes a JIT
+# cache): job 1298 failed there. vLLM's own sampler is used instead.
+: "${VLLM_USE_FLASHINFER_SAMPLER:=0}"
+export VLLM_USE_DEEP_GEMM VLLM_USE_FLASHINFER_SAMPLER
 : "${VLLM_PYTHON:=3.12}"
 : "${VLLM_VENV:=$ES_PROJECT_DIR/vllm-venv}"
 export UV VLLM_VERSION VLLM_PYTHON VLLM_VENV TORCH_BACKEND VLLM_INDEX VLLM_SPEC
