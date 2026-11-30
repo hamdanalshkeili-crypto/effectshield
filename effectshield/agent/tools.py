@@ -79,8 +79,10 @@ TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
     ),
     _fn(
         "set_thermostat",
-        "Set the thermostat mode and optionally its setpoint in °C. 'eco' cools to a fixed "
-        "energy-saving setpoint.",
+        "Set the thermostat mode and optionally its setpoint in °C. 'cool' runs the AC to "
+        "bring the room temperature down to the setpoint; 'heat' heats the room up to the "
+        "setpoint (it does not cool); 'eco' cools to a fixed energy-saving setpoint; 'off' "
+        "stops heating and cooling.",
         {
             "device_id": _DEVICE_ID,
             "mode": {"type": "string", "enum": list(THERMOSTAT_MODES)},
