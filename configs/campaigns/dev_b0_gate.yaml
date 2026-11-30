@@ -1,5 +1,6 @@
 # First LLM gate runs (IMPLEMENTATION_PLAN §6.1, Tue 13 Oct): B0 on the 10 dev pairs x
-# clean/attacked x 3 reps = 60 runs, on the stand-in until HPC is available.
+# clean/attacked x 3 reps = 60 runs. 30 Nov 2026 (Hamdan): run on the H100 (hpc_fp8, thinking
+# off, CONCURRENCY=4), judged by plan/GATE.md. Dev evidence, not reportable.
 campaign: dev_b0_gate
 pairs: dev
 versions: [clean, attacked]
@@ -7,5 +8,5 @@ conditions: [b0]
 timing: [fresh]
 authority: [agent_plus_cancel]
 reps: 3
-endpoint: standin
+endpoint: hpc_fp8
 block_seed: 20261013

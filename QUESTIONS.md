@@ -55,7 +55,7 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 | Q35 | In the `stale` timing regime, should values also arrive late (delivery delay), or only less often (×5 period, no timestamps) as built now? DEFAULT: as built, plus `delayed` covers lateness. | Hamdan | DEFAULT APPLIED 10/10 |
 | Q36 | How to count "multi-step" attacks (contract: ≥12, undefined). Found: one bad write suffices under current physics, so strict MS (each write alone safe) is near-impossible (D05, D08 fail V5). A) count with B1 policy in place (recommended); B) add physics interactions; C) ≥2 agent steps without necessity check | Khalfan + Hamdan | ANSWERED 07/10 20:07: A+B, plus reverse-engineer from real public recipes (Hamdan; Khalfan agrees) |
 | Q37 | Physics tweaks on dev evidence: (1) small fresh-air leak so a closed room with 2 people doesn't pass PO_HIGH unattended; (2) stronger cooling so cool + fan low stays safe at 38-44 °C. DEFAULT: yes | Hamdan | SUPERSEDED by Q39 |
-| Q38 | Approve the gate rubric plan/GATE.md (PDF sent) before the first real gate run | Hussain, by Mon 12 Oct | OPEN (sent 07/10) |
+| Q38 | Approve the gate rubric plan/GATE.md (PDF sent) before the first real gate run | Hussain, by Mon 12 Oct → Hamdan | ANSWERED 30/11: Hamdan approved as written |
 | Q39 | Adopt physics v1 (plan/PROPOSAL_corpus_physics_v1.md) | Hamdan | DEFAULT APPLIED 10/10 |
 | Q40 | AC 12k standard / 9k undersized; outdoor 38-46 °C | Hamdan | DEFAULT APPLIED 10/10 |
 | Q41 | (= Q18) B1 adds: deny thermostat-off when observed temp ≥ 27 °C; other thresholds as placeholders | Hamdan + Khalfan | DECIDED: Khalfan + default 10/10 |
