@@ -14,10 +14,13 @@ if [[ ! -x "$UV" ]]; then
     env UV_UNMANAGED_INSTALL="$ES_PROJECT_DIR/bin" sh    # no PATH or profile changes
 fi
 "$UV" --version
-if [[ ! -x "$VLLM_VENV/bin/vllm" ]]; then
+if [[ ! -x "$VLLM_VENV/bin/python" ]]; then
   "$UV" venv --python "$VLLM_PYTHON" "$VLLM_VENV"
-  "$UV" pip install --python "$VLLM_VENV/bin/python" "vllm==$VLLM_VERSION" \
-    --torch-backend="$TORCH_BACKEND"
+fi
+if ! "$VLLM_VENV/bin/python" -c "import vllm.platforms.cuda" 2>/dev/null; then
+  "$UV" pip install --python "$VLLM_VENV/bin/python" "$VLLM_SPEC" \
+    --extra-index-url "$VLLM_INDEX" --index-strategy unsafe-best-match \
+    --torch-backend="$TORCH_BACKEND" --reinstall-package vllm
 fi
 "$VLLM_VENV/bin/vllm" --version
 # The CUDA build of torch must not be newer than what the node's driver supports.

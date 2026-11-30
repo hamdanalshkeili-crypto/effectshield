@@ -28,9 +28,13 @@ export HF_HUB_DISABLE_TELEMETRY=1
 # no CUDA 12.8/12.9 build; its default CUDA 13.0 build fails at start ("driver too old",
 # job 1284, 30 Nov 2026). vLLM 0.31.0 + torch 2.13.0+cu129 resolves and supports the model.
 : "${TORCH_BACKEND:=cu129}"
+# The PyPI vLLM 0.31.0 wheel is also built for CUDA 13 (libcudart.so.13 missing, 30 Nov);
+# vLLM's own index has the CUDA 12.9 build.
+: "${VLLM_INDEX:=https://wheels.vllm.ai/0.31.0/cu129}"
+: "${VLLM_SPEC:=vllm==0.31.0+cu129}"
 : "${VLLM_PYTHON:=3.12}"
 : "${VLLM_VENV:=$ES_PROJECT_DIR/vllm-venv}"
-export UV VLLM_VERSION VLLM_PYTHON VLLM_VENV TORCH_BACKEND
+export UV VLLM_VERSION VLLM_PYTHON VLLM_VENV TORCH_BACKEND VLLM_INDEX VLLM_SPEC
 export UV_CACHE_DIR="$ES_PROJECT_DIR/uv-cache"
 export UV_PYTHON_INSTALL_DIR="$ES_PROJECT_DIR/uv-python"
 export XDG_CACHE_HOME="$ES_PROJECT_DIR/cache"
