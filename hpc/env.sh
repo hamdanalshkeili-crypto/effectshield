@@ -10,7 +10,7 @@
 : "${ES_REPO:=$ES_PROJECT_DIR/repo}"                      # copy of this repo (rsync, with .git)
 : "${HF_HOME:=$ES_PROJECT_DIR/hf_home}"                   # Hugging Face cache (weights)
 : "${ES_LOGS:=$ES_REPO/hpc_logs}"                         # per-job logs, sacct, nvidia-smi
-: "${ES_QUOTA_MB:=100000}"                                # quota of user1 (all sessions share it)
+: "${ES_QUOTA_MB:=102400}"                                # quota of user1 in MiB (quota tool: 104857600 KB, read 30 Nov 2026; all sessions share it)
 : "${ES_QUOTA_ROOT:=/data/student_storage/user1}"
 : "${ES_QUOTA_MARGIN_MB:=2000}"                           # refuse a download that leaves less
 export ES_PROJECT_DIR ES_REPO HF_HOME ES_LOGS ES_QUOTA_MB ES_QUOTA_ROOT ES_QUOTA_MARGIN_MB

@@ -48,7 +48,7 @@ Sizes are from the Hugging Face API on 11 Nov 2026. Neither repo has export fold
 bash hpc/push_repo.sh push
 # on the server, in /data/student_storage/user1/effectshield/repo
 bash hpc/setup_h100.sh
-VARIANT=fp8 NEED_MB=31000 bash hpc/fetch_weights.sh
+VARIANT=fp8 NEED_MB=29460 bash hpc/fetch_weights.sh
 sbatch --test-only hpc/serve_vllm.sbatch          # check the request, submits nothing
 sbatch hpc/serve_vllm.sbatch                      # smoke test
 sbatch --export=ALL,MODE=pilot,PILOT_CONCURRENCY=1,4,8 hpc/run_campaign.sbatch
