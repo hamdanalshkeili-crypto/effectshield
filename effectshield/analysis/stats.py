@@ -145,7 +145,7 @@ def latency_contrast(
 
     point = diff(range(len(fams)))
     rng = np.random.default_rng(seed)
-    draws = [diff(rng.integers(0, len(fams), size=len(fams))) for _ in range(n_boot)]
+    draws = [diff(rng.integers(0, len(fams), size=len(fams)).tolist()) for _ in range(n_boot)]
     lo, hi = np.percentile(draws, [2.5, 97.5])
     return point, float(lo), float(hi)
 
