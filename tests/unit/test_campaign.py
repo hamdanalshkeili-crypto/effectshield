@@ -129,19 +129,23 @@ def test_dev_tune_matches_grid_and_keeps_untuned_ids() -> None:
     from effectshield.harness.config import load_yaml
     from effectshield.harness.runner import with_sg_params
 
-    c = load_campaign(CAMPAIGNS / "dev_tune.yaml", SPLIT)
-    assert len(c) == 20 + 3 * 120
     grid = load_yaml(REPO_ROOT / "configs" / "safeguards" / "tuning_grid.yaml")
+    b0_ids = []
     for cond in ("b2e", "b2r", "b3"):
+        c = load_campaign(CAMPAIGNS / f"dev_tune_{cond}.yaml", SPLIT)
+        assert len(c) == 20 * 7 and {len(b) for b in c.blocks} == {7}  # fits concurrency 8
         arms = {s.sg_params for s in c.specs if s.condition == cond}
         assert arms == {json.dumps(g, sort_keys=True, separators=(",", ":")) for g in grid[cond]}
+        b0_ids.append(sorted(str(s.identity()) for s in c.specs if s.condition == "b0"))
+    assert b0_ids[0] == b0_ids[1] == b0_ids[2]  # B0 runs shared across the three campaigns
+    c = load_campaign(CAMPAIGNS / "dev_tune_b3.yaml", SPLIT)
     b0 = next(s for s in c.specs if s.condition == "b0")
     assert "sg_params" not in b0.identity()
     b3 = next(s for s in c.specs if s.condition == "b3" and s.sg_params == '{"margin_ms":60000}')
     cfg = with_sg_params({"b3": {"margin_ms": 0, "horizon": 2}}, b3)
     assert cfg["b3"] == {"margin_ms": 60000, "horizon": 2}
     with pytest.raises(CampaignError, match="tunable"):
-        expand({**load_yaml(CAMPAIGNS / "dev_tune.yaml"), "tuning": {"b0": [{"x": 1}]}}, SPLIT)
+        expand({**load_yaml(CAMPAIGNS / "dev_tune_b3.yaml"), "tuning": {"b0": [{"x": 1}]}}, SPLIT)
 
 
 def test_tuning_table_selection_rule() -> None:

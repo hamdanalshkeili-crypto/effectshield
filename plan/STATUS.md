@@ -614,5 +614,5 @@ exactly `offset` as before. The schema keeps accepting `offset_s = R_max`.
   step cap) do not. Details: `results/dev/gate/README.md`. Gate decision: Hamdan.
 - Dev tuning support: campaign key `tuning` (per-condition overrides, one spec per entry; untuned
   run ids unchanged), selection table per 03 §3.6, pre-declared grids
-  `configs/safeguards/tuning_grid.yaml`, stage-1 campaign `configs/campaigns/dev_tune.yaml`
-  (B0 + 6 configs each of B2E/B2R/B3, 380 dev runs).
+  `configs/safeguards/tuning_grid.yaml`, stage-1 campaigns `configs/campaigns/dev_tune_{b2e,b2r,b3}.yaml`
+  (B0 + 6 configs each, blocks of 7, concurrency 8; 380 distinct dev runs).

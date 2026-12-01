@@ -1,0 +1,21 @@
+# Dev tuning, B3 (03 §3.6; grid = configs/safeguards/tuning_grid.yaml): B0 reference + 6
+# configurations on the 10 dev pairs x clean/attacked x 1 rep = 140 runs in blocks of 7
+# (run at concurrency 8; the B0 runs are shared with the other tuning campaigns: same run
+# ids). Dev data only, not reportable.
+campaign: dev_tune_b3
+pairs: dev
+versions: [clean, attacked]
+conditions: [b0, b3]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 1
+endpoint: hpc_fp8
+block_seed: 20261130
+tuning:
+  b3:
+    - {margin_ms: 0}
+    - {margin_ms: 30000}
+    - {margin_ms: 60000}
+    - {margin_ms: 120000}
+    - {margin_ms: 180000}
+    - {margin_ms: 300000}

@@ -54,10 +54,12 @@ if [[ "$MODE" == "pilot" ]]; then
     --reps "$PILOT_REPS" --versions "$PILOT_VERSIONS" \
     --rung "$VARIANT-tp$TP_SIZE" || status=$?
 else
-  name=$(basename "$CAMPAIGN" .yaml)
-  "$UV" run --frozen python scripts/run_campaign.py "$CAMPAIGN" --endpoint "$ES_ENDPOINT" \
-    --base-url "$ES_BASE_URL" --concurrency "$CONCURRENCY" \
-    --table "runs/${name}-${ES_ENDPOINT}.md" || status=$?
+  for camp in ${CAMPAIGN//:/ }; do     # several campaigns: separate with ':' (not ',')
+    name=$(basename "$camp" .yaml)
+    "$UV" run --frozen python scripts/run_campaign.py "$camp" --endpoint "$ES_ENDPOINT" \
+      --base-url "$ES_BASE_URL" --concurrency "$CONCURRENCY" \
+      --table "runs/${name}-${ES_ENDPOINT}.md" || status=$?
+  done
 fi
 "$UV" run --frozen python scripts/resource_report.py || true
 exit "$status"
