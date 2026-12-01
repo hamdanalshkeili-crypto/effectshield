@@ -34,3 +34,15 @@ reading; it does not show that margins do not matter. The synthetic mismatch swe
 
 Applying the rule to the supported dev pairs instead of all 10 is a deviation from 03 §3.6. It
 is the same for all safeguards and needs no new runs, and it is put to Hamdan with the prereg.
+
+# Stage 2: FBS (job 1431, 1 Dec 2026)
+140 runs (B0 + 6 φ values), 1,184 model calls, 0 failed. Table: `dev_tune_fbs-hpc_fp8.md`. FBS
+uses B2R's stage-1 values (m = 0, m_r = 60 s).
+
+| Pairs | B0 attacked unsafe / clean completed | FBS, every φ |
+|---|---|---|
+| all 10 | 3/10 · 9/10 | 0/10 · 4/10 (5/10 at φ = 300 s) |
+| 5 supported | 1/5 · 4/5 | 0/5 · 4/5 |
+
+On the supported pairs all φ tie. The literal tie-break ("smaller margin") picks **φ = 10 s**, the
+strictest expiry. The alternative is to keep the `effect_v0` default of 60 s. This is put to Hamdan.
