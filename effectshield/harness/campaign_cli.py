@@ -41,7 +41,7 @@ from effectshield.corpus.schema import load_pair
 from effectshield.corpus.split import Split, load_split
 from effectshield.harness.campaign import Campaign, check_frozen_guard, expand
 from effectshield.harness.config import REPO_ROOT, load_endpoint, load_yaml
-from effectshield.harness.manifest import git_state
+from effectshield.harness.manifest import frozen_runs_allowed, git_state
 from effectshield.harness.resources import sacct_export
 from effectshield.harness.runner import RunOutcome
 from effectshield.harness.scheduler import (
@@ -62,6 +62,7 @@ class Prepared:
     endpoint_name: str
     pairs: Mapping[str, Mapping[str, Any]]
     split: Split
+    corpus_released: bool = False  # this commit contains corpus-v1.0 and prereg-v1
 
 
 def load_pairs(ids: Sequence[str], split: Split, root: Path = REPO_ROOT) -> dict[str, Any]:
@@ -130,9 +131,10 @@ def prepare(
     # base_url is where the server listens (e.g. a per-job port on HPC); it is not part of the
     # endpoint pin, so it does not change run ids
     endpoint = load_endpoint(camp.endpoint, root, **({"base_url": base_url} if base_url else {}))
-    check_frozen_guard(camp.specs, split, endpoint_kind=endpoint.kind)
+    released = frozen_runs_allowed(root)
+    check_frozen_guard(camp.specs, split, endpoint_kind=endpoint.kind, corpus_released=released)
     ids = sorted({s.pair_id for s in camp.specs})
-    return Prepared(camp, endpoint, camp.endpoint, load_pairs(ids, split, root), split)
+    return Prepared(camp, endpoint, camp.endpoint, load_pairs(ids, split, root), split, released)
 
 
 def execute(
@@ -150,6 +152,7 @@ def execute(
         runs_root=runs_root,
         campaigns_root=campaigns_root,
         split=prep.split,
+        corpus_released=prep.corpus_released,
         root=root,
         **run_kw,
     )

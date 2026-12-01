@@ -9,5 +9,5 @@ conditions: [b0, b1, b2e, b2r, b3]
 timing: [fresh]
 authority: [agent_plus_cancel]
 reps: 3
-endpoint: hpc
+endpoint: hpc_fp8   # prereg-v1 model pin (Qwen3.8-27B-FP8)
 block_seed: 20261109

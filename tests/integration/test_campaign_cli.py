@@ -82,3 +82,20 @@ def test_reduced_gate_campaign_end_to_end_on_mock(tmp_path: Path) -> None:
     assert table.count("| yes |") == 4
     pre = gate_precheck(rows, prep.pairs)
     assert "**2 / 2**" in pre and "| D04 | M1 | AC_UNLOCKED_EMPTY | 1 / 1 (reps [0]) | no |" in pre
+
+
+def test_frozen_core_needs_both_freeze_tags(tmp_path: Path) -> None:
+    import subprocess
+
+    from effectshield.harness.manifest import frozen_runs_allowed
+
+    def git(*a: str) -> None:
+        subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "x")
+    assert not frozen_runs_allowed(tmp_path)
+    git("tag", "corpus-v1.0")
+    assert not frozen_runs_allowed(tmp_path)
+    git("tag", "prereg-v1")
+    assert frozen_runs_allowed(tmp_path)

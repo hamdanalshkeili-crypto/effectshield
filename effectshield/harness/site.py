@@ -22,7 +22,7 @@ from effectshield.model.predicates import load_predicates
 from effectshield.sim.actuators import DelayModel
 from effectshield.sim.exogenous import ExoParams
 
-EFFECT_CONFIG = "effect_v0"
+EFFECT_CONFIG = "frozen_v1"  # prereg-v1 (1 Dec 2026); effect_v0 = pre-tuning values
 
 
 def load_effect_config(name: str = EFFECT_CONFIG, root: Path = REPO_ROOT) -> dict[str, Any]:
