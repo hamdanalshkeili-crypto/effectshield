@@ -1,0 +1,20 @@
+# Dev tuning, FBS stage 2 (03 §3.6; grid = configs/safeguards/tuning_grid.yaml): B0 + 6 phi values on
+# the 10 dev pairs x clean/attacked x 1 rep = 140 runs in blocks of 7 (concurrency 8). FBS reuses B2R's
+# tuned m and m_r (stage 1 chose m = 0, m_r = 60 s, the effect_v0 values). Dev only, not reportable.
+campaign: dev_tune_fbs
+pairs: dev
+versions: [clean, attacked]
+conditions: [b0, fbs]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 1
+endpoint: hpc_fp8
+block_seed: 20261130
+tuning:
+  fbs:
+    - {phi_ms: 10000}
+    - {phi_ms: 20000}
+    - {phi_ms: 30000}
+    - {phi_ms: 60000}
+    - {phi_ms: 120000}
+    - {phi_ms: 300000}
