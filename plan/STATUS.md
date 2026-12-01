@@ -625,3 +625,5 @@ exactly `offset` as before. The schema keeps accepting `offset_s = R_max`.
   script and shell). Frozen pairs now run only from a commit that contains corpus-v1.0 and prereg-v1.
 - Final job 1436: core (360) → FBS (36) → sensitivity (648, of which 108 are reused core runs),
   concurrency 8, hpc_fp8.
+
+- 1 Dec 2026: final job 1436 done (1,044 runs, 6,960 calls, 0 failed). Pre-registered results: H1 inconclusive (B2R = B3 = 0 % attacked unsafe, B0 83.3 %), H2 inconclusive (B3 clean completion 75 %, F09-F11 blocked by B3.UNSAFE_NOOP), H3 supported (+14.4 ms). `results/final/`. Open: is UNSAFE_NOOP on F09-F11 a defect? DEVIATIONS item 1 awaiting Hamdan.
