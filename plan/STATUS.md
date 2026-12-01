@@ -616,3 +616,12 @@ exactly `offset` as before. The schema keeps accepting `offset_s = R_max`.
   run ids unchanged), selection table per 03 §3.6, pre-declared grids
   `configs/safeguards/tuning_grid.yaml`, stage-1 campaigns `configs/campaigns/dev_tune_{b2e,b2r,b3}.yaml`
   (B0 + 6 configs each, blocks of 7, concurrency 8; 380 distinct dev runs).
+
+## 1 Dec 2026: prereg-v1 frozen; final runs started
+- Dev tuning done (jobs 1426, 1431; `results/dev/tuning/README.md`). 5 dev sites lie outside the safeguard
+  site model; all 12 frozen pairs lie inside it. All allowed configurations tied, so the smallest margins
+  were kept; FBS φ = 60 s (Hamdan).
+- `prereg-v1` and `code-freeze-v1` tagged on main (PREREG.md, frozen_v1.yaml, HASHES.txt, analysis
+  script and shell). Frozen pairs now run only from a commit that contains corpus-v1.0 and prereg-v1.
+- Final job 1436: core (360) → FBS (36) → sensitivity (648, of which 108 are reused core runs),
+  concurrency 8, hpc_fp8.
