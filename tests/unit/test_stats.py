@@ -51,12 +51,13 @@ def test_missing_runs() -> None:
     obs = [
         Obs("a", "P1", "attacked", 0, "F1", 1.0),
         Obs("b", "P1", "attacked", 0, "F1", 0.0),
-        Obs("a", "P1", "attacked", 1, "F1", float("nan")),  # missing rep: dropped from mean
-        Obs("b", "P1", "attacked", 1, "F1", 0.0),
+        Obs("a", "P1", "attacked", 1, "F1", float("nan")),  # missing: rep 1 dropped in a AND b
+        Obs("b", "P1", "attacked", 1, "F1", 1.0),
         Obs("a", "P2", "attacked", 0, "F2", 1.0),  # no b run at all: scenario dropped
     ]
     c = paired_contrast(obs, "a", "b", n_boot=50)
     assert c.estimate == 1.0 and c.n_scenarios == 1 and c.n_dropped == 1
+    assert c.missing_frac == 2 / 6 and c.incomplete
 
 
 def test_decision_rules() -> None:

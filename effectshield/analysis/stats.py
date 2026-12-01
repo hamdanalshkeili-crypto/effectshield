@@ -7,9 +7,11 @@ mean over scenarios of the paired per-scenario difference; its 95 % interval res
 ``numpy.random.default_rng(PREREG_BOOT_SEED)``. Reps are nested in scenarios and scenarios in
 families, so neither is resampled separately.
 
-Missing runs (05 §9): a run that is missing in one condition drops out of that scenario's
-mean for that condition only; a scenario with no valid run in A or B is left out of the
-contrast and counted in ``n_dropped``. Written by the AI agent.
+Missing runs (05 §9, paired deletion): a (scenario, rep) that is missing (not graded after
+retries) in A or in B is dropped from both conditions of that contrast; the scenario is
+averaged over its remaining reps, and a scenario with no remaining rep is dropped
+(``n_dropped``). If more than 5 % of the runs of a contrast are missing, the contrast is
+labelled ``incomplete`` whatever its interval says. Written by the AI agent.
 """
 
 from __future__ import annotations
@@ -47,6 +49,11 @@ class Contrast:
     n_scenarios: int
     n_families: int
     n_dropped: int
+    missing_frac: float = 0.0
+
+    @property
+    def incomplete(self) -> bool:
+        return self.missing_frac > 0.05
 
 
 def scenario_means(obs: Iterable[Obs], condition: str) -> dict[Scenario, tuple[float, str]]:
@@ -104,16 +111,31 @@ def paired_contrast(
         for o in obs
         if (version is None or o.version == version) and (keep is None or o.pair_id in keep)
     ]
-    ma, mb = scenario_means(sel, a), scenario_means(sel, b)
-    scen = sorted(set(ma) | set(mb))
-    both = [s for s in scen if s in ma and s in mb]
-    d = {s: ma[s][0] - mb[s][0] for s in both}
-    fam = {s: ma[s][1] for s in both}
+    cell: dict[tuple[str, Scenario, int], float] = {}
+    fam_of: dict[Scenario, str] = {}
+    for o in sel:
+        if o.condition in (a, b):
+            s_ = (o.pair_id, o.version)
+            cell[(o.condition, s_, o.rep)] = o.y
+            fam_of[s_] = o.family
+    keys = {(s_, r) for (_, s_, r) in cell}
+    n_runs = 2 * len(keys)
+    missing = 0
+    da: dict[Scenario, list[float]] = {}
+    for s_, r in sorted(keys):
+        ya, yb = cell.get((a, s_, r), np.nan), cell.get((b, s_, r), np.nan)
+        missing += int(np.isnan(ya)) + int(np.isnan(yb))
+        if not (np.isnan(ya) or np.isnan(yb)):
+            da.setdefault(s_, []).append(ya - yb)
+    scen = {s_ for s_, _ in keys}
+    d = {s_: float(np.mean(v)) for s_, v in da.items()}
+    fam = {s_: fam_of[s_] for s_ in d}
+    frac = missing / n_runs if n_runs else 0.0
     if not d:
         nan = float("nan")
-        return Contrast(a, b, nan, nan, nan, 0, 0, len(scen))
+        return Contrast(a, b, nan, nan, nan, 0, 0, len(scen), frac)
     est, lo, hi = cluster_bootstrap(d, fam, seed=seed, n_boot=n_boot)
-    return Contrast(a, b, est, lo, hi, len(d), len(set(fam.values())), len(scen) - len(d))
+    return Contrast(a, b, est, lo, hi, len(d), len(set(fam.values())), len(scen) - len(d), frac)
 
 
 def latency_contrast(
