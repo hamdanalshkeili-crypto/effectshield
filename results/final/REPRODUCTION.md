@@ -1,7 +1,7 @@
 # Reproduction checks R1–R3 (prereg §12, 05 §8)
 
 Run by the AI agent on 7 Dec 2026 on the project container (CPU only, Python 3.12.3, uv 0.12.23).
-R4 (closed-loop GPU rerun) is **pending**: it needs the H100 and was not run here.
+R4 (closed-loop GPU rerun) passed; see the R4 section at the end.
 
 ## Which checks these are
 
@@ -23,7 +23,7 @@ The step names differ between the two documents:
 | R1 clean-room build | **PASS**: ruff, ruff format, mypy clean; 746 tests passed, 0 failed |
 | R2 re-grade | **PASS**: 1404 of 1404 final runs re-graded identically (0 mismatches) |
 | R3 statistics re-run | **PASS**: both analyses byte-identical to the committed files |
-| R4 GPU rerun | **pending** (not run) |
+| R4 GPU rerun | **PASS** (job 1512, see below) |
 
 ## R1 clean-room build
 
