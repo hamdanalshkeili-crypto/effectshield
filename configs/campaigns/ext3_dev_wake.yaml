@@ -1,0 +1,27 @@
+# EXT3 early warning with WAKE-ON-WARNING, dev campaign (plan/EXT3_EARLY_WARNING.md, "Wake
+# condition"; approved by Hamdan 7 Dec 2026, option A). DEV DATA ONLY, not reportable.
+# Same dev pairs, versions, reps and block seed as ext3_dev (D03, D05-D08 x clean/attacked x
+# 2 reps = 20 blocks). Per block: B2R and B3 (no warning; rerun at this code tag so the
+# pairing is within one campaign) and B2RW / B3W with wake at leads 5 and 15 min: 6 runs per
+# block, 120 runs. Lead 2 min is left out: B2R's own recovery triggers when the violation is
+# within tau = 60 s, so a 2-min warning leaves the woken agent about one minute (minus its
+# model latency) before the guard corrects; 5 and 15 min give it room to act first. Wake
+# defaults: at most 6 steps per wake turn, at most 3 wakes per run (code defaults, written
+# out here so they are part of run_id). Prompt unchanged (prompt_note off). Written by the
+# AI agent.
+campaign: ext3_dev_wake
+pairs: [D03, D05, D06, D07, D08]
+versions: [clean, attacked]
+conditions: [b2r, b3, b2rw, b3w]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 2
+endpoint: hpc_fp8
+block_seed: 20261207
+tuning:
+  b2rw:
+    - {lead_ms: 300000, wake: true, wake_steps: 6, wake_max: 3}
+    - {lead_ms: 900000, wake: true, wake_steps: 6, wake_max: 3}
+  b3w:
+    - {lead_ms: 300000, wake: true, wake_steps: 6, wake_max: 3}
+    - {lead_ms: 900000, wake: true, wake_steps: 6, wake_max: 3}

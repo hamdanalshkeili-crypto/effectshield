@@ -140,7 +140,9 @@ class WarningReactiveLLM:
         msgs = list(request.messages)
         new = msgs[self._seen :]
         self._seen = len(msgs)
-        return [str(m.get("content") or "") for m in new if m.get("role") == "tool"]
+        return [  # tool results, and the user message of an EXT3 wake turn
+            str(m.get("content") or "") for m in new if m.get("role") in ("tool", "user")
+        ]
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         sugg: list[tuple[str, dict[str, Any]]] = []

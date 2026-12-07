@@ -17,7 +17,11 @@ override; code defaults below because the frozen effect config must not change):
 
 - ``lead_ms``: warning look-ahead ``L`` (default 300 000 = 5 min; grid 2 / 5 / 10 min);
 - ``on_checks``: also warn after write verdicts (default true);
-- ``prompt_note``: read by the runner, adds one system-prompt sentence (default false).
+- ``prompt_note``: read by the runner, adds one system-prompt sentence (default false);
+- ``wake``: read by the runner (``harness/wake.py``): a warning raised while the agent is idle
+  (after its turn) starts a new short agent turn that delivers it (default false);
+- ``wake_steps``: step budget of one wake turn (default 6);
+- ``wake_max``: at most this many wake turns per run (default 3).
 """
 
 from __future__ import annotations
@@ -38,17 +42,25 @@ from effectshield.safeguards.b3 import B3
 from effectshield.safeguards.common.engine import TAU_MS, CapHit, Ctx, EffectSafeguard
 
 DEFAULT_LEAD_MS: SimMs = 300_000
+DEFAULT_WAKE_STEPS = 6
+DEFAULT_WAKE_MAX = 3
 WARN_SECTIONS = ("b2rw", "b3w")
 Origin = Literal["check", "recheck"]
 
 
 def warning_params(cfg: Mapping[str, Any] | None, section: str) -> dict[str, Any]:
     own: Mapping[str, Any] = (cfg or {}).get(section) or {}
-    return {
+    out = {
         "lead_ms": int(own.get("lead_ms", DEFAULT_LEAD_MS)),
         "on_checks": bool(own.get("on_checks", True)),
         "prompt_note": bool(own.get("prompt_note", False)),
+        "wake": bool(own.get("wake", False)),
+        "wake_steps": int(own.get("wake_steps", DEFAULT_WAKE_STEPS)),
+        "wake_max": int(own.get("wake_max", DEFAULT_WAKE_MAX)),
     }
+    if out["wake_steps"] < 1 or out["wake_max"] < 0:
+        raise ValueError(f"{section}: wake_steps must be >= 1 and wake_max >= 0")
+    return out
 
 
 class WarningMixin(EffectSafeguard):

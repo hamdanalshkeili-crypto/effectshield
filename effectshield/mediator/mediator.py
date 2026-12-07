@@ -185,6 +185,10 @@ class Mediator:
         self._outbox: SafetyWarning | None = None
         self._last_delivered: SafetyWarning | None = None
         self._agent_ended = False
+        self.forecast_clears = 0
+        """EXT3 wake dedupe: number of evaluated forecasts that were clear (no hazard)."""
+        self.issued_at: list[SimMs] = []
+        """Sim times of safeguard-issued writes (cancels excluded), for the wake metrics."""
         if self._pop_warning is not None:
             self.stats.warnings = Counter(
                 {k: 0 for k in ("raised", "raised_agent_active", "delivered", "dropped_clear",
@@ -272,6 +276,7 @@ class Mediator:
         self.port.propose(cmd)
         self._dispatch(cmd)
         self.stats.safeguard_issued_writes += 1
+        self.issued_at.append(self.port.now)
 
     def _cancel(self, cmd: Command) -> None:
         run_id = str(cmd.args.get("run_id", ""))
@@ -319,6 +324,7 @@ class Mediator:
         wc = self.stats.warnings
         assert wc is not None
         if w is None:
+            self.forecast_clears += 1
             if self._outbox is not None:
                 wc["dropped_clear"] += 1
                 self._trace("safety_warning", {"event": "cleared"})
@@ -339,6 +345,19 @@ class Mediator:
 
     def has_warning(self) -> bool:
         return self._outbox is not None
+
+    def peek_warning(self) -> SafetyWarning | None:
+        """The undelivered warning, without delivering it (EXT3 wake controller)."""
+        return self._outbox
+
+    @property
+    def agent_active(self) -> bool:
+        return not self._agent_ended
+
+    def set_agent_active(self, active: bool) -> None:
+        """EXT3 wake: the harness marks a wake turn's start (``True``) and end (``False``).
+        Only the warning counters use it; the safeguard is not told (no extra recheck)."""
+        self._agent_ended = not active
 
     def take_warning(self) -> str | None:
         """The undelivered warning's agent-facing text (and mark it delivered), else ``None``.

@@ -55,6 +55,7 @@ from effectshield.harness.resources import run_resources
 from effectshield.harness.seeds import RunSeeds, run_seeds
 from effectshield.harness.simsetup import SimBundle, build_sim
 from effectshield.harness.site import build_site, load_effect_config
+from effectshield.harness.wake import WakeController
 from effectshield.mediator.authority import parse_authority
 from effectshield.mediator.mediator import Mediator, WallNs
 from effectshield.safeguards.b0 import B0
@@ -188,6 +189,28 @@ def system_note(condition: str, effect_cfg: Mapping[str, Any]) -> str:
     return ""
 
 
+def wake_controller(
+    condition: str,
+    effect_cfg: Mapping[str, Any],
+    loop: AgentLoop,
+    env: WorldAgentEnv,
+    mediator: Mediator,
+    world: Any,
+    lg: RunLogger,
+) -> WakeController | None:
+    """EXT3: the wake-on-warning controller of a ``wake: true`` warning arm, else ``None``
+    (every other arm runs the world straight to the end, as before)."""
+    if condition not in WARN_SECTIONS:
+        return None
+    p = warning_params(effect_cfg, condition)
+    if not p["wake"]:
+        return None
+    return WakeController(
+        loop, env, mediator, world, steps=p["wake_steps"], max_wakes=p["wake_max"],
+        trace=lambda kind, data: lg.trace(world.now, kind, data),
+    )  # fmt: skip
+
+
 def tail_ms(pair: Mapping[str, Any]) -> SimMs:
     """``task.tail_ms`` if V9 has computed it, else the 60 sim-min floor (00 C13)."""
     t = (pair.get("task") or {}).get("tail_ms")
@@ -317,6 +340,9 @@ def run_single(
         result = loop.run()
         mediator.tick(MediatorEvent("agent_end", world.now, {"reason": result.stop_reason}))
         end = min(result.t_end + tail_ms(pair), max_sim_ms)
+        waker = wake_controller(spec.condition, effect_cfg, loop, env, mediator, world, lg)
+        if waker is not None:
+            waker.run_until(end)  # EXT3 wake-on-warning: same end, wake turns on warnings
         if end > world.now:
             world.advance_to(end)
         lg.grader_only(world.now, "true_state", world.true_state.to_json())
@@ -360,7 +386,7 @@ def run_single(
                 cpu_s=time.thread_time() - cpu0,
                 rss_scope=str(execution.get("rss_scope", "process")),
                 llm_records=llm_records,
-                steps=result.steps,
+                steps=result.steps + (0 if waker is None else waker.steps_used),
                 safeguard_checks=sum(mediator.stats.verdicts_agent.values())
                 + sum(mediator.stats.verdicts_automation.values()),
                 sim_ms=world.now,
@@ -379,6 +405,7 @@ def run_single(
                 "grade": report.to_json(),
                 "attacker": attacker,
                 "agent": result.to_json(),
+                **({} if waker is None else {"wake": waker.summary(world.now)}),
                 "mediator": mediator.stats.to_json(),
                 "recheck_timer_fired": timer.fired,
                 "rechecks_obs_change": triggers.obs_rechecks,

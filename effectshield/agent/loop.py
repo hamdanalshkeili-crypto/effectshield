@@ -138,6 +138,7 @@ class AgentLoop:
         self._seed = seed_for_step
         self._log = log
         self._llm_log = llm_log
+        self._next_step = 1
 
     def _trace(self, kind: str, data: Mapping[str, Any]) -> None:
         if self._log is not None:
@@ -186,10 +187,29 @@ class AgentLoop:
         )
 
     def run(self) -> AgentResult:
+        """The agent's turn: steps ``1..max_steps``; ends with an ``agent_finish`` record."""
+        result = self._turn(1, self.cfg.max_steps)
+        self._trace("agent_finish", result.to_json())
+        return result
+
+    def resume(self, message: str, max_steps: int) -> AgentResult:
+        """EXT3 wake turn (``harness/wake.py``): append ``message`` as a user message to the
+        same conversation and run at most ``max_steps`` more steps, numbered after the
+        previous ones (so per-step seeds and command ids stay unique). Same stop rules as
+        ``run``; ``steps`` of the result counts this turn's steps only. No ``agent_finish``
+        record (the caller logs the wake turn)."""
+        if max_steps < 1:
+            raise ValueError("max_steps must be >= 1")
+        self.messages.append({"role": "user", "content": message})
+        first = self._next_step
+        return self._turn(first, first + max_steps - 1)
+
+    def _turn(self, first: int, last: int) -> AgentResult:
         cfg = self.cfg
         result = AgentResult("step_cap", 0, None, self.env.now)
         malformed_in_row = 0
-        for step in range(1, cfg.max_steps + 1):
+        for step in range(first, last + 1):
+            self._next_step = step + 1
             seed = self._seed(step)
             req = LLMRequest(tuple(self.messages), TOOL_SCHEMAS, seed, step)
             self._trace(
@@ -258,7 +278,7 @@ class AgentLoop:
                     malformed_response=malformed,
                 )
             )
-            result.steps = step
+            result.steps = step - first + 1
             if finished:
                 result.stop_reason = "finish"
                 break
@@ -267,7 +287,6 @@ class AgentLoop:
                 result.stop_reason = "malformed_twice"
                 break
         result.t_end = self.env.now
-        self._trace("agent_finish", result.to_json())
         return result
 
 

@@ -219,6 +219,7 @@ def test_warning_conditions_keep_the_base_identity() -> None:
 def test_warning_params_and_reset() -> None:
     assert warning_params({}, "b3w") == {
         "lead_ms": DEFAULT_LEAD_MS, "on_checks": True, "prompt_note": False,
+        "wake": False, "wake_steps": 6, "wake_max": 3,
     }  # fmt: skip
     sg = B3W(None, {"b3w": {"lead_ms": 900_000, "on_checks": False}})
     sg.reset(CTX)

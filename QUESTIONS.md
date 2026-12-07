@@ -81,5 +81,8 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 | H2 | OK to send the batch-1 intro and questions to DavorProject? | ANSWERED: approved and sent 2026-10-04 16:37 |
 | EXT3-1 | Early warning: warning lead-time grid 2 / 5 / 15 min and the dev lead-selection rule (prereg/EXT3_ADDENDUM.md, DRAFT)? | OPEN (2026-12-07) |
 | EXT3-2 | Early warning: dev run with the unchanged prompt, plus one extra dev round with the one-line prompt note only if the agent ignores warnings? | OPEN (2026-12-07) |
-| EXT3-3 | Early warning: warnings raised after the agent has finished are not delivered (no wake-up of the agent). Keep, or plan a wake-up variant as a separate condition? | OPEN (2026-12-07) |
+| EXT3-3 | Early warning: warnings raised after the agent has finished are not delivered (no wake-up of the agent). Keep, or plan a wake-up variant as a separate condition? | ANSWERED 2026-12-07 (Hamdan, option A): add wake-on-warning (`wake: true` on b2rw/b3w) and run one more dev round (configs/campaigns/ext3_dev_wake.yaml) |
+| EXT3-5 | Wake defaults: at most 6 steps per wake turn, at most 3 wakes per run, dedupe by hazard until a clear forecast, wake message wording (plan/EXT3_EARLY_WARNING.md "Wake condition")? | OPEN (2026-12-07) |
+| EXT3-6 | Wake dev arms: leads 5 and 15 min only (2 min dropped), 120 runs; and wake replaces the non-wake warning arms as the primary EXT3 condition in the DRAFT addendum? | OPEN (2026-12-07) |
+| EXT3-7 | Wake lead selection: rank leads by attacked safe completion as drafted, or by "resolved by agent" (guard corrections avoided) if safe completion does not move on dev? | OPEN (2026-12-07) |
 | EXT3-4 | Early warning: frozen comparison B3 vs B3W primary (H-EW1 safe completion, H-EW2 unsafe non-inferiority, H-EW3 clean completion), B2R vs B2RW secondary, 288 runs, after the dev campaign ext3_dev (160 runs)? | OPEN (2026-12-07) |

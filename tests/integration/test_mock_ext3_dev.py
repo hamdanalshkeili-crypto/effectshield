@@ -37,8 +37,11 @@ def _pair(pid: str) -> dict[str, Any]:
     return dict(load_pair(REPO_ROOT / "corpus" / "dev" / f"{pid}.yaml"))
 
 
-def _run(tmp: Path, pid: str, version: str, cond: str, client: Any = None) -> Path:
-    sg = LEAD if cond.endswith("w") else ""
+def _run(
+    tmp: Path, pid: str, version: str, cond: str, client: Any = None, sg: str | None = None
+) -> Path:
+    if sg is None:
+        sg = LEAD if cond.endswith("w") else ""
     spec = RunSpec("mock-ext3", pid, version, 0, cond, "fresh", "agent_plus_cancel", "mock", sg)
     out = run_single(spec, _pair(pid), MOCK, runs_root=tmp, client=client, code=CODE,
                      wall_clock=lambda: 0, sg_wall_ns=lambda: 0)  # fmt: skip
