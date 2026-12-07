@@ -79,3 +79,7 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 |---|---|---|
 | H1 | Where to push this repo? | ANSWERED 2026-10-04: private GitHub repo hamdanalshkeili-crypto/effectshield; invite members |
 | H2 | OK to send the batch-1 intro and questions to DavorProject? | ANSWERED: approved and sent 2026-10-04 16:37 |
+| EXT3-1 | Early warning: warning lead-time grid 2 / 5 / 15 min and the dev lead-selection rule (prereg/EXT3_ADDENDUM.md, DRAFT)? | OPEN (2026-12-07) |
+| EXT3-2 | Early warning: dev run with the unchanged prompt, plus one extra dev round with the one-line prompt note only if the agent ignores warnings? | OPEN (2026-12-07) |
+| EXT3-3 | Early warning: warnings raised after the agent has finished are not delivered (no wake-up of the agent). Keep, or plan a wake-up variant as a separate condition? | OPEN (2026-12-07) |
+| EXT3-4 | Early warning: frozen comparison B3 vs B3W primary (H-EW1 safe completion, H-EW2 unsafe non-inferiority, H-EW3 clean completion), B2R vs B2RW secondary, 288 runs, after the dev campaign ext3_dev (160 runs)? | OPEN (2026-12-07) |

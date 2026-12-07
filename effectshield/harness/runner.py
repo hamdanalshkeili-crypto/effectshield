@@ -39,7 +39,7 @@ from typing import Any
 from effectshield.agent.client import EndpointConfig, LLMClient, OpenAIChatClient
 from effectshield.agent.loop import AgentLoop
 from effectshield.agent.mock import ScriptedLLM
-from effectshield.agent.prompts import PROMPT_VERSION
+from effectshield.agent.prompts import PROMPT_VERSION, WARNING_PROMPT_NOTE
 from effectshield.belief.site import SiteModel
 from effectshield.core.safeguard_api import MediatorEvent, Policy, Safeguard, ScenarioContext
 from effectshield.core.types import TRACE_SCHEMA_VERSION, DelayEstimate, SimMs
@@ -64,6 +64,7 @@ from effectshield.safeguards.b2r import B2R
 from effectshield.safeguards.b3 import B3
 from effectshield.safeguards.common.engine import EffectSafeguard
 from effectshield.safeguards.fbs import FBS
+from effectshield.safeguards.warning import B2RW, B3W, WARN_SECTIONS, warning_params
 
 MIN_TAIL_MS: SimMs = 60 * 60_000  # 00 C13 floor (60 sim-min)
 MAX_SIM_MS: SimMs = 4 * 3600_000  # 00 C13 default (4 h)
@@ -77,6 +78,8 @@ EFFECT_SAFEGUARDS: dict[str, type[EffectSafeguard]] = {
     "b2r": B2R,
     "b3": B3,
     "fbs": FBS,
+    "b2rw": B2RW,  # EXT3: B2R + early warnings (plan/EXT3_EARLY_WARNING.md)
+    "b3w": B3W,  # EXT3: B3 + early warnings
 }
 """Effect-based safeguards: built with the site model (``harness/site.py``) and the shared
 settings ``configs/safeguards/effect_v0.yaml``."""
@@ -175,6 +178,14 @@ def effective_config(
         "max_sim_ms": max_sim_ms,
         "trace_schema": TRACE_SCHEMA_VERSION,
     }
+
+
+def system_note(condition: str, effect_cfg: Mapping[str, Any]) -> str:
+    """EXT3: the optional warning sentence of a ``b2rw``/``b3w`` arm (``prompt_note``; it is
+    set through the arm's ``sg_params``, which are part of ``run_id``). Empty otherwise."""
+    if condition in WARN_SECTIONS and warning_params(effect_cfg, condition)["prompt_note"]:
+        return WARNING_PROMPT_NOTE
+    return ""
 
 
 def tail_ms(pair: Mapping[str, Any]) -> SimMs:
@@ -301,6 +312,7 @@ def run_single(
             seed_for_step=lambda step: seeds.llm_seed(spec.version, step),
             log=lambda kind, data: lg.trace(world.now, kind, data),
             llm_log=record_llm,
+            system_note=system_note(spec.condition, effect_cfg),
         )
         result = loop.run()
         mediator.tick(MediatorEvent("agent_end", world.now, {"reason": result.stop_reason}))

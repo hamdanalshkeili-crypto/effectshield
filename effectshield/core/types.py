@@ -529,6 +529,7 @@ TRACE_KINDS: frozenset[str] = frozenset(
         # safeguard and agent end
         "safeguard_event",
         "fallback_invoked",
+        "safety_warning",  # EXT3 (b2rw/b3w only; additive, schema stays v1)
         "agent_finish",
         # predicates
         "pred_enter",

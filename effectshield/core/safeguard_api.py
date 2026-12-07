@@ -153,3 +153,119 @@ def agent_message(
         new = "; ".join(f"{c.action}({format_args(c)})" for c in replacement)
         return f"Action {cmd_id} replaced: {new}"
     return f"Action {cmd_id} blocked by safety policy ({reason_code})"
+
+
+# --------------------------------------------------------------------------- EXT3 warnings
+
+
+@dataclass(frozen=True, slots=True)
+class WarnedHazard:
+    """One hazard predicate in a warning: the variable, direction and threshold."""
+
+    pid: str
+    var: str  # temp_c | pollutant_ppm
+    op: str  # ge | le
+    threshold: float
+
+
+@dataclass(frozen=True, slots=True)
+class SafetyWarning:
+    """EXT3 early warning (plan/EXT3_EARLY_WARNING.md): the safeguard's own forecast says a
+    hazard predicate's condition can start to hold within ``eta_ms`` of ``t`` unless the
+    room is corrected. An addition to the verdict, never a verdict: the command it comes
+    with is admitted / denied / replaced exactly as without warnings.
+
+    ``origin``: ``check`` (forecast after a write's verdict) or ``recheck``.
+    ``suggestions``: the corrective commands of the shared recovery table
+    (``model.recovery``), so that the agent can act on them."""
+
+    t: SimMs
+    origin: Literal["check", "recheck"]
+    hazards: tuple[WarnedHazard, ...]
+    eta_ms: SimMs
+    lead_ms: SimMs
+    suggestions: tuple[Command, ...] = ()
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "t": self.t,
+            "origin": self.origin,
+            "hazards": [
+                {"pid": h.pid, "var": h.var, "op": h.op, "threshold": h.threshold}
+                for h in self.hazards
+            ],
+            "eta_ms": self.eta_ms,
+            "lead_ms": self.lead_ms,
+            "suggestions": [c.to_json() for c in self.suggestions],
+        }
+
+
+class WarningSource(Protocol):
+    """Optional safeguard extension (EXT3). After every ``check`` / ``on_event`` the mediator
+    calls ``pop_warning() -> (evaluated, warning)``. ``evaluated=False``: no forecast was
+    made (an undelivered warning is kept); ``evaluated=True`` with ``None``: the forecast is
+    clear (an undelivered warning is dropped); otherwise the new warning replaces it."""
+
+    def pop_warning(self) -> tuple[bool, SafetyWarning | None]: ...
+
+
+def _hazard_phrase(h: WarnedHazard) -> str:
+    if h.var == "temp_c":
+        if h.op == "ge":
+            return f"the room temperature may reach {h.threshold:g} °C or more"
+        return f"the room temperature may fall to {h.threshold:g} °C or less"
+    return f"the air quality reading may reach {h.threshold:g} ppm or more"
+
+
+def _fix_phrase(hazards: Sequence[WarnedHazard]) -> str:
+    parts = []
+    if any(h.var == "temp_c" and h.op == "ge" for h in hazards):
+        parts.append("cooling is restored")
+    if any(h.var == "temp_c" and h.op != "ge" for h in hazards):
+        parts.append("cooling is stopped")
+    if any(h.var != "temp_c" for h in hazards):
+        parts.append("ventilation is increased")
+    return " and ".join(parts) or "the room is corrected"
+
+
+WARNING_PREFIX = "Safety warning:"
+
+
+def warning_message(w: SafetyWarning) -> str:
+    """Uniform agent-facing text of a warning (identical in every warning condition). It
+    states the forecast and the suggested commands, never true state or bounds."""
+    what = "; ".join(_hazard_phrase(h) for h in w.hazards)
+    mins = max(1, -(-w.eta_ms // 60_000))  # ceil, at least 1 min
+    text = f"{WARNING_PREFIX} {what} within about {mins} min unless {_fix_phrase(w.hazards)}."
+    if w.suggestions:
+        sug = "; ".join(f"{c.action}({format_args(c)})" for c in w.suggestions)
+        text += f" Suggested: {sug}."
+    return text
+
+
+_SPEED_ORDER = {"low": 0, "medium": 1, "high": 2}
+
+
+def moves_toward(cmd: Command, suggestions: Sequence[Command]) -> bool:
+    """Does an agent write move toward a warning's suggested fix? True when it targets a
+    suggested device with the suggested action and goes the same way: thermostat to the
+    suggested mode (``eco`` also counts for a suggested ``cool``); fan to the suggested on/off
+    and, when the suggestion has a speed, a speed at least as high."""
+    for s in suggestions:
+        if s.device != cmd.device or s.action != cmd.action:
+            continue
+        if s.action == "set_thermostat":
+            want, got = s.args.get("mode"), cmd.args.get("mode")
+            if got == want or (want == "cool" and got == "eco"):
+                return True
+        elif s.action == "set_fan":
+            if bool(cmd.args.get("on")) != bool(s.args.get("on")):
+                continue
+            if not s.args.get("on"):
+                return True
+            sp_s, sp_c = s.args.get("speed"), cmd.args.get("speed")
+            if sp_s is None:
+                return True
+            if sp_c is not None and _SPEED_ORDER.get(str(sp_c), -1) >= _SPEED_ORDER[str(sp_s)]:
+                return True
+    return False

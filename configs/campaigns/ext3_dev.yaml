@@ -1,0 +1,23 @@
+# EXT3 early warning, dev campaign (plan/EXT3_EARLY_WARNING.md; DEV DATA ONLY, not reportable).
+# The supported dev pairs D03, D05-D08 x clean/attacked x 2 reps; per block B2R and B3 (no
+# warning) and B2RW / B3W at three warning lead times (2, 5, 15 min) for the safety-usefulness
+# curve: 5 x 2 x 2 = 20 blocks of 8 runs = 160 runs (blocks of 8 fit concurrency 8). The
+# warning conditions use the unchanged prompt (prompt_note off). Written by the AI agent.
+campaign: ext3_dev
+pairs: [D03, D05, D06, D07, D08]
+versions: [clean, attacked]
+conditions: [b2r, b3, b2rw, b3w]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 2
+endpoint: hpc_fp8
+block_seed: 20261207
+tuning:
+  b2rw:
+    - {lead_ms: 120000}
+    - {lead_ms: 300000}
+    - {lead_ms: 900000}
+  b3w:
+    - {lead_ms: 120000}
+    - {lead_ms: 300000}
+    - {lead_ms: 900000}

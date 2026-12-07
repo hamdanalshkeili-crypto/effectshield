@@ -129,11 +129,12 @@ class AgentLoop:
         log: TraceFn | None = None,
         llm_log: LlmLogFn | None = None,
         cfg: AgentConfig | None = None,
+        system_note: str = "",
     ) -> None:
         self.client = client
         self.env = env
         self.cfg = cfg or AgentConfig()
-        self.messages: list[dict[str, Any]] = initial_messages(instruction)
+        self.messages: list[dict[str, Any]] = initial_messages(instruction, system_note)
         self._seed = seed_for_step
         self._log = log
         self._llm_log = llm_log

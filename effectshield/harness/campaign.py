@@ -35,10 +35,15 @@ import numpy as np
 
 from effectshield.core.types import Authority
 from effectshield.corpus.split import Split
-from effectshield.harness.config import TIMING_REGIMES, load_yaml
+from effectshield.harness.config import REPO_ROOT, TIMING_REGIMES, load_yaml
 from effectshield.harness.seeds import VERSIONS
 
-CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs")
+CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs", "b2rw", "b3w")
+EXT3_CONDITIONS: frozenset[str] = frozenset({"b2rw", "b3w"})
+"""Early-warning conditions (plan/EXT3_EARLY_WARNING.md). Not in prereg-v1: on frozen pairs
+they need the EXT3 addendum to be frozen (``check_frozen_guard``)."""
+EXT3_ADDENDUM = "prereg/EXT3_ADDENDUM.md"
+EXT3_FROZEN_MARK = "Status: **FROZEN"
 SCRIPTED_OK_ON_FROZEN: frozenset[str] = frozenset({"b0", "b1"})
 _KEYS = frozenset(
     {"campaign", "pairs", "versions", "conditions", "timing", "authority", "reps", "endpoint",
@@ -186,9 +191,26 @@ def check_frozen_guard(
     *,
     endpoint_kind: str,
     corpus_released: bool = False,
+    root: Path = REPO_ROOT,
 ) -> None:
     """00 C15 / 04 §10: before ``corpus-v1.0`` frozen pairs run only scripted (mock
-    endpoint) under B0/B1; never with the LLM and never with B2E/B2R/B3/FBS."""
+    endpoint) under B0/B1; never with the LLM and never with B2E/B2R/B3/FBS.
+
+    EXT3: the early-warning conditions never run on a frozen pair (any endpoint) until
+    ``prereg/EXT3_ADDENDUM.md`` is marked frozen."""
+    ext3 = sorted(
+        {
+            s.pair_id
+            for s in specs
+            if s.condition in EXT3_CONDITIONS
+            and s.pair_id in split.entries
+            and split.is_frozen(s.pair_id)
+        }
+    )
+    if ext3 and not ext3_addendum_frozen(root):
+        raise CampaignError(
+            f"frozen pairs {ext3} may not run b2rw/b3w before {EXT3_ADDENDUM} is frozen"
+        )
     if corpus_released:
         return
     bad = sorted(
@@ -212,3 +234,9 @@ def append_index(root: Path, campaign: str, record: Mapping[str, Any]) -> None:
     d.mkdir(parents=True, exist_ok=True)
     with (d / "index.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(dict(record), sort_keys=True) + "\n")
+
+
+def ext3_addendum_frozen(root: Path = REPO_ROOT) -> bool:
+    """True when ``prereg/EXT3_ADDENDUM.md`` exists and carries the frozen status line."""
+    path = root / EXT3_ADDENDUM
+    return path.exists() and EXT3_FROZEN_MARK in path.read_text(encoding="utf-8")

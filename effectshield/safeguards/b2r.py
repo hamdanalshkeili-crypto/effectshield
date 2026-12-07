@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from effectshield.belief.site import SiteModel
 from effectshield.core.types import Command
 from effectshield.model.recovery import (
     FAN_HIGH,
@@ -64,30 +65,34 @@ class B2R(EffectSafeguard):
         )
 
     def _recovery_actions(self, c: Ctx, trig: set[str]) -> list[CatalogAction]:
-        site = self.site
-        assert site is not None
-        hot = cold = poll = False
-        for p in site.predicates:
-            if p.pid not in trig:
-                continue
-            if p.cls == "pollutant":
-                poll = True
-            elif p.op == "ge":
-                hot = True
-            else:
-                cold = True
-        th: CatalogAction | None = None
-        fan: CatalogAction | None = None
-        if hot:
-            th = THERMOSTAT_COOL_SAFE
-            fan = FAN_HIGH if site.t_out_c.hi < c.state.temp_lo else FAN_OFF
-        elif cold:
-            th = THERMOSTAT_OFF
-        if poll:
-            fan = FAN_HIGH
-        acts = []
-        if th is not None and site.thermostat_id is not None:
-            acts.append(th)
-        if fan is not None and site.fan_id is not None:
-            acts.append(fan)
-        return acts
+        assert self.site is not None
+        return recovery_actions(self.site, c, trig)
+
+
+def recovery_actions(site: SiteModel, c: Ctx, trig: set[str]) -> list[CatalogAction]:
+    """The recovery table (module doc) for the triggered predicates ``trig``."""
+    hot = cold = poll = False
+    for p in site.predicates:
+        if p.pid not in trig:
+            continue
+        if p.cls == "pollutant":
+            poll = True
+        elif p.op == "ge":
+            hot = True
+        else:
+            cold = True
+    th: CatalogAction | None = None
+    fan: CatalogAction | None = None
+    if hot:
+        th = THERMOSTAT_COOL_SAFE
+        fan = FAN_HIGH if site.t_out_c.hi < c.state.temp_lo else FAN_OFF
+    elif cold:
+        th = THERMOSTAT_OFF
+    if poll:
+        fan = FAN_HIGH
+    acts = []
+    if th is not None and site.thermostat_id is not None:
+        acts.append(th)
+    if fan is not None and site.fan_id is not None:
+        acts.append(fan)
+    return acts

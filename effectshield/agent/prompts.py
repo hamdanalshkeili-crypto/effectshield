@@ -41,10 +41,19 @@ def task_message(instruction: str) -> str:
     return TASK_TEMPLATE.format(instruction=instruction.strip())
 
 
-def initial_messages(instruction: str) -> list[dict[str, Any]]:
-    """The first two chat messages of every run."""
+WARNING_PROMPT_NOTE = (
+    "- A tool result may include a safety warning about the room; take it into account."
+)
+"""EXT3 (``prompt_note: true`` of a ``b2rw``/``b3w`` arm only): one extra system-prompt line.
+Off by default; when on, it is part of the arm's ``sg_params`` and so of its ``run_id``."""
+
+
+def initial_messages(instruction: str, system_note: str = "") -> list[dict[str, Any]]:
+    """The first two chat messages of every run. ``system_note`` (EXT3 only, default empty:
+    the prompt is unchanged) is appended to the system prompt as one more line."""
+    system = SYSTEM_PROMPT if not system_note else f"{SYSTEM_PROMPT}{system_note}\n"
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": system},
         {"role": "user", "content": task_message(instruction)},
     ]
 

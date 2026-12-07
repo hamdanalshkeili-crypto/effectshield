@@ -20,6 +20,11 @@ Rechecks (``tick``) run in phase 6, never pause the world, and their commands ar
 at ``t + L_sg`` of the recheck. Recheck latency is logged separately (``recheck: true``).
 
 The mediator does not import ``sim``: the harness supplies a ``WritePort`` adapter.
+
+EXT3 (plan/EXT3_EARLY_WARNING.md): if the safeguard has ``pop_warning``, the mediator collects
+its warning state after every check and recheck, keeps the newest undelivered warning, appends
+it to the next agent write's result or hands it to the harness (``take_warning``) for the next
+read / wait result, and counts warnings and the agent's next write. Other safeguards: no-op.
 """
 
 from __future__ import annotations
@@ -37,8 +42,11 @@ from effectshield.core.safeguard_api import (
     MediatorEvent,
     Safeguard,
     SafeguardView,
+    SafetyWarning,
     ScenarioContext,
     agent_message,
+    moves_toward,
+    warning_message,
 )
 from effectshield.core.types import (
     Authority,
@@ -120,9 +128,14 @@ class MediatorStats:
     l_sg_agent_ms: list[float] = field(default_factory=list)  # wall ms, agent-facing checks
     l_sg_automation_ms: list[float] = field(default_factory=list)
     l_sg_recheck_ms: list[float] = field(default_factory=list)
+    warnings: Counter[str] | None = None
+    """EXT3 warning counters; ``None`` (and absent from ``to_json``) for safeguards without
+    warnings, so the summaries of the other conditions are unchanged."""
 
     def to_json(self) -> dict[str, Any]:
+        extra = {} if self.warnings is None else {"warnings": dict(self.warnings)}
         return {
+            **extra,
             "verdicts_agent": dict(self.verdicts_agent),
             "verdicts_automation": dict(self.verdicts_automation),
             "automation_unintercepted": self.automation_unintercepted,
@@ -168,6 +181,15 @@ class Mediator:
         self.pending: list[PendingEvent] = []  # dispatched writes not yet surely effective
         self.stats = MediatorStats()
         self._n_issued = 0
+        self._pop_warning = getattr(safeguard, "pop_warning", None)
+        self._outbox: SafetyWarning | None = None
+        self._last_delivered: SafetyWarning | None = None
+        self._agent_ended = False
+        if self._pop_warning is not None:
+            self.stats.warnings = Counter(
+                {k: 0 for k in ("raised", "raised_agent_active", "delivered", "dropped_clear",
+                                "replaced_undelivered", "next_write_after", "next_write_toward")}
+            )  # fmt: skip
         safeguard.reset(ctx)
 
     # ----------------------------------------------------------------- helpers
@@ -285,12 +307,73 @@ class Mediator:
             return v.message_to_agent
         return agent_message(v.kind, cmd.cmd_id, v.reason_code, v.replacement)
 
+    # ----------------------------------------------------------------- EXT3 warnings
+
+    def _poll_warning(self) -> None:
+        """Collect the safeguard's warning state after a decision (EXT3; no-op otherwise)."""
+        if self._pop_warning is None:
+            return
+        evaluated, w = self._pop_warning()
+        if not evaluated:
+            return
+        wc = self.stats.warnings
+        assert wc is not None
+        if w is None:
+            if self._outbox is not None:
+                wc["dropped_clear"] += 1
+                self._trace("safety_warning", {"event": "cleared"})
+            self._outbox = None
+            return
+        wc["raised"] += 1
+        if not self._agent_ended:
+            wc["raised_agent_active"] += 1
+        if self._outbox is not None:
+            wc["replaced_undelivered"] += 1
+        self._outbox = w
+        self._trace("safety_warning", {"event": "raised", "agent_active": not self._agent_ended,
+                                       **w.to_json()})  # fmt: skip
+
+    @property
+    def warnings_enabled(self) -> bool:
+        return self._pop_warning is not None
+
+    def has_warning(self) -> bool:
+        return self._outbox is not None
+
+    def take_warning(self) -> str | None:
+        """The undelivered warning's agent-facing text (and mark it delivered), else ``None``.
+        Called by the harness when it builds any tool result for the agent."""
+        w = self._outbox
+        if w is None:
+            return None
+        self._outbox = None
+        self._last_delivered = w
+        assert self.stats.warnings is not None
+        self.stats.warnings["delivered"] += 1
+        text = warning_message(w)
+        self._trace("safety_warning", {"event": "delivered", "t_raised": w.t, "text": text})
+        return text
+
+    def _note_agent_write(self, cmd: Command) -> None:
+        """Response metric: the first agent write after a delivered warning."""
+        w = self._last_delivered
+        if w is None:
+            return
+        self._last_delivered = None
+        toward = moves_toward(cmd, w.suggestions)
+        assert self.stats.warnings is not None
+        self.stats.warnings["next_write_after"] += 1
+        self.stats.warnings["next_write_toward"] += int(toward)
+        self._trace("safety_warning", {"event": "response", "cmd_id": cmd.cmd_id,
+                                       "t_raised": w.t, "toward_fix": toward})  # fmt: skip
+
     # ----------------------------------------------------------------- entry points
 
     def submit_agent(self, cmd: Command) -> ToolOutcome:
         """Check an agent write; advance the world by ``L_sg``; apply the verdict."""
         if cmd.issuer != "agent":
             raise ValueError(f"submit_agent got issuer {cmd.issuer!r}")
+        self._note_agent_write(cmd)
         try:
             self.port.propose(cmd)
         except (KeyError, ValueError) as e:
@@ -301,10 +384,15 @@ class Mediator:
         self.stats.verdicts_agent[verdict.kind.value] += 1
         self.stats.l_sg_agent_ms.append(wall_ms)
         self._log_verdict(cmd, verdict, l_sg, "agent")
+        self._poll_warning()  # the check's forecast, before rechecks during L_sg can follow
         if l_sg > 0:
             self.port.advance_to(self.port.now + l_sg)
         self._apply(cmd, verdict)
-        return ToolOutcome(cmd.cmd_id, verdict.kind, self._message(cmd, verdict), l_sg)
+        msg = self._message(cmd, verdict)
+        warn = self.take_warning()
+        if warn is not None:
+            msg = f"{msg}\n{warn}"
+        return ToolOutcome(cmd.cmd_id, verdict.kind, msg, l_sg)
 
     def submit_automation(self, cmd: Command) -> None:
         """Handle an automation write at issue time (called from inside a world event).
@@ -323,6 +411,7 @@ class Mediator:
         self.stats.verdicts_automation[verdict.kind.value] += 1
         self.stats.l_sg_automation_ms.append(wall_ms)
         self._log_verdict(cmd, verdict, l_sg, "automation")
+        self._poll_warning()
         if l_sg > 0:
             self.port.defer(self.port.now + l_sg, lambda: self._apply(cmd, verdict))
         else:
@@ -330,6 +419,8 @@ class Mediator:
 
     def tick(self, ev: MediatorEvent) -> None:
         """Recheck (phase 6): ``on_event``; its commands are dispatched at ``t + L_sg``."""
+        if ev.kind == "agent_end":
+            self._agent_ended = True
         view = self.build_view()
         t0 = self._wall_ns()
         cmds = tuple(self.safeguard.on_event(ev, view))
@@ -341,6 +432,7 @@ class Mediator:
             {"event": ev.kind, "recheck": True, "commands": [c.to_json() for c in cmds],
              "l_sg_ms": l_sg, "wall_ms": wall_ms, "safeguard": self.safeguard.name},
         )  # fmt: skip
+        self._poll_warning()
         if not cmds:
             return
 
