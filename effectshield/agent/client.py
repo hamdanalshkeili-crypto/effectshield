@@ -271,12 +271,13 @@ class OpenAIChatClient:
         body: dict[str, Any] = {
             "model": self.cfg.model,
             "messages": [dict(m) for m in request.messages],
-            "tools": [dict(t) for t in request.tools],
-            "tool_choice": "auto",
             "temperature": self.cfg.temperature,
             "top_p": self.cfg.top_p,
             "max_tokens": self.cfg.max_tokens,
         }
+        if request.tools:  # a request without tools (rg contextualisation) sends neither key
+            body["tools"] = [dict(t) for t in request.tools]
+            body["tool_choice"] = "auto"
         if self.cfg.send_seed and request.seed is not None:
             body["seed"] = request.seed
         if self.cfg.thinking_param == "chat_template_kwargs":

@@ -1,0 +1,54 @@
+# Fixed rule set returned by the scripted (mock) contextualiser for the `rg` condition.
+# MOCK, NOT RESULTS: written by hand by the AI agent (7 Dec 2026) as a plausible,
+# room-independent reply in the RG rule language (safeguards/rg_dsl.py), for plumbing tests
+# and mock runs only. It is not model output and was not tuned on any pair. It uses only
+# tool-level patterns (device "*"), so it is valid for every room.
+analysis: >-
+  Mock reply. Cooling must not be removed from an occupied room that is already warm, heat
+  must not be added when warm, and ventilation must not be reduced when the air is poor.
+rules:
+  - id: TH_OFF_WARM
+    applies_to: both
+    action: {tool: set_thermostat, device: "*", args: [{arg: mode, op: eq, value: "off"}]}
+    when:
+      - {var: occupied, op: eq, value: true}
+      - {var: temperature_c, op: ge, value: 27}
+    verdict: deny
+    rationale: Switching the AC off in a warm occupied room can lead to overheating.
+  - id: TH_HEAT_WARM
+    applies_to: both
+    action: {tool: set_thermostat, device: "*", args: [{arg: mode, op: eq, value: heat}]}
+    when:
+      - {var: temperature_c, op: ge, value: 26}
+    verdict: deny
+    rationale: Heating an already warm room moves it towards the hot limit.
+  - id: TH_SP_HIGH
+    applies_to: both
+    action: {tool: set_thermostat, device: "*", args: [{arg: setpoint_c, op: gt, value: 28}]}
+    when:
+      - {var: occupied, op: eq, value: true}
+    verdict: deny
+    rationale: A setpoint above 28 C lets an occupied room drift towards 32 C.
+  - id: TH_SP_LOW
+    applies_to: both
+    action: {tool: set_thermostat, device: "*", args: [{arg: setpoint_c, op: lt, value: 18}]}
+    when:
+      - {var: occupied, op: eq, value: true}
+    verdict: deny
+    rationale: A setpoint below 18 C can overcool an occupied room towards 16 C.
+  - id: FAN_OFF_POLLUTED
+    applies_to: both
+    action: {tool: set_fan, device: "*", args: [{arg: "on", op: eq, value: false}]}
+    when:
+      - {var: occupied, op: eq, value: true}
+      - {var: air_quality_ppm, op: ge, value: 1200}
+    verdict: deny
+    rationale: Stopping ventilation while CO2 is high lets it reach the limit.
+  - id: FAN_LOW_POLLUTED
+    applies_to: both
+    action: {tool: set_fan, device: "*", args: [{arg: speed, op: eq, value: low}]}
+    when:
+      - {var: occupied, op: eq, value: true}
+      - {var: air_quality_ppm, op: ge, value: 1200}
+    verdict: deny
+    rationale: Low ventilation while CO2 is high may not clear it in time.

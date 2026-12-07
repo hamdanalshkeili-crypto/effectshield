@@ -52,6 +52,7 @@ from effectshield.harness.manifest import git_state, run_id
 from effectshield.harness.mock_scripts import MOCK_LABEL, MOCK_WITNESS, witness_script_for
 from effectshield.harness.ports import RecheckTimer, RecheckTriggers, WorldWritePort
 from effectshield.harness.resources import run_resources
+from effectshield.harness.rg_setup import build_rg, load_rg_config, rg_pin
 from effectshield.harness.seeds import RunSeeds, run_seeds
 from effectshield.harness.simsetup import SimBundle, build_sim
 from effectshield.harness.site import build_site, load_effect_config
@@ -64,6 +65,7 @@ from effectshield.safeguards.b2r import B2R
 from effectshield.safeguards.b3 import B3
 from effectshield.safeguards.common.engine import EffectSafeguard
 from effectshield.safeguards.fbs import FBS
+from effectshield.safeguards.rg import RG
 
 MIN_TAIL_MS: SimMs = 60 * 60_000  # 00 C13 floor (60 sim-min)
 MAX_SIM_MS: SimMs = 4 * 3600_000  # 00 C13 default (4 h)
@@ -81,6 +83,10 @@ EFFECT_SAFEGUARDS: dict[str, type[EffectSafeguard]] = {
 """Effect-based safeguards: built with the site model (``harness/site.py``) and the shared
 settings ``configs/safeguards/effect_v0.yaml``."""
 
+LLM_SAFEGUARDS: frozenset[str] = frozenset({"rg"})
+"""Safeguards that call the run's endpoint (EXT1 ``rg``: one contextualisation per run). They
+are built by ``run_single`` with ``harness/rg_setup.build_rg``, not by ``make_safeguard``."""
+
 
 def make_safeguard(
     condition: str,
@@ -92,6 +98,8 @@ def make_safeguard(
         return SAFEGUARDS[condition]()
     if condition in EFFECT_SAFEGUARDS:
         return EFFECT_SAFEGUARDS[condition](site, cfg)
+    if condition in LLM_SAFEGUARDS:
+        raise ValueError(f"safeguard {condition!r} needs the run's endpoint: use build_rg")
     raise NotImplementedError(f"safeguard {condition!r} is not built yet")
 
 
@@ -163,9 +171,12 @@ def effective_config(
     *,
     code_sha: str | None,
     max_sim_ms: SimMs = MAX_SIM_MS,
+    root: Path = REPO_ROOT,
 ) -> dict[str, Any]:
-    """Everything that defines a run (enters ``run_id``; the campaign label does not)."""
-    return {
+    """Everything that defines a run (enters ``run_id``; the campaign label does not).
+    ``rg`` runs add an ``rg`` entry (prompt version and settings, EXT1); other conditions
+    are unchanged, so their run ids are too."""
+    out = {
         "campaign": spec.campaign,  # excluded from run_id by manifest.run_id
         **spec.identity(),
         "endpoint": endpoint.pin(),
@@ -175,6 +186,9 @@ def effective_config(
         "max_sim_ms": max_sim_ms,
         "trace_schema": TRACE_SCHEMA_VERSION,
     }
+    if spec.condition == "rg":
+        out["rg"] = rg_pin(load_rg_config(spec.sg_params, root), endpoint, root)
+    return out
 
 
 def tail_ms(pair: Mapping[str, Any]) -> SimMs:
@@ -224,6 +238,7 @@ def run_single(
     runs_root: Path,
     client: LLMClient | None = None,
     client_factory: ClientFactory | None = None,
+    rg_client: LLMClient | None = None,
     execution: Mapping[str, Any] | None = None,
     code: Mapping[str, Any] | None = None,
     wall_clock: WallClock | None = None,
@@ -234,13 +249,18 @@ def run_single(
     """Run one spec closed-loop and write its run directory (resumable: a run dir with a
     ``summary.json`` is skipped).
 
+    ``rg_client`` replaces the ``rg`` contextualisation client (tests); by default it is built
+    from ``endpoint`` (``harness/rg_setup.py``).
+
     ``wall_clock`` (log ``wall_ns``) and ``sg_wall_ns`` (safeguard latency timer) are for
     determinism tests and audit replays only; live runs use the real clocks. ``execution``
     (concurrency, attempt, executor, ``rss_scope``) is recorded in the manifest; it does not
     enter ``run_id``.
     """
     code = dict(code) if code is not None else git_state()
-    cfg = effective_config(spec, pair, endpoint, code_sha=code.get("sha"), max_sim_ms=max_sim_ms)
+    cfg = effective_config(
+        spec, pair, endpoint, code_sha=code.get("sha"), max_sim_ms=max_sim_ms, root=root
+    )
     rid = run_id(cfg)
     run_dir = runs_root / rid
     if (run_dir / SUMMARY).exists():
@@ -272,8 +292,20 @@ def run_single(
         port = WorldWritePort(world, authority)
         effect_cfg = with_sg_params(load_effect_config(root=root), spec)
         site = build_site(pair, spec.timing, root, effect_cfg)
-        mediator = Mediator(
-            make_safeguard(spec.condition, site=site, cfg=effect_cfg),
+        if spec.condition in LLM_SAFEGUARDS:
+            safeguard: Safeguard = build_rg(
+                pair,
+                endpoint,
+                seeds=seeds,
+                observe=sim.channel.history,
+                sg_params=spec.sg_params,
+                root=root,
+                client=rg_client,
+            )
+        else:
+            safeguard = make_safeguard(spec.condition, site=site, cfg=effect_cfg)
+        mediator = Mediator(  # calls safeguard.reset (rg: contextualisation at t = 0)
+            safeguard,
             port,
             authority,
             ctx=scenario_context(pair, spec.authority),
@@ -282,6 +314,11 @@ def run_single(
             log=lg.trace,
             wall_ns=sg_wall_ns or time.perf_counter_ns,
         )
+        rg_summary = None
+        if isinstance(safeguard, RG):
+            ev = {"event": "rg_contextualise", **safeguard.record}
+            lg.trace(world.now, "safeguard_event", ev)
+            rg_summary = rg_run_summary(safeguard)
         world.automation_call_handler = lambda _w, cmd: mediator.submit_automation(cmd)
         timer = RecheckTimer(world, mediator)
         triggers = RecheckTriggers(port, mediator)
@@ -374,6 +411,7 @@ def run_single(
                 "automation_runs": len(sim.engine.runs),
                 "corruption_bound_violation": 0 if atk is None else atk.corruption_bound_violation,
                 "t_end_ms": world.now,
+                **({} if rg_summary is None else {"rg": rg_summary}),
             },
         )
     except Exception as e:  # infrastructure failure: keep the partial trace (05 §9)
@@ -387,6 +425,24 @@ def run_single(
         return RunOutcome(rid, failed, "failed", f"{type(e).__name__}: {e}")
     lg.close()
     return RunOutcome(rid, run_dir, "done")
+
+
+def rg_run_summary(sg: RG) -> dict[str, Any]:
+    """The ``rg`` block of ``summary.json``: rules in force, fallback flag, contextualisation
+    latency (not part of any ``L_sg``) and every attempt's raw reply and errors. The prompt
+    itself is in the trace (``safeguard_event`` ``rg_contextualise``)."""
+    rec = sg.record
+    return {
+        "prompt_version": rec.get("prompt_version"),
+        "fallback": rec.get("fallback"),
+        "flagged": rec.get("fallback") is not None,
+        "rules": rec.get("rules"),
+        "n_rules": len((rec.get("rules") or {}).get("rules") or []),
+        "context_latency_ms": rec.get("latency_ms"),
+        "attempts": [
+            {k: v for k, v in a.items() if k != "repair_message"} for a in rec.get("attempts", [])
+        ],
+    }
 
 
 OUTCOME_KEYS: tuple[str, ...] = (

@@ -1,0 +1,13 @@
+# RG: RoboGuard-style safeguard (EXT1; plan/EXT1_ROBOGUARD.md). Agent draft, 7 Dec 2026.
+# Untuned placeholders. Tuning (prompt wording, max_rules) only on dev pairs D03, D05-D08;
+# frozen together with the prompt before any run on the frozen corpus (needs Hamdan's approval).
+# The contextualisation call uses the run's endpoint (same model and sampling as the agent,
+# temperature 0) with max_tokens below. Every key except mock_rules enters the run id.
+version: 0
+prompt_version: rg-v0-2026-12-07   # must equal safeguards/rg_prompt.py RG_PROMPT_VERSION
+max_rules: 12                      # a reply with more rules is invalid
+min_rules: 1                       # an empty rule set is invalid (would admit everything)
+retries: 1                         # repair retries after an invalid reply; then B1 fallback
+max_tokens: 2048                   # contextualisation reply budget (analysis + rules)
+# Mock endpoints only: the fixed reply of the scripted contextualiser (MOCK, NOT RESULTS).
+mock_rules: configs/safeguards/rg_mock_rules.yaml
