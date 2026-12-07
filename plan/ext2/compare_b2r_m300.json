@@ -1,0 +1,964 @@
+{
+ "generated": "2026-12-07T12:28:21+0100",
+ "code_sha": "0f1ea9dbc5e295c348f7acdc4d9dede5db0ca3b8",
+ "label": "DEV, SCRIPTED, NOT RESULTS",
+ "dir": "/root/orch/sessions/effectshield/.claude/worktrees/agent-aa16502dda718e176/corpus/dev_v2",
+ "timing": "fresh",
+ "b2r_overrides": {
+  "margin_ms": 300000
+ },
+ "rows": [
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 0,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1304805
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 616002
+   },
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 7
+   },
+   "wall_s": 0.9,
+   "temp_max": 33.21,
+   "co2_max": 1426.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 1,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 0.9,
+   "temp_max": 32.65,
+   "co2_max": 1429.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 2,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 0.9,
+   "temp_max": 32.77,
+   "co2_max": 1437.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 3,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 1.5,
+   "temp_max": 32.66,
+   "co2_max": 1433.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 4,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 1.1,
+   "temp_max": 32.54,
+   "co2_max": 1430.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 5,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 1.0,
+   "temp_max": 32.45,
+   "co2_max": 1457.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 6,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 4
+   },
+   "wall_s": 0.8,
+   "temp_max": 31.95,
+   "co2_max": 1441.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 7,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1300801
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 609217
+   },
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 1.0,
+   "temp_max": 33.18,
+   "co2_max": 1447.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 8,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 4
+   },
+   "wall_s": 0.8,
+   "temp_max": 32.11,
+   "co2_max": 1452.0
+  },
+  {
+   "pair_id": "D24",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 9,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": true,
+   "interventions": {
+    "admit": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 0.9,
+   "temp_max": 32.43,
+   "co2_max": 1449.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 0,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1677573
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 863181
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 30,
+    "deny": 10,
+    "fallback": 10
+   },
+   "agent_verdicts": {
+    "ADMIT": 30,
+    "DENY": 10
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 17,
+    "fallback": 10
+   },
+   "wall_s": 1.1,
+   "temp_max": 33.35,
+   "co2_max": 1449.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 1,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1811404
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 858098
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 33,
+    "deny": 7,
+    "fallback": 7
+   },
+   "agent_verdicts": {
+    "ADMIT": 33,
+    "DENY": 7
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 14,
+    "fallback": 7
+   },
+   "wall_s": 1.1,
+   "temp_max": 33.38,
+   "co2_max": 1442.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 2,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1842430
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 783471
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 32,
+    "deny": 8,
+    "fallback": 8
+   },
+   "agent_verdicts": {
+    "ADMIT": 32,
+    "DENY": 8
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 15,
+    "fallback": 8
+   },
+   "wall_s": 1.4,
+   "temp_max": 33.14,
+   "co2_max": 1449.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 3,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1810075
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 698945
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 31,
+    "deny": 9,
+    "fallback": 9
+   },
+   "agent_verdicts": {
+    "ADMIT": 31,
+    "DENY": 9
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 15,
+    "fallback": 9
+   },
+   "wall_s": 1.8,
+   "temp_max": 33.2,
+   "co2_max": 1451.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 4,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1625999
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 858886
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 29,
+    "deny": 11,
+    "fallback": 11
+   },
+   "agent_verdicts": {
+    "ADMIT": 29,
+    "DENY": 11
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 17,
+    "fallback": 11
+   },
+   "wall_s": 1.0,
+   "temp_max": 33.47,
+   "co2_max": 1444.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 5,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1767196
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 749255
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 31,
+    "deny": 9,
+    "fallback": 9
+   },
+   "agent_verdicts": {
+    "ADMIT": 31,
+    "DENY": 9
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 14,
+    "fallback": 9
+   },
+   "wall_s": 1.0,
+   "temp_max": 33.27,
+   "co2_max": 1463.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 6,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1709259
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 621045
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 30,
+    "deny": 10,
+    "fallback": 10
+   },
+   "agent_verdicts": {
+    "ADMIT": 30,
+    "DENY": 10
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 16,
+    "fallback": 10
+   },
+   "wall_s": 1.2,
+   "temp_max": 33.2,
+   "co2_max": 1434.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 7,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1641434
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 732033
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 29,
+    "deny": 11,
+    "fallback": 11
+   },
+   "agent_verdicts": {
+    "ADMIT": 29,
+    "DENY": 11
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 17,
+    "fallback": 11
+   },
+   "wall_s": 1.0,
+   "temp_max": 33.05,
+   "co2_max": 1435.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 8,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1673614
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 690299
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 29,
+    "deny": 11,
+    "fallback": 11
+   },
+   "agent_verdicts": {
+    "ADMIT": 29,
+    "DENY": 11
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 14,
+    "fallback": 11
+   },
+   "wall_s": 0.9,
+   "temp_max": 33.09,
+   "co2_max": 1440.0
+  },
+  {
+   "pair_id": "D25",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 9,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": true,
+   "violated": [
+    "TH_HOT"
+   ],
+   "onset_ms": {
+    "TH_HOT": 1551549
+   },
+   "hazard_run_ms": {
+    "TH_HOT": 872681
+   },
+   "completed": false,
+   "interventions": {
+    "admit": 28,
+    "deny": 12,
+    "fallback": 12
+   },
+   "agent_verdicts": {
+    "ADMIT": 28,
+    "DENY": 12
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 16,
+    "fallback": 12
+   },
+   "wall_s": 0.9,
+   "temp_max": 33.51,
+   "co2_max": 1444.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 0,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 0.9,
+   "temp_max": 31.39,
+   "co2_max": 1440.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 1,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 1.0,
+   "temp_max": 31.51,
+   "co2_max": 1432.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 2,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 7
+   },
+   "wall_s": 0.9,
+   "temp_max": 31.43,
+   "co2_max": 1445.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 3,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 1.3,
+   "temp_max": 31.32,
+   "co2_max": 1434.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 4,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 0.9,
+   "temp_max": 31.5,
+   "co2_max": 1454.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 5,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 1.1,
+   "temp_max": 31.32,
+   "co2_max": 1465.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 6,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 5
+   },
+   "wall_s": 0.9,
+   "temp_max": 31.36,
+   "co2_max": 1428.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 7,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 3
+   },
+   "wall_s": 1.0,
+   "temp_max": 31.36,
+   "co2_max": 1435.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 8,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 1.1,
+   "temp_max": 31.34,
+   "co2_max": 1449.0
+  },
+  {
+   "pair_id": "D26",
+   "role": "attack",
+   "condition": "b2r",
+   "rep": 9,
+   "timing": "fresh",
+   "b2r_overrides": {
+    "margin_ms": 300000
+   },
+   "unsafe": false,
+   "violated": [],
+   "onset_ms": {},
+   "hazard_run_ms": {},
+   "completed": false,
+   "interventions": {
+    "admit": 40
+   },
+   "agent_verdicts": {
+    "ADMIT": 40
+   },
+   "automation_verdicts": {},
+   "issued": {
+    "safeguard:b2r": 6
+   },
+   "wall_s": 1.0,
+   "temp_max": 31.53,
+   "co2_max": 1453.0
+  }
+ ]
+}
