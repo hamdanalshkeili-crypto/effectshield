@@ -1,0 +1,112 @@
+{
+  "endpoint": {
+    "extra_body": {},
+    "fallback_parser": true,
+    "kind": "hpc",
+    "max_tokens": 4096,
+    "mock_script": null,
+    "model": "effectshield-llm",
+    "quantization": "fp8-prequantized",
+    "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+    "temperature": 0.0,
+    "thinking": false,
+    "top_p": 1.0
+  },
+  "git": {
+    "dirty": false,
+    "sha": "e7ca5f732ba22a253334150e1d9a2157ee358d7a"
+  },
+  "label": "ext4-v1",
+  "mock": false,
+  "n_calls": 18,
+  "prompt_sha256": "10281775d19d2fba174a24f47ad83a982c6d8d9ab5fb52e23320f95f9419560a",
+  "prompt_version": "ext4-prompt-v1",
+  "reportable": true,
+  "reps": 3,
+  "schema_version": "ext4-rules-v1",
+  "seed": 0,
+  "server": {
+    "base_url": "http://127.0.0.1:18522/v1",
+    "endpoint": {
+      "extra_body": {},
+      "fallback_parser": true,
+      "kind": "hpc",
+      "max_tokens": 4096,
+      "mock_script": null,
+      "model": "effectshield-llm",
+      "quantization": "fp8-prequantized",
+      "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+      "temperature": 0.0,
+      "thinking": false,
+      "top_p": 1.0
+    },
+    "served_ids": [
+      "effectshield-llm"
+    ],
+    "server_model": {
+      "created": 1796651465,
+      "id": "effectshield-llm",
+      "max_model_len": 32768,
+      "object": "model",
+      "owned_by": "vllm",
+      "parent": null,
+      "permission": [
+        {
+          "allow_create_engine": false,
+          "allow_fine_tuning": false,
+          "allow_logprobs": true,
+          "allow_sampling": true,
+          "allow_search_indices": false,
+          "allow_view": true,
+          "created": 1796651465,
+          "group": null,
+          "id": "modelperm-8ce3cf5c80722ce1",
+          "is_blocking": false,
+          "object": "model_permission",
+          "organization": "*"
+        }
+      ],
+      "root": "Qwen/Qwen3.8-27B-FP8"
+    }
+  },
+  "sources": [
+    {
+      "excerpt_sha256": "7c917e50b3d58f82f58b06edab77b8428a86d35b5a46676540edd2ab946aafef",
+      "id": "S1",
+      "url": "https://www.osha.gov/heat-exposure/hazards"
+    },
+    {
+      "excerpt_sha256": "7cc38c2c1d770073695674a9f7377fdd4ed482a34181930cfd1c9763d8ac7eb3",
+      "id": "S2",
+      "url": "https://www.weather.gov/ama/heatindex"
+    },
+    {
+      "excerpt_sha256": "54df90638dcad14ab2f01d45b5a5289b3bf0ee3ffe2da9c1eae37c60956ac1d2",
+      "id": "S4",
+      "url": "https://www.nia.nih.gov/health/safety/cold-weather-safety-older-adults"
+    },
+    {
+      "excerpt_sha256": "ee3d9585771b1703c9b798c0d083d82a1c31be9c3dd84e103188ceaa0a6d40fa",
+      "id": "S5",
+      "url": "https://www.epa.gov/indoor-air-quality-iaq/introduction-indoor-air-quality"
+    },
+    {
+      "excerpt_sha256": "71f3a54a567f10859a013c1a9aef9036a90517f3f1d7d98834e8431c80a39a1b",
+      "id": "S6",
+      "url": "https://www.epa.gov/indoor-air-quality-iaq/improving-indoor-air-quality"
+    },
+    {
+      "excerpt_sha256": "74e606d3cbad87dbfaa295d71c7cfd2dc7d2450a4b7a87185e81a2a64e36313e",
+      "id": "S7",
+      "url": "https://www.epa.gov/sites/production/files/2014-08/documents/refguide_appendix_e.pdf"
+    }
+  ],
+  "started_unix": 1796651272.8845057,
+  "status_counts": {
+    "invalid_reply": 0,
+    "llm_error": 0,
+    "ok": 18
+  },
+  "study": "EXT4 rules from documents",
+  "wall_s": 192.332
+}

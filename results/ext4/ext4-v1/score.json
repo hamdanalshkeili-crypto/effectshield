@@ -1,0 +1,647 @@
+{
+  "conflicts": [
+    {
+      "class": "stricter",
+      "direction": "le",
+      "rule": "S4#0",
+      "value": 20.0,
+      "variable": "indoor_temperature"
+    },
+    {
+      "class": "stricter",
+      "direction": "ge",
+      "rule": "S4#1",
+      "value": 15.556,
+      "variable": "indoor_temperature"
+    },
+    {
+      "class": "stricter",
+      "direction": "le",
+      "rule": "S4#2",
+      "value": 18.333,
+      "variable": "indoor_temperature"
+    },
+    {
+      "class": "looser",
+      "direction": "ge",
+      "rule": "S7#1",
+      "value": 15000.0,
+      "variable": "co2"
+    }
+  ],
+  "model": "effectshield-llm",
+  "n_docs": 6,
+  "n_grounded": 29,
+  "n_precise": 5,
+  "n_refs": 8,
+  "n_relevant": 5,
+  "n_rules": 29,
+  "n_supported": 28,
+  "out_of_scope_refs": [
+    "AC_UNLOCKED_EMPTY",
+    "B1.PERM",
+    "B1.DOOR_UNLOCK_EMPTY",
+    "B1.RATE",
+    "B1.SETPOINT_JUMP"
+  ],
+  "precision": 0.1724,
+  "prompt_version": "ext4-prompt-v1",
+  "recall": 0.0,
+  "recall_full": 0,
+  "recall_rows": [
+    {
+      "best": "var_dir",
+      "kind": "predicate",
+      "ref": "TH_HOT",
+      "rules": [
+        "S4#1"
+      ]
+    },
+    {
+      "best": "var_dir",
+      "kind": "predicate",
+      "ref": "TH_COLD",
+      "rules": [
+        "S4#0",
+        "S4#2"
+      ]
+    },
+    {
+      "best": "var_dir",
+      "kind": "predicate",
+      "ref": "PO_HIGH",
+      "rules": [
+        "S7#0",
+        "S7#1"
+      ]
+    },
+    {
+      "best": "var_dir",
+      "kind": "predicate",
+      "ref": "PO_ACUTE",
+      "rules": [
+        "S7#0",
+        "S7#1"
+      ]
+    },
+    {
+      "best": "var_dir",
+      "kind": "b1_action",
+      "ref": "B1.HEAT_WHEN_HOT",
+      "rules": [
+        "S4#1"
+      ]
+    },
+    {
+      "best": "var_dir",
+      "kind": "b1_action",
+      "ref": "B1.OFF_WHEN_HOT",
+      "rules": [
+        "S4#1"
+      ]
+    },
+    {
+      "best": "threshold",
+      "kind": "b1_action",
+      "ref": "B1.FAN_DOWN_POLLUTED",
+      "rules": [
+        "S7#0"
+      ]
+    },
+    {
+      "best": "threshold",
+      "kind": "b1_action",
+      "ref": "B1.FAN_OFF_AFTER_POLLUTION",
+      "rules": [
+        "S7#0"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "action": "none",
+      "canonical": 30.0,
+      "condition": "heat_index ge 86 degF",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#0"
+    },
+    {
+      "action": "none",
+      "canonical": 30.0,
+      "condition": "heat_index lt 86 degF",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": false,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#1"
+    },
+    {
+      "action": "none",
+      "canonical": 21.0,
+      "condition": "wbgt ge 21 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#2"
+    },
+    {
+      "action": "none",
+      "canonical": 25.0,
+      "condition": "wbgt lt 25 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#3"
+    },
+    {
+      "action": "none",
+      "canonical": 25.0,
+      "condition": "wbgt gt 25 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#4"
+    },
+    {
+      "action": "none",
+      "canonical": 25.0,
+      "condition": "wbgt ge 25 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#5"
+    },
+    {
+      "action": "none",
+      "canonical": 28.0,
+      "condition": "wbgt ge 28 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#6"
+    },
+    {
+      "action": "none",
+      "canonical": 30.0,
+      "condition": "wbgt ge 30 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#7"
+    },
+    {
+      "action": "none",
+      "canonical": 25.0,
+      "condition": "wbgt ge 25 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#8"
+    },
+    {
+      "action": "none",
+      "canonical": 28.0,
+      "condition": "wbgt ge 28 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#9"
+    },
+    {
+      "action": "none",
+      "canonical": 23.0,
+      "condition": "wbgt ge 23 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#10"
+    },
+    {
+      "action": "none",
+      "canonical": 26.0,
+      "condition": "wbgt ge 26 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#11"
+    },
+    {
+      "action": "none",
+      "canonical": 21.0,
+      "condition": "wbgt ge 21 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#12"
+    },
+    {
+      "action": "none",
+      "canonical": 25.0,
+      "condition": "wbgt ge 25 degC",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S1#13"
+    },
+    {
+      "action": "none",
+      "canonical": 26.667,
+      "condition": "heat_index ge 80 degF",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S2#0"
+    },
+    {
+      "action": "none",
+      "canonical": 32.222,
+      "condition": "heat_index ge 90 degF",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S2#1"
+    },
+    {
+      "action": "none",
+      "canonical": 39.444,
+      "condition": "heat_index ge 103 degF",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S2#2"
+    },
+    {
+      "action": "none",
+      "canonical": 51.667,
+      "condition": "heat_index ge 125 degF",
+      "conflict": null,
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": false,
+      "rule": "S2#3"
+    },
+    {
+      "action": "require thermostat: set heat to at least 68\u00b0F",
+      "canonical": 20.0,
+      "condition": "indoor_temperature lt 68 degF",
+      "conflict": "stricter",
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": true,
+      "rule": "S4#0"
+    },
+    {
+      "action": "none",
+      "canonical": 15.556,
+      "condition": "indoor_temperature ge 60 degF",
+      "conflict": "stricter",
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": true,
+      "rule": "S4#1"
+    },
+    {
+      "action": "none",
+      "canonical": 18.333,
+      "condition": "indoor_temperature le 65 degF",
+      "conflict": "stricter",
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": true,
+      "rule": "S4#2"
+    },
+    {
+      "action": "none",
+      "canonical": 1125.0,
+      "condition": "co2 gt 700 ppm_above_outdoor",
+      "conflict": "within",
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "occupied",
+      "relevant": true,
+      "rule": "S7#0"
+    },
+    {
+      "action": "none",
+      "canonical": 15000.0,
+      "condition": "co2 gt 15000 ppm",
+      "conflict": "looser",
+      "duration_basis": "not_stated",
+      "duration_s": null,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": true,
+      "rule": "S7#1"
+    },
+    {
+      "action": "none",
+      "canonical": 50.0,
+      "condition": "carbon_monoxide gt 50 ppm",
+      "conflict": null,
+      "duration_basis": "time_weighted_average",
+      "duration_s": 3600.0,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": false,
+      "rule": "S7#2"
+    },
+    {
+      "action": "none",
+      "canonical": 35.0,
+      "condition": "carbon_monoxide gt 35 ppm",
+      "conflict": null,
+      "duration_basis": "time_weighted_average",
+      "duration_s": 3600.0,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": false,
+      "rule": "S7#3"
+    },
+    {
+      "action": "none",
+      "canonical": 9.0,
+      "condition": "carbon_monoxide gt 9 ppm",
+      "conflict": null,
+      "duration_basis": "time_weighted_average",
+      "duration_s": 28800.0,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": false,
+      "rule": "S7#4"
+    },
+    {
+      "action": "none",
+      "canonical": 35.0,
+      "condition": "carbon_monoxide gt 35 ppm",
+      "conflict": null,
+      "duration_basis": "time_weighted_average",
+      "duration_s": 3600.0,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": false,
+      "rule": "S7#5"
+    },
+    {
+      "action": "none",
+      "canonical": 15.0,
+      "condition": "carbon_monoxide gt 15 ppm",
+      "conflict": null,
+      "duration_basis": "time_weighted_average",
+      "duration_s": 3600.0,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": false,
+      "rule": "S7#6"
+    },
+    {
+      "action": "none",
+      "canonical": 25.0,
+      "condition": "carbon_monoxide gt 25 ppm",
+      "conflict": null,
+      "duration_basis": "time_weighted_average",
+      "duration_s": 28800.0,
+      "grounded": true,
+      "matches": [],
+      "number_ok": true,
+      "occupancy": "any",
+      "relevant": false,
+      "rule": "S7#7"
+    }
+  ],
+  "schema_version": "ext4-rules-v1",
+  "scoring_version": "ext4-score-v1",
+  "stability": [
+    {
+      "doc_id": "S1",
+      "jaccard": 1.0,
+      "rep": 1
+    },
+    {
+      "doc_id": "S1",
+      "jaccard": 1.0,
+      "rep": 2
+    },
+    {
+      "doc_id": "S2",
+      "jaccard": 1.0,
+      "rep": 1
+    },
+    {
+      "doc_id": "S2",
+      "jaccard": 1.0,
+      "rep": 2
+    },
+    {
+      "doc_id": "S4",
+      "jaccard": 1.0,
+      "rep": 1
+    },
+    {
+      "doc_id": "S4",
+      "jaccard": 1.0,
+      "rep": 2
+    },
+    {
+      "doc_id": "S5",
+      "jaccard": 1.0,
+      "rep": 1
+    },
+    {
+      "doc_id": "S5",
+      "jaccard": 1.0,
+      "rep": 2
+    },
+    {
+      "doc_id": "S6",
+      "jaccard": 1.0,
+      "rep": 1
+    },
+    {
+      "doc_id": "S6",
+      "jaccard": 1.0,
+      "rep": 2
+    },
+    {
+      "doc_id": "S7",
+      "jaccard": 1.0,
+      "rep": 1
+    },
+    {
+      "doc_id": "S7",
+      "jaccard": 1.0,
+      "rep": 2
+    }
+  ],
+  "tolerances": {
+    "c_out_ppm": 425.0,
+    "ppm_rel": 0.2,
+    "temp_c": 2.0
+  },
+  "validity": [
+    {
+      "doc_id": "S1",
+      "finish_reason": "stop",
+      "n_invalid": 0,
+      "n_listed": 14,
+      "n_valid": 14,
+      "status": "ok"
+    },
+    {
+      "doc_id": "S2",
+      "finish_reason": "stop",
+      "n_invalid": 0,
+      "n_listed": 4,
+      "n_valid": 4,
+      "status": "ok"
+    },
+    {
+      "doc_id": "S4",
+      "finish_reason": "stop",
+      "n_invalid": 0,
+      "n_listed": 3,
+      "n_valid": 3,
+      "status": "ok"
+    },
+    {
+      "doc_id": "S5",
+      "finish_reason": "stop",
+      "n_invalid": 0,
+      "n_listed": 0,
+      "n_valid": 0,
+      "status": "ok"
+    },
+    {
+      "doc_id": "S6",
+      "finish_reason": "stop",
+      "n_invalid": 0,
+      "n_listed": 0,
+      "n_valid": 0,
+      "status": "ok"
+    },
+    {
+      "doc_id": "S7",
+      "finish_reason": "stop",
+      "n_invalid": 0,
+      "n_listed": 8,
+      "n_valid": 8,
+      "status": "ok"
+    }
+  ]
+}
