@@ -3,6 +3,24 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-12-07 (Mon): extensions
+
+Decisions (Hamdan, in session): proceed with the agent's recommendations (EXT2 option A, EXT3
+wake-on-warning, EXT4 freeze without S3/S8); EXT1 into Friday's report and deck.
+
+- EXT1 (RoboGuard-style `rg`): frozen run job 1516; H-RG1 supported (+83.3 pp), H-RG2
+  inconclusive (rg = B0 = 83.3 % attacked unsafe). Merged into main; report section and
+  table added (8 pages); P3 deck slide added.
+- EXT4 (rules from documents): frozen at `ext4-v1` (six documents), job 1522, 18 calls, 0
+  errors. Recall 0/8 full, precision 5/29, 29/29 valid, stable. Branch ext/rules-from-docs,
+  `results/ext4/ext4-v1/`.
+- EXT2 option A: scripted worst-case lockout-fight agent, dev only (3,420 CPU runs): on D25
+  B3 0/10 unsafe vs B2R 10/10 under a persistent fight; no separation on D24/D26. Draft
+  addendum; frozen v2 not generated (awaits Hamdan). Branch ext/hard-scenarios.
+- EXT3: wake-on-warning built (ext/early-warning 5b389b3, 812 tests); dev campaign
+  `ext3_dev_wake` (120 runs) ready. Not run: the H100 SSH tunnel (localhost:10422) has
+  refused connections since about 15:05 local; it is opened from the server side.
+
 ## 2026-11-30 (Mon): H100 model server works (smoke test passed)
 
 - Storage (Hamdan, in session): deleted `cs740_hw2/hf_cache` and `hw2_data`, kept results.
