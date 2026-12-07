@@ -12,7 +12,7 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 16:44 | ~.. ([phone redacted]) | Q8: GitHub account "DivineArmin" | Invited DivineArmin (write) to hamdanalshkeili-crypto/effectshield |
 | 16:44 | ~.. | "Yes" (reply to Hamdan's answers, i.e. confirms) | Logged; still need ~..'s name (Khalfan or Hussain?) |
 
-| 16:55 | Hamdan | Q9: end of semester; check the KU calendar online. Q10: Qwen fine, but use the latest version. Q11: Hussain's number ends 2222; the other (~.., [phone redacted], GitHub DivineArmin) is Khalfan | Looked up the KU Fall 2026 graduate calendar and the Hugging Face Qwen listing; see DECISIONS |
+| 16:55 | Hamdan | Q9: end of semester; check the KU calendar online. Q10: Qwen fine, but use the latest version. Q11: Hussain's number ends [phone redacted]; the other (~.., [phone redacted], GitHub DivineArmin) is Khalfan | Looked up the KU Fall 2026 graduate calendar and the Hugging Face Qwen listing; see DECISIONS |
 | 17:00 | Khalfan | Didn't receive the GitHub invitation | Checked: invite 336031071 is active and not expired; sent him the repo invitations link |
 | 17:01 | Hussain ([phone redacted], "HBO") | GitHub username hbnobaid | Invited hbnobaid (write); confirmed in the group |
 | 17:04 | Khalfan | "Done" (accepted GitHub invite) | Verified collaborator list |
