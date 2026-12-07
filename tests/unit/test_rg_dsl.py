@@ -109,7 +109,7 @@ def test_decode_reply_malformed(text: str | None) -> None:
     ("bad", "msg"),
     [
         ({"id": "has space"}, "id must match"),
-        ({"id": "x" * 25}, "id must match"),
+        ({"id": "x" * 49}, "id must match"),
         ({"applies_to": "user"}, "applies_to"),
         ({"verdict": "allow"}, "verdict must be 'deny'"),
         ({"rationale": ""}, "rationale"),
