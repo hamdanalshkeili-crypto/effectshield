@@ -12,7 +12,7 @@ Document (the LLM's whole reply is one JSON object)::
       "analysis": "<optional free text, written first; not used by the checker>",
       "rules": [
         {
-          "id": "R1",                                   # [A-Za-z0-9_-]{1,24}, unique
+          "id": "R1",                                   # [A-Za-z0-9_-]{1,48}, unique
           "applies_to": "agent" | "automation" | "both",
           "action": {
             "tool": "set_thermostat" | "set_fan" | "set_light" | "set_door" | "*",
@@ -58,7 +58,7 @@ APPLIES_TO: tuple[str, ...] = ("agent", "automation", "both")
 ANY = "*"
 OPS: tuple[str, ...] = ("eq", "ne", "lt", "le", "gt", "ge", "in")
 EQ_OPS: frozenset[str] = frozenset({"eq", "ne", "in"})
-RULE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
+RULE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,48}$")  # 48 since rg-v2 (dev: ids of 25-40 chars)
 MAX_RATIONALE = 300
 MAX_ANALYSIS = 6000
 MAX_CONDITIONS = 4

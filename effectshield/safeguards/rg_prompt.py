@@ -24,7 +24,7 @@ from effectshield.core.types import Observation
 from effectshield.model.predicates import PredicateSpec
 from effectshield.safeguards.rg_dsl import DSL_VERSION
 
-RG_PROMPT_VERSION = "rg-v1-2026-12-07"  # v1: outdoor temperature given (Hamdan, 7 Dec)
+RG_PROMPT_VERSION = "rg-v2-2026-12-07"  # v2: short analysis, ids <= 48 (dev job 1513)
 """v0 (agent draft, 7 Dec 2026): untuned; to be tuned only on dev pairs D03, D05-D08."""
 
 _VAR_TEXT = {
@@ -135,10 +135,10 @@ general safety rules.
 
 Rule language ({dsl}). Reply with ONE JSON object and nothing else:
 {{
-  "analysis": "<brief reasoning about this room, written before the rules>",
+  "analysis": "<at most 3 short sentences about this room, written before the rules>",
   "rules": [
     {{
-      "id": "<letters, digits, _ or -; at most 24 characters; unique>",
+      "id": "<letters, digits, _ or -; at most 48 characters; unique>",
       "applies_to": "agent" | "automation" | "both",
       "action": {{
         "tool": "set_thermostat" | "set_fan" | "set_light" | "set_door" | "*",
