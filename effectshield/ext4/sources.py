@@ -31,7 +31,11 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def load_sources(root: Path = SOURCES_DIR, *, verify: bool = True) -> list[Source]:
+def load_sources(
+    root: Path = SOURCES_DIR, *, verify: bool = True, include_excluded: bool = False
+) -> list[Source]:
+    """Load and hash-check the excerpts. Entries marked ``excluded`` in the manifest (kept for
+    the record, not used in ext4-v1) are skipped unless ``include_excluded``."""
     data = load_file(root / "sources.yaml")
     out: list[Source] = []
     seen: set[str] = set()
@@ -40,6 +44,8 @@ def load_sources(root: Path = SOURCES_DIR, *, verify: bool = True) -> list[Sourc
         if sid in seen:
             raise ValueError(f"duplicate source id {sid}")
         seen.add(sid)
+        if s.get("excluded") and not include_excluded:
+            continue
         path = root / str(s["file"])
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()

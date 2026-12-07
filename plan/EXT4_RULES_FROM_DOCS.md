@@ -23,7 +23,7 @@ extracted rules are never enforced in a run.
 
 ## 2. What is and is not claimed
 
-Claimed (after the real run): for one model, one prompt, one set of eight public excerpts,
+Claimed (after the real run): for one model, one prompt, one set of six public excerpts,
 the recall of our eight reference rules under the matching rules of §7, the share of
 extracted rules that are quote-supported and relevant to the room, the list of document
 thresholds stricter or looser than ours, and the run-to-run stability at temperature 0.
@@ -33,7 +33,7 @@ Not claimed:
   validated human limits** (params/predicates_v0.yaml); the documents speak about workers,
   older adults, classrooms or occupational exposure, different populations and quantities
   (heat index, WBGT, 8-hour TWA). A "conflict" is a difference to explain, not an error.
-- that extraction works in general: eight short excerpts, one model, no human baseline yet.
+- that extraction works in general: six short excerpts, one model, no human baseline yet.
 - that a quote-supported rule is a correct reading. The automatic support check (§7.2) only
   tests that the quote is in the document and contains the threshold number; semantic
   correctness needs the human audit (§7.6).
@@ -160,14 +160,16 @@ Two team members independently label every valid rule of rep 0: "the quote state
 (an upper bound for recall). Disagreements are resolved by discussion and reported. The
 automatic numbers of 7.2-7.4 are reported with the audited ones, never replaced by them.
 
-## 8. Draft pre-registration (to freeze before the real extraction)
+## 8. Pre-registration (FROZEN at tag `ext4-v1`, 7 Dec 2026, approved by Hamdan)
 
 To freeze (tag proposal `ext4-v1`, by Hamdan) after the open decisions below, and before any
 real-model call:
-1. Source set: the eight excerpts with the SHA-256 values in `docs/ext4_sources/sources.yaml`
-   (after the S3/S8 verbatim check, which may change those two hashes).
+1. Source set: six excerpts, S1, S2, S4, S5, S6 and S7, with the SHA-256 values in
+   `docs/ext4_sources/sources.yaml`. S3 (CDC) and S8 (NIOSH) are marked `excluded` there and
+   are not sent to the model: they were transcribed by a web-fetch tool and could not be
+   verified verbatim (Hamdan, 7 Dec 2026). They stay in the repository for the record.
 2. Prompt `ext4-prompt-v1` (SHA-256 printed by `python -c "from effectshield.ext4.prompt
-   import prompt_sha256; print(prompt_sha256())"`), schema `ext4-rules-v1`, scoring
+   import prompt_sha256; print(prompt_sha256())"`; at ext4-v1: `10281775d19d2fba174a24f47ad83a982c6d8d9ab5fb52e23320f95f9419560a`), schema `ext4-rules-v1`, scoring
    `ext4-score-v1` with the constants: TEMP_TOL_C = 2.0, PPM_TOL_REL = 0.20, C_OUT_PPM = 425,
    the variable map, device classes and equivalence of §7.
 3. Model and serving: endpoint `hpc_fp8` (Qwen/Qwen3.8-27B-FP8 at c3a462cc3d38, the pinned
@@ -189,7 +191,7 @@ than PO_HIGH/PO_ACUTE.
 
 ## 9. GPU run plan (for the parent session; not run)
 
-Not an agent campaign: 8 documents x 3 reps = **24 plain chat calls**, sequential, no tools.
+Not an agent campaign: 6 documents x 3 reps = **18 plain chat calls**, sequential, no tools.
 `hpc/run_campaign.sbatch` has a new `MODE=ext4` that starts vLLM as usual and runs
 `scripts/ext4_extract.py --endpoint $ES_ENDPOINT --base-url $ES_BASE_URL --reps $EXT4_REPS`
 with output in the job's log folder `hpc_logs/<jobid>/ext4/` (so `push_repo.sh pull` brings
@@ -210,7 +212,7 @@ uv run python scripts/ext4_score.py results/ext4/ext4-v1/extraction.jsonl   # re
 Estimate (from the 30 Nov pilot on `hpc_fp8`: about 39 decode tokens/s per request at
 concurrency 4; single-stream should be similar or faster): input about 0.8-1.3k tokens per
 call (system prompt 2,865 characters, about 0.7k tokens, + excerpt of 0.3-2.1k characters); output about 0.5-3k tokens (5-20
-rules of about 130 tokens). So about 15-80 s per call, **about 6-30 min for the 24 calls**,
+rules of about 130 tokens). So about 15-80 s per call, **about 5-25 min for the 18 calls**,
 plus vLLM start-up (the job waits up to 30 min). `--time=01:30:00` leaves margin; it fits the
 6 h `gpu-student` limit easily and could also be appended to another job. If a reply is cut
 at 4096 tokens it shows as `finish_reason: length` and an invalid reply; that is reported,
@@ -245,3 +247,11 @@ Alternative without a new job: in any running `hpc_fp8` job, after `wait_for_vll
    the stricter alternative is to drop the whole reply when any rule is invalid.
 7. **Whether EXT4 appears in the report** and where (future-work paragraph vs a short
    appendix table), once results exist.
+
+### Decisions taken (7 Dec 2026, Hamdan: "proceed with your recommendations")
+
+1. Freeze §8 as written, at tag `ext4-v1`. 2. Drop S3 and S8 (six documents). 3. No human
+audit; automatic scores only. 4. Public-domain documents only, no manufacturer manual.
+5. Thinking off only. 6. Invalid rules dropped individually. 7. Whether EXT4 appears in the
+report is decided once results exist. S8 was the only CO2 occupational-limit source, so the
+expectation about S8 in §8 no longer applies.

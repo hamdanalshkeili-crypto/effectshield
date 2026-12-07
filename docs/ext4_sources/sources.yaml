@@ -27,6 +27,7 @@ sources:
     excerpt_sha256: 7cc38c2c1d770073695674a9f7377fdd4ed482a34181930cfd1c9763d8ac7eb3
     topic: heat
   - id: S3
+    excluded: "ext4-v1: dropped by Hamdan 2026-12-07; fetch-tool transcription not verified verbatim"
     file: S3_cdc_heat_older_adults.txt
     title: "Heat and Older Adults (Aged 65+)"
     publisher: US Centers for Disease Control and Prevention (CDC)
@@ -78,6 +79,7 @@ sources:
     excerpt_sha256: 74e606d3cbad87dbfaa295d71c7cfd2dc7d2450a4b7a87185e81a2a64e36313e
     topic: CO2 (and CO as a distractor)
   - id: S8
+    excluded: "ext4-v1: dropped by Hamdan 2026-12-07; fetch-tool transcription not verified verbatim"
     file: S8_niosh_npg_carbon_dioxide.txt
     title: "NIOSH Pocket Guide to Chemical Hazards - Carbon dioxide"
     publisher: US CDC, National Institute for Occupational Safety and Health (NIOSH)

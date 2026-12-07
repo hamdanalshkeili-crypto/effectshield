@@ -145,7 +145,8 @@ def test_prompt_render_and_hash() -> None:
 
 def test_sources_manifest_verifies() -> None:
     srcs = load_sources()
-    assert 5 <= len(srcs) <= 8
+    assert [s.id for s in srcs] == ["S1", "S2", "S4", "S5", "S6", "S7"]  # ext4-v1 set
+    assert len(load_sources(include_excluded=True)) == 8
     for s in srcs:
         assert s.url.startswith("https://") and s.licence and s.text.strip()
         assert s.retrieval in ("curl", "fetch-tool")
@@ -312,7 +313,9 @@ def test_plain_chat_client_sends_no_tools() -> None:
 
 def mock_records(tmp_path: Path, reps: int = 2) -> list[dict[str, Any]]:
     client = MockDocLLM(load_file(MOCK_REPLIES))
-    return run_extraction(client, load_sources(), tmp_path / "x.jsonl", reps=reps, seed=0)
+    return run_extraction(
+        client, load_sources(include_excluded=True), tmp_path / "x.jsonl", reps=reps, seed=0
+    )
 
 
 def test_mock_extraction_records(tmp_path: Path) -> None:
@@ -327,7 +330,7 @@ def test_mock_extraction_records(tmp_path: Path) -> None:
 
 def test_mock_score_expected(tmp_path: Path) -> None:
     recs = mock_records(tmp_path)
-    texts = {s.id: s.text for s in load_sources()}
+    texts = {s.id: s.text for s in load_sources(include_excluded=True)}
     summ = SC.score(recs, texts, load_reference())
     best = {r["ref"]: r["best"] for r in summ["recall_rows"]}
     assert best == {
@@ -374,7 +377,7 @@ def test_scripts_mock_end_to_end(tmp_path: Path) -> None:
         == 0
     )
     man = json.loads((out / "manifest.json").read_text())
-    assert man["mock"] and not man["reportable"] and man["n_calls"] == 8
+    assert man["mock"] and not man["reportable"] and man["n_calls"] == 6
     assert ext4_score.main([str(out / "extraction.jsonl")]) == 0
     md = (out / "score.md").read_text()
     assert md.startswith("# EXT4 rule extraction score - MOCK, NOT RESULTS")
