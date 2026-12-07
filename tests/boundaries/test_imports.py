@@ -29,6 +29,8 @@ ALLOWED: dict[str, set[str] | None] = {
     "harness": None,
     "analysis": {"core", "harness"},
     "ha_validation": {"core", "model", "sim", "corpus"},
+    # EXT4 side study: LLM client + YAML loader only; never sim, safeguards or the grader
+    "ext4": {"agent", "corpus"},
 }
 BANNED_MODULES: dict[str, set[str]] = {
     # 00 C1: belief, safeguards, mediator and agent never import observe.attacker

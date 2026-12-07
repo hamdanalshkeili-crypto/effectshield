@@ -12,3 +12,4 @@ dist/
 build/
 /hpc_logs/
 /plan/status/_print.html
+/results/ext4/_mock/

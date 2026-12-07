@@ -6,6 +6,8 @@
 #
 #   sbatch --export=ALL,CAMPAIGN=configs/campaigns/dev_b0_gate.yaml,CONCURRENCY=1 \
 #     hpc/run_campaign.sbatch
+#   sbatch --export=ALL,MODE=ext4,EXT4_REPS=3 --time=01:00:00 hpc/run_campaign.sbatch   (EXT4 rule
+#     extraction from documents, plan/EXT4_RULES_FROM_DOCS.md §9: a batch of plain chat calls, not a campaign)
 #   sbatch ... --export=ALL,MODE=pilot,VARIANT=fp8 hpc/run_campaign.sbatch   (PILOT_CONCURRENCY defaults to 1,4,8; sbatch --export splits on commas, so a list cannot be passed there)
 #
 # H100 server: gpu-student allows 6 h and at most 2 jobs for user1 across ALL sessions, so
@@ -35,6 +37,8 @@ trap stop_all EXIT
 : "${PILOT_CONCURRENCY:=1,4,8}"
 : "${PILOT_REPS:=1}"
 : "${PILOT_VERSIONS:=clean}"
+: "${EXT4_REPS:=3}"
+: "${EXT4_LABEL:=}"
 
 { echo "job ${SLURM_JOB_ID:-local} on $(hostname) $(date -Is)"; git -C "$ES_REPO" rev-parse HEAD
   echo "MODE=$MODE VARIANT=$VARIANT MODEL=$MODEL REVISION=$REVISION TP=$TP_SIZE"
@@ -48,7 +52,16 @@ wait_for_vllm 1800
 
 cd "$ES_REPO"
 status=0
-if [[ "$MODE" == "pilot" ]]; then
+if [[ "$MODE" == "ext4" ]]; then
+  # output in the job's log folder: push_repo.sh pull brings hpc_logs/ back (and push never
+  # deletes it); copy it to results/ext4/<label>/ locally and commit it there.
+  label="${EXT4_LABEL:-${ES_ENDPOINT}-job${SLURM_JOB_ID:-local}}"
+  "$UV" run --frozen python scripts/ext4_extract.py --endpoint "$ES_ENDPOINT" \
+    --base-url "$ES_BASE_URL" --reps "$EXT4_REPS" --label "$label" --out "$ES_JOB_LOG/ext4" || status=$?
+  if [[ "$status" == 0 ]]; then
+    "$UV" run --frozen python scripts/ext4_score.py "$ES_JOB_LOG/ext4/extraction.jsonl" > /dev/null || status=$?
+  fi
+elif [[ "$MODE" == "pilot" ]]; then
   "$UV" run --frozen python scripts/pilot_latency.py --endpoint "$ES_ENDPOINT" \
     --base-url "$ES_BASE_URL" --pairs "$PILOT_PAIRS" --thinking "$PILOT_THINKING" --concurrency "$PILOT_CONCURRENCY" \
     --reps "$PILOT_REPS" --versions "$PILOT_VERSIONS" \

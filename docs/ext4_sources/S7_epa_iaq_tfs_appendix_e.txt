@@ -1,0 +1,13 @@
+Appendix E: Typical Indoor Air Pollutants (US EPA, Indoor Air Quality Tools for Schools, Reference Guide)
+
+Carbon dioxide (CO2)
+Description: Carbon dioxide (CO2) is a colorless, odorless product of carbon combustion.
+Sources: Human metabolic processes and all combustion processes of carbon fuels, like those in cars, buses, trucks, etc., are sources of CO2. Exhaled air is usually the largest source of CO2 in classrooms.
+Standards or Guidelines: ASHRAE Standard 62-2001 recommends 700 ppm above the outdoor concentration as the upper limit for occupied classrooms (usually around 1,000 ppm).
+Health Effects: CO2 is an asphyxiate. At concentrations above 1.5 percent (15,000 ppm) some loss of mental acuity has been noted. (The recommended ASHRAE standard of 700 ppm above the outdoor concentration is to prevent body odor levels from being offensive.)
+Control Measures: Ventilation with sufficient outdoor air controls CO2 levels. Reduce vehicle and lawn and garden equipment idling and/or usage.
+
+Carbon monoxide (CO)
+Description: Carbon monoxide (CO) is a colorless, odorless gas. It results from incomplete oxidation of carbon in combustion processes.
+Standards or Guidelines: The OSHA standard for workers is no more than 50 ppm for 1 hour of exposure. NIOSH recommends no more than 35 ppm for 1 hour. The U.S. National Ambient Air Quality Standards for CO are 9 ppm for 8 hours and 35 ppm for 1 hour. The Consumer Product Safety Commission recommends levels not to exceed 15 ppm for 1 hour or 25 ppm for 8 hours.
+Control Measures: Combustion equipment must be maintained to assure that there are no blockages and air and fuel mixtures must be properly adjusted to ensure more complete combustion. Vehicular use should be carefully managed adjacent to buildings and in vocational programs. Additional ventilation can be used as a temporary measure when high levels of CO are expected for short periods of time.

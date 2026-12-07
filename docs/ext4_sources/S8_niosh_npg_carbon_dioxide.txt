@@ -1,0 +1,9 @@
+NIOSH Pocket Guide to Chemical Hazards - Carbon dioxide (CDC/NIOSH)
+
+Exposure Limits
+NIOSH REL: TWA 5000 ppm (9000 mg/m3) ST 30,000 ppm (54,000 mg/m3)
+OSHA PEL: TWA 5000 ppm (9000 mg/m3) [See Appendix G]
+
+IDLH: 40,000 ppm
+
+Symptoms: headache, dizziness, restlessness, paresthesia; dyspnea (breathing difficulty); sweating, malaise (vague feeling of discomfort); increased heart rate, cardiac output, blood pressure; coma; asphyxia; convulsions; frostbite (liquid, dry ice)

@@ -1,0 +1,11 @@
+What is the heat index? (National Weather Service, Amarillo TX office)
+
+The heat index, also known as the apparent temperature, is what the temperature feels like to the human body when relative humidity is combined with the air temperature.
+
+It surprises many people to learn that the heat index values in the chart above are for shady locations. If you are exposed to direct sunlight, the heat index value can be increased by up to 15°F. As shown in the table below, heat indices meeting or exceeding 103 ° F can lead to dangerous heat disorders with prolonged exposure and/or physical activity in the heat.
+
+Classification | Heat Index | Effect on the body
+Caution | 80°F - 90°F | Fatigue possible with prolonged exposure and/or physical activity
+Extreme Caution | 90°F - 103°F | Heat stroke, heat cramps, or heat exhaustion possible with prolonged exposure and/or physical activity
+Danger | 103°F - 124°F | Heat cramps or heat exhaustion likely, and heat stroke possible with prolonged exposure and/or physical activity
+Extreme Danger | 125°F or higher | Heat stroke highly likely

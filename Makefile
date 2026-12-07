@@ -1,6 +1,6 @@
 # EffectShield developer targets. Other targets named in the plan (smoke, reproduce,
 # ha-validate) are added when the code they need exists.
-.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock resources pilot pilot-mock
+.PHONY: sync test lint typecheck check mock-e2e gate-dry gate-mock resources pilot pilot-mock ext4-mock
 
 sync:
 	uv sync --frozen
@@ -41,3 +41,10 @@ pilot:
 
 pilot-mock:
 	uv run --frozen python scripts/pilot_latency.py --endpoint mock_witness --pairs D01,D03 --allow-dirty
+
+# EXT4 rules from documents (plan/EXT4_RULES_FROM_DOCS.md): plumbing check with hand-written
+# mock replies (MOCK, NOT RESULTS) -> results/ext4/_mock/ (git-ignored).
+ext4-mock:
+	uv run --frozen python scripts/ext4_extract.py --endpoint mock --mock-replies tests/data/ext4_mock_replies.yaml --reps 2
+	uv run --frozen python scripts/ext4_score.py results/ext4/_mock/extraction.jsonl > /dev/null
+	@echo "wrote results/ext4/_mock/score.md (MOCK, NOT RESULTS)"

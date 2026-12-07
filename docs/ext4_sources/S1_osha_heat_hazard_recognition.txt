@@ -1,0 +1,25 @@
+Heat - Heat Hazard Recognition (OSHA)
+
+Employers should compare the total heat stress to published occupational heat guidance. This step allows employers to determine if the work conditions are too hot. Employers should be aware of any heat advisories from the National Weather Service. They should know that workers may experience heat stress at temperatures much lower than public heat advisories.
+
+Remember: Physical labor increases the heat experienced by workers. Sports physiologists recognize that heat-related illness may occur, surprisingly, at low to moderate temperatures, including below 65°F when workload is very heavy (Armstrong 2007).
+
+Indoor work — A weather report cannot gauge conditions inside a building.
+
+Outdoor workers have died of heat stroke when the day's maximum Heat Index was only 86°F. OSHA has found that less severe heat-related illnesses can happen at even lower Heat Index values. Employers who choose to monitor the Heat Index should be aware of the heat-related illness risk for workers below the national and local weather service heat advisory warnings for the general public.
+
+Determine whether the worker is acclimatized to heat or not. In general, assume that workers are unacclimatized if they have been doing the job for less than 1-2 weeks.
+
+Table 1. Simplified heat exposure recommendations.
+Effective WBGT (°C) | Unacclimatized workers | Acclimatized workers
+Below 70°F (21°C) | Low risk of heat-related illness | Low risk of heat-related illness
+70 to 77°F(21 to 25°C) | Strenuous work possibly unsafe | Low risk of heat-related illness
+Above 77°F (25°C) | High risk of heat-related illness with strenuous work | Strenuous work possibly unsafe
+Note: Effective WBGT equals measured WBGT plus any clothing adjustment factors.
+
+Table 2. Heat stress recommendations, adapted from NIOSH guidelines (2016).
+Workload | Limit for Unacclimatized Workers (Action Limit) | Limit for Acclimatized Workers (Threshold Limit Value)
+Light | 28°C (82.4°F) | 30°C (86°F)
+Moderate | 25°C (77°F) | 28°C (82.4°F)
+Heavy | 23°C (73.4°F) | 26°C (78.8°F)
+Very heavy | 21°C (69.8°F) | 25°C (77°F)

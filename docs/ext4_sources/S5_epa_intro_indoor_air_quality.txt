@@ -1,0 +1,12 @@
+Introduction to Indoor Air Quality (US EPA)
+
+Primary Causes of Indoor Air Problems
+Indoor pollution sources that release gases or particles into the air are the primary cause of indoor air quality problems. Inadequate ventilation can increase indoor pollutant levels by not bringing in enough outdoor air to dilute emissions from indoor sources and by not carrying indoor air pollutants out of the area. High temperature and humidity levels can also increase concentrations of some pollutants.
+
+Inadequate Ventilation
+If too little outdoor air enters indoors, pollutants can accumulate to levels that can pose health and comfort problems. Unless buildings are built with special mechanical means of ventilation, those designed and constructed to minimize the amount of outdoor air that can "leak" in and out may have higher indoor pollutant levels.
+
+The rate at which outdoor air replaces indoor air is described as the air exchange rate. When there is little infiltration, natural ventilation, or mechanical ventilation, the air exchange rate is low and pollutant levels can increase.
+
+Immediate Effects
+Some health effects may show up shortly after a single exposure or repeated exposures to a pollutant. These include irritation of the eyes, nose, and throat, headaches, dizziness, and fatigue. Such immediate effects are usually short-term and treatable. Sometimes the treatment is simply eliminating the person's exposure to the source of the pollution, if it can be identified.

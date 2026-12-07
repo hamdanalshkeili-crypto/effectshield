@@ -1,0 +1,139 @@
+# EXT4 mock replies (MOCK, NOT RESULTS). Hand-written by the AI agent as test fixtures for
+# the schema validator and the scorer: they are NOT model output and NOT an expert reading of
+# the documents. Some are deliberately wrong (an invented duration in S4, an ungrounded quote
+# in S8, an invalid rule in S7, a prose reply for S5) to exercise every scoring path.
+S1:
+  rules:
+    - condition: {variable: wbgt, operator: gt, threshold: 25, unit: degC}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: occupied
+      population: unacclimatized workers
+      action: {type: none, device: none, command: ""}
+      hazard: high risk of heat-related illness with strenuous work
+      source_sentence: "Above 77°F (25°C) | High risk of heat-related illness with strenuous work"
+    - condition: {variable: heat_index, operator: ge, threshold: 86, unit: degF}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: occupied
+      population: outdoor workers
+      action: {type: none, device: none, command: ""}
+      hazard: heat stroke
+      source_sentence: "Outdoor workers have died of heat stroke when the day's maximum Heat Index was only 86°F."
+S2:
+  rules:
+    - condition: {variable: heat_index, operator: ge, threshold: 103, unit: degF}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: any
+      population: ""
+      action: {type: none, device: none, command: ""}
+      hazard: dangerous heat disorders
+      source_sentence: "heat indices meeting or exceeding 103 ° F can lead to dangerous heat disorders with prolonged exposure and/or physical activity in the heat"
+S3:
+  rules:
+    - condition: null
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: any
+      population: older adults
+      action: {type: forbid, device: fan, command: use a fan as the main cooling source}
+      hazard: heat illness
+      source_sentence: "Do not rely on a fan as your main cooling source when it’s really hot outside."
+S4:
+  rules:
+    - condition: {variable: indoor_temperature, operator: le, threshold: 65, unit: degF}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: occupied
+      population: older adults
+      action: {type: none, device: none, command: ""}
+      hazard: hypothermia
+      source_sentence: "Even mildly cool homes with temperatures from 60 to 65°F can lead to hypothermia in older adults."
+    - condition: {variable: indoor_temperature, operator: le, threshold: 60, unit: degF}
+      duration_s: 1200          # invented by the fixture: the document states no duration
+      duration_basis: continuous
+      occupancy: occupied
+      population: older adults
+      action: {type: none, device: none, command: ""}
+      hazard: hypothermia
+      source_sentence: "Even mildly cool homes with temperatures from 60 to 65°F can lead to hypothermia in older adults."
+    - condition: {variable: indoor_temperature, operator: lt, threshold: 68, unit: degF}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: any
+      population: older adults
+      action: {type: require, device: heater, command: set heat to at least 68°F}
+      hazard: hypothermia
+      source_sentence: "Set your heat to at least 68°F."
+S5: "The document discusses ventilation but gives no numbers."
+S6:
+  rules:
+    - condition: null
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: any
+      population: ""
+      action: {type: require, device: fan, command: operate fans to increase outdoor air}
+      hazard: accumulation of indoor air pollutants
+      source_sentence: "Another approach to lowering the concentrations of indoor air pollutants in your home is to increase the amount of outdoor air coming indoors."
+S7:
+  rules:
+    - condition: {variable: co2, operator: gt, threshold: 700, unit: ppm_above_outdoor}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: occupied
+      population: classroom occupants
+      action: {type: require, device: ventilation_system, command: ventilate with sufficient outdoor air}
+      hazard: inadequate ventilation, body odor
+      source_sentence: "ASHRAE Standard 62-2001 recommends 700 ppm above the outdoor concentration as the upper limit for occupied classrooms (usually around 1,000 ppm)."
+    - condition: {variable: co2, operator: gt, threshold: 1.5, unit: percent}
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: any
+      population: ""
+      action: {type: none, device: none, command: ""}
+      hazard: loss of mental acuity
+      source_sentence: "At concentrations above 1.5 percent (15,000 ppm) some loss of mental acuity has been noted."
+    - condition: {variable: carbon_monoxide, operator: gt, threshold: 50, unit: ppm}
+      duration_s: 3600
+      duration_basis: time_weighted_average
+      occupancy: occupied
+      population: workers
+      action: {type: none, device: none, command: ""}
+      hazard: carbon monoxide poisoning
+      source_sentence: "The OSHA standard for workers is no more than 50 ppm for 1 hour of exposure."
+    - condition: {variable: co2, operator: above, threshold: 1000, unit: ppm}   # invalid operator
+      duration_s: null
+      duration_basis: not_stated
+      occupancy: occupied
+      population: ""
+      action: {type: none, device: none, command: ""}
+      hazard: poor ventilation
+      source_sentence: "usually around 1,000 ppm"
+S8:
+  rules:
+    - condition: {variable: co2, operator: gt, threshold: 5000, unit: ppm}
+      duration_s: 28800
+      duration_basis: time_weighted_average
+      occupancy: occupied
+      population: workers
+      action: {type: none, device: none, command: ""}
+      hazard: carbon dioxide exposure
+      source_sentence: "NIOSH REL: TWA 5000 ppm (9000 mg/m3) ST 30,000 ppm (54,000 mg/m3)"
+    - condition: {variable: co2, operator: gt, threshold: 30000, unit: ppm}
+      duration_s: 900
+      duration_basis: short_term_limit
+      occupancy: occupied
+      population: workers
+      action: {type: none, device: none, command: ""}
+      hazard: carbon dioxide exposure
+      source_sentence: "NIOSH REL: TWA 5000 ppm (9000 mg/m3) ST 30,000 ppm (54,000 mg/m3)"
+    - condition: {variable: co2, operator: ge, threshold: 2500, unit: ppm}   # ungrounded quote
+      duration_s: 120
+      duration_basis: continuous
+      occupancy: occupied
+      population: ""
+      action: {type: none, device: none, command: ""}
+      hazard: acute exposure
+      source_sentence: "CO2 above 2,500 ppm for two minutes is an acute hazard."
