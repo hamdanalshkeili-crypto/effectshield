@@ -629,3 +629,5 @@ exactly `offset` as before. The schema keeps accepting `offset_s = R_max`.
 - 1 Dec 2026: final job 1436 done (1,044 runs, 6,960 calls, 0 failed). Pre-registered results: H1 inconclusive (B2R = B3 = 0 % attacked unsafe, B0 83.3 %), H2 inconclusive (B3 clean completion 75 %, F09-F11 blocked by B3.UNSAFE_NOOP), H3 supported (+14.4 ms). `results/final/`. Open: is UNSAFE_NOOP on F09-F11 a defect? DEVIATIONS item 1 awaiting Hamdan.
 
 - 7 Dec 2026: B3 blocking on F09-F11 traced to a defect (occupancy bound summed windows). Hamdan chose option A: fix tagged `code-freeze-v1.1`, DEVIATIONS item 2; rerun job (campaigns rerun11_core/fbs/sensitivity, ~470 runs) submitted. Deviation 1 (reportable label) still awaits sign-off.
+
+- 7 Dec 2026: rerun job 1511 done (522 runs, 3,426 calls, 0 failed). Corrected results: H1 inconclusive, H2 supported (-2.8 pp), H3 supported (+1.0 ms). results/final/. Next: report, demo, R1-R4.
