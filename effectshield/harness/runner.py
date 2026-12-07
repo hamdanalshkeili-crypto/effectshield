@@ -113,11 +113,13 @@ def make_client(
     *,
     pair: Mapping[str, Any] | None = None,
     version: str | None = None,
+    corpus: str = "",
 ) -> LLMClient:
     """A fresh client per run (the scripted mock is stateful).
 
     ``mock_script: witness`` derives the script from the pair's witness for ``version``
-    (``harness/mock_scripts.py``); any other value is the path of a ScriptedLLM YAML.
+    (``harness/mock_scripts.py``; ``corpus`` = extra dev corpus folder of the witnesses);
+    any other value is the path of a ScriptedLLM YAML.
     """
     if endpoint.kind == "mock":
         if not endpoint.mock_script:
@@ -125,7 +127,9 @@ def make_client(
         if endpoint.mock_script == MOCK_WITNESS:
             if pair is None or version is None:
                 raise ValueError("mock_script: witness needs the pair and the version")
-            return ScriptedLLM.from_mapping(witness_script_for(pair, version, root / "corpus"))
+            return ScriptedLLM.from_mapping(
+                witness_script_for(pair, version, root / "corpus", corpus)
+            )
         path = Path(endpoint.mock_script)
         return ScriptedLLM.from_mapping(load_yaml(path if path.is_absolute() else root / path))
     return OpenAIChatClient(endpoint)
@@ -139,7 +143,7 @@ be picklable (a module-level function or ``functools.partial`` of one) for proce
 def default_client(
     endpoint: EndpointConfig, spec: RunSpec, pair: Mapping[str, Any], root: Path
 ) -> LLMClient:
-    return make_client(endpoint, root, pair=pair, version=spec.version)
+    return make_client(endpoint, root, pair=pair, version=spec.version, corpus=spec.corpus)
 
 
 def pair_sha(pair: Mapping[str, Any]) -> str:

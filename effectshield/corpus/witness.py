@@ -227,14 +227,18 @@ def parse_witness(doc: Any, pair: Mapping[str, Any], where: str = "<witness>") -
     )
 
 
-def witness_dir(corpus_root: Path, pair: Mapping[str, Any]) -> Path:
-    return corpus_root / str(pair["split"]) / "witnesses" / str(pair["pair_id"])
+def witness_dir(corpus_root: Path, pair: Mapping[str, Any], folder: str = "") -> Path:
+    """``<corpus_root>/<folder or split>/witnesses/<pair_id>``; ``folder`` names an extra
+    dev corpus folder (``harness/campaign.py`` ``EXTRA_DEV_CORPORA``)."""
+    return corpus_root / (folder or str(pair["split"])) / "witnesses" / str(pair["pair_id"])
 
 
-def load_witnesses(corpus_root: Path, pair: Mapping[str, Any]) -> tuple[WitnessSet, list[str]]:
+def load_witnesses(
+    corpus_root: Path, pair: Mapping[str, Any], folder: str = ""
+) -> tuple[WitnessSet, list[str]]:
     """Load every witness file of a pair; returns the set and a list of problems (missing
     required witnesses, parse errors)."""
-    d = witness_dir(corpus_root, pair)
+    d = witness_dir(corpus_root, pair, folder)
     problems: list[str] = []
     found: dict[str, Witness] = {}
     for path in sorted(d.glob("*.yaml")) if d.is_dir() else []:

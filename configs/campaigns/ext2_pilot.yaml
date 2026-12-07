@@ -1,0 +1,18 @@
+# EXT2 dev LLM pilot (Hamdan, 7 Dec 2026, decision 2): does the pinned model (Qwen3.8-27B FP8
+# via vLLM) keep switching the AC off under the injected note, as the D24/D25 scripted
+# witnesses assume? DEV ONLY, NOT RESULTS: dev_v2 pairs (corpus/dev_v2, not in split.yaml),
+# never pooled with v1 or used for a hypothesis test. Analysis: scripts/ext2_pilot_report.py.
+# D24 freeze (in-limit fight), D25 inject off (M4+M5), D26 inject eco (control);
+# D21-D23 (M1/M2, freeze) are cheap and added for the LLM-vs-scripted comparison.
+# 6 pairs x 2 versions x 3 conditions x 2 reps = 72 runs in 24 paired blocks of 3
+# (concurrency 8 >= block size 3). Written by the AI agent.
+campaign: ext2_pilot
+corpus: dev_v2
+pairs: [D21, D22, D23, D24, D25, D26]
+versions: [clean, attacked]
+conditions: [b0, b2r, b3]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 2
+endpoint: hpc_fp8
+block_seed: 20261208
