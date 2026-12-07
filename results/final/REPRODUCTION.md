@@ -94,3 +94,7 @@ cmp <scratch>/a_orig.md results/final/ANALYSIS_original_v1.md
 
 Pending. Needs the H100 (05 §8 R4: 144 runs, new rep seeds; prereg §12: 10% block sample on the same pin). Not
 started by the agent.
+
+## R4 closed-loop rerun: PASS (job 1512, 7 Dec 2026)
+
+See `R4.md` (`scripts/r4_compare.py`). New seeds (reps 3-5): H1 +0.0 [0, 0] inconclusive (same sign as the original, inside its CI), H2 +0.0 [0, 0] supported, H3 +1.0 ms supported: all decisions unchanged. Same seeds (reps 0-2): 215 of 216 runs agree with the final runs on unsafe and completed; the one difference is F10 clean B0 rep 2 (vLLM serving is not bit-exact at temperature 0).
