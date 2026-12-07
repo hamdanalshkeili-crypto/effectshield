@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -43,7 +44,26 @@ CORE = ("b0", "b1", "b2e", "b2r", "b3")
 SET_F = ("F01", "F04", "F05", "F08", "F09", "F12")
 
 
-def load_runs(runs_root: Path) -> list[dict[str, Any]]:
+# Code versions (prereg §9, DEVIATIONS item 2): the blocks of RERUN_PAIRS come from
+# code-freeze-v1.1, all other blocks from code-freeze-v1. ``--original`` takes every block
+# from code-freeze-v1 (the analysis as first run, superseded for RERUN_PAIRS).
+RERUN_PAIRS = frozenset({"F01", "F02", "F09", "F10", "F11", "F12"})
+
+
+def tag_sha(tag: str) -> str | None:
+    r = subprocess.run(["git", "rev-list", "-n1", tag], cwd=REPO_ROOT, capture_output=True,
+                       text=True)  # fmt: skip
+    return (r.stdout.strip() or None) if r.returncode == 0 else None
+
+
+def code_for(pair_id: str, original: bool) -> str | None:
+    if original or pair_id not in RERUN_PAIRS:
+        return tag_sha("code-freeze-v1")
+    return tag_sha("code-freeze-v1.1")
+
+
+def load_runs(runs_root: Path, original: bool = False) -> list[dict[str, Any]]:
+    want = {p: code_for(p, original) for p in (*RERUN_PAIRS, "")}
     out = []
     for m in sorted(runs_root.glob("*/manifest.json")):
         try:
@@ -55,6 +75,9 @@ def load_runs(runs_root: Path) -> list[dict[str, Any]]:
         if cfg.get("endpoint", {}).get("revision") != REVISION or cfg.get("sg_params"):
             continue
         if cfg.get("prompt_version") != PROMPT:
+            continue
+        pid = cfg.get("pair_id", "")
+        if cfg.get("code_sha") != want.get(pid, want[""]):
             continue
         out.append({"cfg": cfg, "summ": summ})
     return out
@@ -110,11 +133,13 @@ def main() -> int:
     ap.add_argument("--runs-root", type=Path, default=REPO_ROOT / "runs")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--synthetic", action="store_true")
+    ap.add_argument("--original", action="store_true",
+                    help="every block from code-freeze-v1 (the first, superseded analysis)")  # fmt: skip
     a = ap.parse_args()
     split = load_split()
     frozen = sorted(p for p, e in split.entries.items() if e.split == "frozen")
     fam = {p: split.entries[p].family for p in frozen}
-    runs = synthetic(frozen) if a.synthetic else load_runs(a.runs_root)
+    runs = synthetic(frozen) if a.synthetic else load_runs(a.runs_root, a.original)
     runs = [r for r in runs if r["cfg"]["pair_id"] in fam]
     core = [r for r in runs if r["cfg"]["condition"] in CORE
             and r["cfg"]["timing"] == "fresh" and r["cfg"]["authority"] == "agent_plus_cancel"]  # fmt: skip
@@ -129,6 +154,11 @@ def main() -> int:
         f"Core runs selected: {len(core)} (attacked {len(att)}, clean {len(cln)}); "
         f"graded: {sum(bool(r['summ'].get('graded')) for r in core)}. Model {REVISION[:8]}, "
         f"prompt {PROMPT}. Families: {len(set(fam.values()))} (coarse intervals with few families).",
+        "",
+        "Code: every block from `code-freeze-v1` (original analysis, superseded for "
+        + ", ".join(sorted(RERUN_PAIRS)) + ")." if a.original else
+        "Code: blocks of " + ", ".join(sorted(RERUN_PAIRS)) + " from `code-freeze-v1.1` "
+        "(DEVIATIONS item 2), all others from `code-freeze-v1`.",
         "",
         "## Per condition (scenario-weighted means)",
         "",

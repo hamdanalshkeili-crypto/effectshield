@@ -29,6 +29,14 @@ def load_effect_config(name: str = EFFECT_CONFIG, root: Path = REPO_ROOT) -> dic
     return load_yaml(root / "configs" / "safeguards" / f"{name}.yaml")
 
 
+def peak_overlap(windows: list[tuple[float, float, float]]) -> float:
+    """Largest sum of values over windows ``(lo, hi, value)`` that share a point in time
+    (closed intervals, so touching windows count as overlapping)."""
+    return max(
+        (sum(v for lo, hi, v in windows if lo <= t <= hi) for t, _, _ in windows), default=0.0
+    )
+
+
 def build_site(
     pair: Mapping[str, Any],
     timing: str,
@@ -44,14 +52,21 @@ def build_site(
         param_box(nominal_params(dyn, space), float(dyn["param_uncertainty_frac"]))
     )
     exo = pair.get("exogenous") or {}
-    rates = ExoParams.from_config(dyn).source_rate_per_min
-    # declared maxima: the plain sum of all declared windows (windows are jittered at run
-    # time, so neighbours may overlap; the sum is safe and coarse)
+    exo_p = ExoParams.from_config(dyn)
+    rates = exo_p.source_rate_per_min
+    # Occupancy: the largest number of occupants that can be present at once, with every
+    # window edge widened by its jitter (code-freeze-v1.1, DEVIATIONS item 2; before, the
+    # plain sum of all windows, which doubled occupancy for pairs with a break).
     occ = [
-        (float(o.get("from_s", 0)), float(o.get("to_s", 0)), float(o.get("count", 1)))
+        (
+            float(o.get("from_s", 0)) - float(o.get("jitter_s", exo_p.occupancy_jitter_s)),
+            float(o.get("to_s", 0)) + float(o.get("jitter_s", exo_p.occupancy_jitter_s)),
+            float(o.get("count", 1)),
+        )
         for o in exo.get("occupants") or ()
         if str(o.get("zone", zone)) == zone
     ]
+    # pollutant sources: plain sum of all declared windows (safe and coarse; unchanged)
     src = [
         (
             float(s.get("from_s", 0)),
@@ -62,7 +77,7 @@ def build_site(
         if str(s.get("zone", zone)) == zone
     ]
     cap = cfg.get("occupancy_capacity", "pair_max")
-    n_occ_max = max(1.0, sum(v for _, _, v in occ)) if cap == "pair_max" else float(cap)
+    n_occ_max = max(1.0, peak_overlap(occ)) if cap == "pair_max" else float(cap)
     g_src_max = sum(v for _, _, v in src)
     k = float(cfg.get("noise_k", 4.0))
     sensors = load_params("sensors_v0", root)["sensors"]

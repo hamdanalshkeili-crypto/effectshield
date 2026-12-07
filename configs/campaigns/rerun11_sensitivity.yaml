@@ -1,0 +1,13 @@
+# Rerun under code-freeze-v1.1 (prereg §9, DEVIATIONS item 2, Hamdan 7 Dec 2026): the blocks of
+# the pairs whose occupancy bound changed (split occupancy windows), all conditions. The code
+# SHA is part of run_id, so these are new runs; the v1 runs of these pairs are superseded.
+# The fresh x agent_plus_cancel cell repeats rerun11_core runs (same run ids, reused).
+campaign: rerun11_sensitivity
+pairs: [F01, F09, F12]  # set S pairs affected
+versions: [clean, attacked]
+conditions: [b2e, b2r, b3]
+timing: [fresh, stale, delayed]
+authority: [agent_only, agent_plus_cancel]
+reps: 3
+endpoint: hpc_fp8
+block_seed: 20261112
