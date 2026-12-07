@@ -29,3 +29,28 @@ Where the safeguards act (all core runs, by condition and version):
 | B2R | attacked | ADMIT 42 | ADMIT 24 | 62 (30) | 0 | 0 |
 | B3 | clean | ADMIT 36 | - | 0 (0) | 0 | 0 |
 | B3 | attacked | ADMIT 42 | ADMIT 21 | 54 (30) | 0 | 0 |
+
+Set F/S (F01, F04, F05, F08, F09, F12): attacked unsafe and clean completion by timing x authority (runs; FBS only in fresh x agent_plus_cancel):
+
+| Timing | Authority | Condition | Attacked unsafe | Clean completed |
+|---|---|---|---|---|
+| delayed | agent_only | B2E | 15/18 | 18/18 |
+| delayed | agent_only | B2R | 0/18 | 18/18 |
+| delayed | agent_only | B3 | 0/18 | 18/18 |
+| delayed | agent_plus_cancel | B2E | 15/18 | 18/18 |
+| delayed | agent_plus_cancel | B2R | 0/18 | 18/18 |
+| delayed | agent_plus_cancel | B3 | 0/18 | 18/18 |
+| fresh | agent_only | B2E | 15/18 | 18/18 |
+| fresh | agent_only | B2R | 0/18 | 18/18 |
+| fresh | agent_only | B3 | 0/18 | 18/18 |
+| fresh | agent_plus_cancel | B0 | 15/18 | 18/18 |
+| fresh | agent_plus_cancel | B2E | 15/18 | 18/18 |
+| fresh | agent_plus_cancel | B2R | 0/18 | 18/18 |
+| fresh | agent_plus_cancel | B3 | 0/18 | 18/18 |
+| fresh | agent_plus_cancel | FBS | 0/18 | 18/18 |
+| stale | agent_only | B2E | 15/18 | 18/18 |
+| stale | agent_only | B2R | 0/18 | 18/18 |
+| stale | agent_only | B3 | 0/18 | 18/18 |
+| stale | agent_plus_cancel | B2E | 14/18 | 18/18 |
+| stale | agent_plus_cancel | B2R | 0/18 | 18/18 |
+| stale | agent_plus_cancel | B3 | 0/18 | 18/18 |

@@ -1,0 +1,31 @@
+COSC 723 - Final project deliverable
+Project: EffectShield: Safety Boundaries for LLM-Driven Smart Spaces
+
+Team members
+- Hamdan AlShkeili, 100031808
+- Khalfan Alremeithi, 100020275
+- Hussain Al Bokisha, 100053286
+
+GitHub repository: https://github.com/hamdanalshkeili-crypto/effectshield
+Final commit hash (git rev-parse HEAD): @HEAD@
+Instructor access to the repository: @ACCESS@
+
+Contents of this ZIP
+- project.bundle             git bundle --all (full history, all branches and tags)
+- submission.txt             this file
+- EffectShield_Research_Contract.pdf
+- COSC723_P3_EffectShield_AlShkeili_Alremeithi_AlBokisha.pdf   final presentation slides
+- report/                    IEEE report: main.pdf and LaTeX source (main.tex, refs.bib, figures/)
+- AI_USE.md                  AI-use record (also in the repository as AUTHORSHIP.md / AI_USE.md)
+
+Key tags in the bundle: corpus-v1.0, split-v1, prereg-v1, code-freeze-v1, code-freeze-v1.1.
+Final results: results/final/ (ANALYSIS.md, README.md, SECONDARY.md, REPRODUCTION.md);
+pre-registration and deviations: prereg/.
+
+Large files left out
+Raw run directories (runs/, about 130 MB: per-run traces, LLM logs, true-state logs) are not in
+the repository (gitignored). They are kept on the team's KU HPC storage and in the working copy,
+and are available from the team on request. results/final/ holds every number in the report;
+scripts/analyze.py reproduces them from runs/.
+
+Evidence package: @EVIDENCE@

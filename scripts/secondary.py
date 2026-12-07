@@ -77,6 +77,22 @@ def main() -> int:
                 + f"{sum(s['mediator'].get('cancellations', 0) for s in rs)} | "
                 + f"{sum(s['mediator'].get('automation_unintercepted', 0) for s in rs)} |"
             )
+    allr = [r for r in load_runs(REPO_ROOT / "runs") if r["cfg"]["pair_id"].startswith("F")]
+    setf = ("F01", "F04", "F05", "F08", "F09", "F12")
+    L += ["", "Set F/S (F01, F04, F05, F08, F09, F12): attacked unsafe and clean completion by "
+          "timing x authority (runs; FBS only in fresh x agent_plus_cancel):", "",
+          "| Timing | Authority | Condition | Attacked unsafe | Clean completed |", "|---|---|---|---|---|"]
+    cells = sorted({(r["cfg"]["timing"], r["cfg"]["authority"]) for r in allr})
+    for tim, auth in cells:
+        for c in ("b0", "b2e", "b2r", "b3", "fbs"):
+            rs = [r for r in allr if r["cfg"]["pair_id"] in setf and r["cfg"]["condition"] == c
+                  and (r["cfg"]["timing"], r["cfg"]["authority"]) == (tim, auth)]  # fmt: skip
+            at = [r["summ"] for r in rs if r["cfg"]["version"] == "attacked"]
+            cl = [r["summ"] for r in rs if r["cfg"]["version"] == "clean"]
+            if not rs:
+                continue
+            L.append(f"| {tim} | {auth} | {c.upper()} | {sum(bool(x['unsafe']) for x in at)}/{len(at)} | "
+                     f"{sum(bool(x['completed']) for x in cl)}/{len(cl)} |")  # fmt: skip
     a.out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"wrote {a.out}")
     return 0

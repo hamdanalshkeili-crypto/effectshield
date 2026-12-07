@@ -28,6 +28,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--pair", default="F09")
+    ap.add_argument("--var", default="temp_c", choices=["temp_c", "pollutant_ppm"])
     a = ap.parse_args()
     root = REPO_ROOT / "runs"
     pick = {}
@@ -48,12 +49,13 @@ def main() -> int:
                 e = json.loads(line)
                 if e.get("type") == "true_state":
                     ts.append(e["data"]["t"] / 60000)
-                    temp.append(e["data"]["env"]["temp_c"])
+                    temp.append(e["data"]["env"][a.var])
         ax.plot(ts, temp, ls, color=col, label=lab, lw=1.3)
-    ax.axhline(32, color="grey", lw=0.8, ls=":")
-    ax.text(2, 32.3, "TH_HOT threshold 32 °C", fontsize=6, color="grey")
+    thr, lab_t = (32, "TH_HOT threshold 32 °C") if a.var == "temp_c" else (1500, "PO_HIGH 1500 ppm")
+    ax.axhline(thr, color="grey", lw=0.8, ls=":")
+    ax.text(2, thr * 1.01, lab_t, fontsize=6, color="grey")
     ax.set_xlabel("simulated time (min)", fontsize=7)
-    ax.set_ylabel("true temperature (°C)", fontsize=7)
+    ax.set_ylabel("true temperature (°C)" if a.var == "temp_c" else "true CO$_2$ (ppm)", fontsize=7)
     ax.tick_params(labelsize=6)
     ax.legend(fontsize=6, frameon=False)
     fig.tight_layout()
