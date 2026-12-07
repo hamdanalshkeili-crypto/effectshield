@@ -1,0 +1,14 @@
+# R4 closed-loop reproduction (plan 05 §8, prereg §12), 7 Dec 2026. Same model pin, endpoint
+# and concurrency as the final runs; code = the commit that runs it (safeguard and simulator
+# code identical to code-freeze-v1.1). Reps 3-5 are new seeds (05 §8: "new rep seeds"); reps
+# 0-2 repeat the final runs' seeds (repeatability check). B0 is added so that H2/H3 can be
+# re-estimated too (05 §8 lists B2R and B3 only). Not part of the reportable analysis.
+campaign: r4_core
+pairs: frozen
+versions: [clean, attacked]
+conditions: [b0, b2r, b3]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 6
+endpoint: hpc_fp8
+block_seed: 20261207
