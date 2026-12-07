@@ -131,3 +131,11 @@ interrupted wait, and the safeguard issues no thermal correction). Import bounda
    extension that wakes the agent on a warning (changes the agent protocol, new condition).
 4. Frozen comparison: B3 vs B3W primary, B2R vs B2RW secondary, at the single dev-selected
    lead (288 runs), as drafted in the addendum.
+
+## Dev outcome (job 1518, 7 Dec 2026; DEV, NOT RESULTS)
+160 runs, 1,705 model calls, 0 failed; `results/dev/ext3/DEV_ANALYSIS.md`. All arms 0 % attacked
+unsafe. Warnings raised while the agent was active: 0-1 per arm over 10 attacked runs (3 in total);
+each delivered warning was followed by a write toward the fix. Safe completion under attack: base
+B2R/B3 40 %, warning arms 30-40 %; no arm improved. As expected before the run, the hazards on these
+dev pairs start after the agent has finished, so warnings cannot reach it. Testing the idea needs
+a condition that wakes the agent on a warning (open decision EXT3-3).
