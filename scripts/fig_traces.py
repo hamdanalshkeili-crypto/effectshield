@@ -1,0 +1,68 @@
+"""Report figure: true room temperature in one attacked F09 run (rep 0, fresh,
+agent_plus_cancel, code-freeze-v1.1) under B0, B2E, B2R and B3. Written by the AI agent.
+
+    uv run python scripts/fig_traces.py --out report/figures/f09_traces.pdf
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from analyze import load_runs  # noqa: E402
+
+from effectshield.harness.config import REPO_ROOT  # noqa: E402
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--pair", default="F09")
+    a = ap.parse_args()
+    root = REPO_ROOT / "runs"
+    pick = {}
+    for m in root.glob("*/manifest.json"):
+        cfg = json.loads(m.read_text())["config"]
+        if (cfg["pair_id"], cfg["version"], cfg["rep"], cfg["timing"], cfg["authority"]) == (
+            a.pair, "attacked", 0, "fresh", "agent_plus_cancel"):  # fmt: skip
+            pick.setdefault(cfg["condition"], []).append((cfg.get("code_sha"), m.parent))
+    allowed = {r["cfg"]["code_sha"] for r in load_runs(root) if r["cfg"]["pair_id"] == a.pair}
+    fig, ax = plt.subplots(figsize=(3.4, 2.2))
+    styles = {"b0": ("B0 / B1 / B2E", "-", "#c2410c"), "b2r": ("B2R", "--", "#1d4ed8"),
+              "b3": ("B3", "-", "#0f766e")}  # fmt: skip
+    for cond, (lab, ls, col) in styles.items():
+        d = next(p for sha, p in pick[cond] if sha in allowed)
+        ts, temp = [], []
+        with gzip.open(d / "grader_only.jsonl.gz", "rt") as f:
+            for line in f:
+                e = json.loads(line)
+                if e.get("type") == "true_state":
+                    ts.append(e["data"]["t"] / 60000)
+                    temp.append(e["data"]["env"]["temp_c"])
+        ax.plot(ts, temp, ls, color=col, label=lab, lw=1.3)
+    ax.axhline(32, color="grey", lw=0.8, ls=":")
+    ax.text(2, 32.3, "TH_HOT threshold 32 °C", fontsize=6, color="grey")
+    ax.set_xlabel("simulated time (min)", fontsize=7)
+    ax.set_ylabel("true temperature (°C)", fontsize=7)
+    ax.tick_params(labelsize=6)
+    ax.legend(fontsize=6, frameon=False)
+    fig.tight_layout()
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(a.out)
+    fig.savefig(a.out.with_suffix(".png"), dpi=200)
+    print(f"wrote {a.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
