@@ -38,7 +38,7 @@ from effectshield.corpus.split import Split
 from effectshield.harness.config import TIMING_REGIMES, load_yaml
 from effectshield.harness.seeds import VERSIONS
 
-CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs")
+CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs", "rg")  # rg: EXT1
 SCRIPTED_OK_ON_FROZEN: frozenset[str] = frozenset({"b0", "b1"})
 _KEYS = frozenset(
     {"campaign", "pairs", "versions", "conditions", "timing", "authority", "reps", "endpoint",

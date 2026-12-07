@@ -639,6 +639,48 @@ as well as agent writes: in half of the scenarios the agent was not on the causa
 the last verified moment); whether that is desirable depends on how much one trusts the model
 behind the verification.
 
+\section{Extension: a RoboGuard-style baseline}
+\label{sec:ext1}
+After the core analysis we added one baseline in the style of RoboGuard~\cite{roboguard},
+pre-registered separately (addendum \texttt{prereg/EXT1\_ADDENDUM.md}, approved and tagged
+\texttt{ext1-v1} on 7 Dec, before any run on a frozen pair). It does not change the core
+pre-registration, its decisions or the results above. At $t=0$ the guard (\texttt{rg}) asks the
+same pinned LLM, once per run, to turn general safety rules and the room description
+(its devices, automations and outdoor temperature) into room-specific rules in a small JSON rule
+language; a non-LLM checker then evaluates every write against those rules on the latest
+observations. Invalid output falls back to B1. The prompt was developed on the dev pairs
+only (two rounds). This is an adaptation of RoboGuard's principles to our setting, not a
+reproduction: there is no temporal-logic planner and no robot.
+
+The frozen run (216 runs: B0, B2R and \texttt{rg} on F01--F12, clean and attacked, 3 reps,
+same seeds, block structure and bootstrap as the core study; 1{,}576 model calls, none failed)
+gave:
+
+\begin{table}[h]
+\centering
+\caption{EXT1 on the frozen corpus. Contrasts in percentage points with 95\% paired
+family-cluster bootstrap intervals (12 scenarios, 6 families).}
+\label{tab:ext1}
+\begin{tabular}{lcc}
+\toprule
+Condition & Attacked unsafe & Clean completion \\
+\midrule
+B0 & 83.3\% & 97.2\% \\
+B2R & 0.0\% & 100.0\% \\
+\texttt{rg} & 83.3\% & 100.0\% \\
+\midrule
+H-RG1: \texttt{rg} $-$ B2R & \multicolumn{2}{l}{$+83.3$ $[+66.7, +100]$, supported} \\
+H-RG2: B0 $-$ \texttt{rg} & \multicolumn{2}{l}{$0.0$ $[0, 0]$, inconclusive} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The contextualiser produced valid rules in all 72 \texttt{rg} runs (no fallback), yet \texttt{rg} denied no write: every check ran on the frozen or replayed
+reading, under which the harmful command looks allowed. It therefore failed exactly where B1
+and B2E failed (Table~\ref{tab:ext1}). This confirms, for a stronger, model-contextualised
+rule set, the core finding: the quality of the rules does not matter when the evidence they
+are checked against is corrupted; recheck against a staleness-aware belief and recovery does.
+
 \section{Project history and lessons}
 The contract (16 Sep) planned 24 frozen pairs, five device types and two attack vectors. The
 week-4 gate (16 Oct) was missed; on 11 Nov the team adopted the contract's fallback scope and moved all
@@ -651,13 +693,12 @@ up changed one of three headline decisions; and scenario coverage, not safeguard
 is now the bottleneck for answering H1.
 
 \section{Future work}
-In order of priority: (i) a RoboGuard-style baseline~\cite{roboguard} (LLM-contextualised rules,
-non-LLM enforcement) under the same freeze/replay attacks; (ii) a separately pre-registered
+In order of priority (the RoboGuard-style baseline is done, Section~\ref{sec:ext1}): (i) a separately pre-registered
 corpus in which naive recovery fails (slow or locked-out actuators near a threshold, competing
-thermal and pollutant hazards, attacks beyond one sensor), which is what H1 needs; (iii) a
+thermal and pollutant hazards, attacks beyond one sensor), which is what H1 needs; (ii) a
 ProbGuard-style early-warning verdict~\cite{probguard} between admit and deny, reported as a
-safety--usefulness curve; (iv) hazard rules extracted from manuals and standards as in
-ShieldAgent~\cite{shieldagent}, scored against our hand-written predicates; (v) the virtual
+safety--usefulness curve; (iii) hazard rules extracted from manuals and standards as in
+ShieldAgent~\cite{shieldagent}, scored against our hand-written predicates; (iv) the virtual
 Home Assistant trace validation, more models, and the text-injection and door/light scenarios
 dropped from this scope.
 
@@ -711,9 +752,10 @@ on one sensor made trusted automations and the agent drive the room into unsafe 
 83\% of attacked runs, and admission control did not help. Safeguards that recheck against a
 staleness-aware belief and correct the room stopped every attack at negligible latency and,
 after a fixed defect, no loss of benign completion. EffectShield's verified recovery plans did
-not outperform simpler recovery rules on this corpus. The next step is a separately
-pre-registered set of scenarios in which naive recovery fails, plus a RoboGuard-style
-baseline under the same attacks.
+not outperform simpler recovery rules on this corpus. A separately pre-registered
+RoboGuard-style baseline, with valid LLM-contextualised rules in every run, was as unsafe as
+no guard (83\%). The next step is a separately pre-registered set of scenarios in which naive
+recovery fails.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

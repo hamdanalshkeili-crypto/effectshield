@@ -1,0 +1,11 @@
+# EXT1 dev check of prompt rg-v2 (short analysis, rule ids <= 48 chars, max_tokens 4096) after
+# job 1513 (7 of 20 rg runs fell back: long ids, truncated replies). rg only; B0/B2R as job 1513.
+campaign: ext1_rg_dev_v2
+pairs: [D03, D05, D06, D07, D08]
+versions: [clean, attacked]
+conditions: [rg]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 2
+endpoint: hpc_fp8
+block_seed: 20261209

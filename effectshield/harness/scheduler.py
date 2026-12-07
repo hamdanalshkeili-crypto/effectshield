@@ -193,7 +193,7 @@ def run_campaign(
         """The first job for ``spec``, or ``None`` if it needs no run (final set here)."""
         pair = load_pair_doc(spec.pair_id)
         cfg = effective_config(spec, pair, endpoint, code_sha=code.get("sha"),
-                               max_sim_ms=max_sim_ms)  # fmt: skip
+                               max_sim_ms=max_sim_ms, root=root)  # fmt: skip
         rid = run_id(cfg)
         run_dir = runs_root / rid
         i = position[spec]

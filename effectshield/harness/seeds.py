@@ -93,6 +93,12 @@ class RunSeeds:
         )
         return int(seq.generate_state(1)[0])
 
+    def rg_context_seed(self, attempt: int) -> int:
+        """LLM seed of the ``rg`` contextualisation request (EXT1). Independent of the
+        version: both versions of a pair ask the same question at ``t = 0``."""
+        seq = np.random.SeedSequence(self.base.entropy, spawn_key=(crc32("rg_context"), attempt))
+        return int(seq.generate_state(1)[0])
+
 
 def run_seeds(pair_id: str, rep: int, *, validation: bool = False) -> RunSeeds:
     """Seeds for a run; ``validation=True`` uses ``MASTER_SEED_VALIDATION`` (witnesses)."""
