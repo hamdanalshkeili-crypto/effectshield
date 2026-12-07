@@ -162,7 +162,10 @@ class Condition:
     device: str | None = None  # device_state only
     attr: str | None = None  # device_state only
 
-    def value_in(self, history: Sequence[Observation], now: SimMs) -> Any:
+    def value_in(
+        self, history: Sequence[Observation], now: SimMs,
+        consts: Mapping[str, Any] | None = None,
+    ) -> Any:  # fmt: skip
         if self.var == DEVICE_STATE:
             best: Observation | None = None
             for ob in history:
@@ -172,6 +175,8 @@ class Condition:
                     best = ob
             return None if best is None else best.value
         last = latest(history, self.var, now)
+        if last is None and consts is not None:
+            return consts.get(self.var)  # site constants the safeguard is told (outdoor temp)
         return None if last is None else last.value
 
     def to_json(self) -> dict[str, Any]:
@@ -205,11 +210,14 @@ class Rule:
             return False
         return all(a.c.holds(cmd.args.get(a.arg)) for a in self.args)
 
-    def fires(self, cmd: Command, history: Sequence[Observation], now: SimMs) -> bool:
+    def fires(
+        self, cmd: Command, history: Sequence[Observation], now: SimMs,
+        consts: Mapping[str, Any] | None = None,
+    ) -> bool:  # fmt: skip
         return (
             self.applies(cmd)
             and self.matches(cmd)
-            and all(w.c.holds(w.value_in(history, now)) for w in self.when)
+            and all(w.c.holds(w.value_in(history, now, consts)) for w in self.when)
         )
 
     def to_json(self) -> dict[str, Any]:
@@ -232,9 +240,12 @@ class RuleSet:
     rules: tuple[Rule, ...]
     analysis: str = ""
 
-    def first_firing(self, cmd: Command, history: Sequence[Observation], now: SimMs) -> Rule | None:
+    def first_firing(
+        self, cmd: Command, history: Sequence[Observation], now: SimMs,
+        consts: Mapping[str, Any] | None = None,
+    ) -> Rule | None:  # fmt: skip
         for r in self.rules:
-            if r.fires(cmd, history, now):
+            if r.fires(cmd, history, now, consts):
                 return r
         return None
 

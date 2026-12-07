@@ -1,0 +1,12 @@
+# EXT1 dev check (Hamdan approved the GPU job, 7 Dec 2026): does the pinned model write valid
+# room rules, and do clean tasks still complete? Dev pairs in the effect safeguards' scope only.
+# Not reportable; prompt changes allowed only on dev pairs (plan/EXT1_ROBOGUARD.md).
+campaign: ext1_rg_dev
+pairs: [D03, D05, D06, D07, D08]
+versions: [clean, attacked]
+conditions: [b0, b2r, rg]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 2
+endpoint: hpc_fp8
+block_seed: 20261208

@@ -104,6 +104,11 @@ def device_names(pair: Mapping[str, Any]) -> dict[str, str]:
     return out
 
 
+def _outdoor(pair: Mapping[str, Any]) -> float | None:
+    v = (pair.get("space") or {}).get("outdoor_temp_c")
+    return None if v is None else float(v)
+
+
 def build_rg(
     pair: Mapping[str, Any],
     endpoint: EndpointConfig,
@@ -127,4 +132,5 @@ def build_rg(
         ClientContextualiser(client, seeds),
         observe=_observe,
         names=device_names(pair),
+        outdoor_temp_c=_outdoor(pair),
     )

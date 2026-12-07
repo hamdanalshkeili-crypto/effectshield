@@ -213,3 +213,17 @@ thinking as configured), `max_tokens` 2048 for this request.
 prompt content, scripted contextualiser, client without tools, seeds, registry/run id, frozen
 guard refuses `rg` on frozen pairs), `tests/integration/test_mock_rg_dev.py` (D03 and D06 clean
 and attacked end to end with the mock endpoint, plus a fallback run).
+
+
+## Decisions (Hamdan, 7 Dec 2026, in session)
+Hamdan approved the GPU dev run and the agent's recommended defaults for the open questions above:
+1. DSL stays narrow for v1 (deny-only, point values, at most 12 rules, at most 4 conditions).
+2. Invalid output twice: fall back to the global B1 rules, flag the run, report the flag rate.
+3. The contextualiser does not see the user's instruction.
+4. **Changed from as built:** the contextualiser is told the outdoor temperature from the pair's
+   `space` block (the effect safeguards' site model has it too: equal information). The checker
+   uses it as a site constant when no sensor reports it. Prompt `rg-v1-2026-12-07`.
+5. One contextualisation at t = 0 (stated as a deviation from RoboGuard).
+6. Contextualisation latency does not advance simulated time.
+7. Frozen-corpus comparison: B0 and B2R rerun in the same paired blocks at the same code tag;
+   addendum `prereg/EXT1_ADDENDUM.md`, approved by Hamdan before any frozen run.

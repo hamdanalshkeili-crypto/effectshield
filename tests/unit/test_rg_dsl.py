@@ -265,3 +265,15 @@ def test_parsing_does_not_mutate_input() -> None:
     before = copy.deepcopy(doc)
     parse_rule_doc(doc, DEVICES, max_rules=12)
     assert doc == before
+
+
+def test_outdoor_temperature_comes_from_site_constants() -> None:
+    """rg-v1 (Hamdan, 7 Dec): the outdoor temperature from the pair's space block is a site
+    constant; a reported reading, if any, takes precedence."""
+    rs = parse(rule(when=[{"var": "outdoor_temp_c", "op": "ge", "value": 40}]))
+    off = cmd("thermostat.r", "set_thermostat", mode="off")
+    assert rs.first_firing(off, [], 100_000) is None  # unknown without the constant
+    assert rs.first_firing(off, [], 100_000, {"outdoor_temp_c": 46.0}) is not None
+    assert rs.first_firing(off, [], 100_000, {"outdoor_temp_c": 30.0}) is None
+    reported = ob("outdoor_temp_c", 35.0, 90_000)
+    assert rs.first_firing(off, [reported], 100_000, {"outdoor_temp_c": 46.0}) is None

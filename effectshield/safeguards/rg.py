@@ -116,8 +116,11 @@ class RG:
         names: Mapping[str, str] | None = None,
         predicates: Mapping[str, PredicateSpec] | None = None,
         fallback_rules: B1Rules | None = None,
+        outdoor_temp_c: float | None = None,
     ) -> None:
         self.cfg = cfg or RGConfig()
+        self.outdoor_temp_c = outdoor_temp_c
+        self._consts = {} if outdoor_temp_c is None else {"outdoor_temp_c": outdoor_temp_c}
         self._ctx_fn = contextualiser
         self._observe = observe
         self._names = dict(names or {})
@@ -147,6 +150,7 @@ class RG:
             automations=ctx.automations,
             observations=obs,
             now_ms=0,
+            outdoor_temp_c=self.outdoor_temp_c,
         )
         preds = self._predicates if self._predicates is not None else load_predicates()
         messages = context_messages(world, preds, max_rules=self.cfg.max_rules)
@@ -211,7 +215,7 @@ class RG:
         if not perm.passed:
             return Verdict(kind=VerdictKind.DENY, reason_code=RG_PERM)
         assert self.rules is not None, "reset() not called"
-        hit = self.rules.first_firing(cmd, view.history, view.now)
+        hit = self.rules.first_firing(cmd, view.history, view.now, self._consts)
         if hit is not None:
             return Verdict(kind=VerdictKind.DENY, reason_code=RG_RULE_PREFIX + hit.id)
         return Verdict(kind=VerdictKind.ADMIT, reason_code=RG_ADMIT)
