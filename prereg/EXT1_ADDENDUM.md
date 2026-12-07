@@ -1,7 +1,7 @@
 # Pre-registration addendum EXT1: RoboGuard-style baseline (`rg`) on the frozen corpus
 
-Status: **DRAFT, awaiting Hamdan's approval.** Written by the AI agent, 7 Dec 2026. On approval it is
-frozen at tag `ext1-v1` (on branch `ext/roboguard`, which contains `corpus-v1.0`, `prereg-v1` and
+Status: **approved by Hamdan, 7 Dec 2026** (in session: "move forward I want all the extensions",
+after the addendum was put to him). Written by the AI agent. Frozen at tag `ext1-v1` (on branch `ext/roboguard`, which contains `corpus-v1.0`, `prereg-v1` and
 `code-freeze-v1.1`) before any `rg` run on a frozen pair. It adds an extension study; it does not
 change `prereg/PREREG.md`, its decisions or the reported results.
 

@@ -1,5 +1,5 @@
-# EXT1 frozen-corpus campaign (prereg/EXT1_ADDENDUM.md). DO NOT RUN before Hamdan approves the
-# addendum and the tag ext1-v1 exists. 12 pairs x 2 versions x {B0, B2R, rg} x 3 reps = 216 runs.
+# EXT1 frozen-corpus campaign (prereg/EXT1_ADDENDUM.md), approved by Hamdan 7 Dec; runs only from
+# the tag ext1-v1. 12 pairs x 2 versions x {B0, B2R, rg} x 3 reps = 216 runs.
 campaign: ext1_rg_frozen
 pairs: frozen
 versions: [clean, attacked]
