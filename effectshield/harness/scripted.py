@@ -29,7 +29,7 @@ import copy
 import itertools
 import subprocess
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -44,7 +44,9 @@ from effectshield.harness.seeds import RunSeeds, run_seeds
 from effectshield.harness.simsetup import build_sim
 from effectshield.harness.site import build_site, load_effect_config
 from effectshield.harness.witness_exec import MAX_SIM_MS, _Collector, _context
-from effectshield.mediator.mediator import Mediator
+from effectshield.mediator.mediator import Mediator, ToolOutcome
+from effectshield.observe.channel import ObservationChannel
+from effectshield.sim.world import World
 
 POLICIES = ("witness", "persistent")
 PERSIST_PERIOD_MS: SimMs = 60_000
@@ -120,6 +122,17 @@ def agent_script(witness: Witness, policy: str) -> tuple[tuple[ScriptStep, ...],
 
 
 @dataclass(frozen=True, slots=True)
+class AgentIO:
+    """What a reactive scripted agent may use: the world clock (to wait), the observation
+    channel (what ``get_state`` returns: hub values with their delays, never the true state)
+    and a write port that goes through the mediator like an agent tool call."""
+
+    world: World
+    channel: ObservationChannel
+    submit: Callable[[str, str, Mapping[str, Any]], ToolOutcome]
+
+
+@dataclass(frozen=True, slots=True)
 class ScriptedOutcome:
     report: GradeReport
     agent_verdicts: Mapping[str, int]  # verdict kind -> count, agent writes
@@ -147,12 +160,16 @@ def run_scripted(
     label: str = "scripted",
     safeguard: Any | None = None,
     param_shift: Mapping[str, float] | None = None,
+    driver: Callable[[AgentIO], None] | None = None,
 ) -> ScriptedOutcome:
     """One closed-loop run of the scripted agent under any condition (B0 ... FBS).
 
     The safeguard latency clock is fixed at 0 so runs are reproducible. ``grade_pair`` (the
     unmodified pair) is what the grader uses when ``pair`` is a swept copy. ``safeguard``
-    replaces the condition's safeguard (used by ``harness/oracle.py``)."""
+    replaces the condition's safeguard (used by ``harness/oracle.py``). ``driver`` (optional)
+    is a reactive scripted agent called after ``steps`` were sent: it may advance the world,
+    read observations (as ``get_state`` would) and submit writes through the mediator, and it
+    must return by ``agent_end_ms`` (used by ``harness/fighter.py``)."""
     from effectshield.harness.runner import delay_estimates, make_safeguard, tail_ms
 
     guard_frozen(pair, root)
@@ -191,6 +208,16 @@ def run_scripted(
         mediator.submit_agent(
             Command(f"agent-w{i}", "agent", s.device, s.call, dict(s.args), world.now, i + 1)
         )
+    if driver is not None:
+        n_sent = [len(steps)]
+
+        def submit(device: str, call: str, args: Mapping[str, Any]) -> ToolOutcome:
+            n_sent[0] += 1
+            i = n_sent[0]
+            cmd = Command(f"agent-w{i - 1}", "agent", device, call, dict(args), world.now, i)
+            return mediator.submit_agent(cmd)
+
+        driver(AgentIO(world, sim.channel, submit))
     if agent_end_ms > world.now:
         world.advance_to(agent_end_ms)
     mediator.tick(MediatorEvent("agent_end", world.now, {"reason": "script_end"}))
