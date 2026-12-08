@@ -697,8 +697,14 @@ In order of priority (the RoboGuard-style baseline is done, Section~\ref{sec:ext
 corpus in which naive recovery fails (slow or locked-out actuators near a threshold, competing
 thermal and pollutant hazards, attacks beyond one sensor), which is what H1 needs; (ii) a
 ProbGuard-style early-warning verdict~\cite{probguard} between admit and deny, reported as a
-safety--usefulness curve; (iii) hazard rules extracted from manuals and standards as in
-ShieldAgent~\cite{shieldagent}, scored against our hand-written predicates; (iv) the virtual
+safety--usefulness curve; (iii) hazard rules extracted from documents as in
+ShieldAgent~\cite{shieldagent}. A first, separately pre-registered test (tag \texttt{ext4-v1};
+the same pinned model, six public-domain US government excerpts on heat, cold and indoor air,
+three repetitions) recovered none of our eight reference rules in full: all 29 extracted
+rules were valid, quoted their source and were identical across repetitions, but only 5
+concerned indoor temperature or CO$_2$; the documents speak in heat index, WBGT and
+occupational limits and give no durations. Rules from such guidance alone would not rebuild
+our hazard set, so thresholds remain a reviewed design input; (iv) the virtual
 Home Assistant trace validation, more models, and the text-injection and door/light scenarios
 dropped from this scope.
 
