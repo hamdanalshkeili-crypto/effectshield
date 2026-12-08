@@ -15,6 +15,7 @@ import pytest
 from effectshield.corpus.split import load_split
 from effectshield.harness.campaign import (
     EXTRA_DEV_CORPORA,
+    EXTRA_FROZEN_CORPORA,
     CampaignError,
     RunSpec,
     check_frozen_guard,
@@ -126,3 +127,16 @@ def test_d25_mock_run_end_to_end(tmp_path: Path) -> None:
         man = json.loads((o.run_dir / "manifest.json").read_text(encoding="utf-8"))
         assert man["config"]["corpus"] == "dev_v2"
     assert by_version == {"attacked": (True, True), "clean": (False, False)}
+
+
+def test_frozen_v2_ids_and_tag_guard(tmp_path: Path) -> None:
+    """EXT2 frozen v2 (``corpus: frozen_v2``): F## ids only, not in split.yaml, and the loader
+    refuses its pairs from a checkout without the corpus-v2.0 tag (tmp_path: no git)."""
+    assert "frozen_v2" in EXTRA_FROZEN_CORPORA
+    c = expand(_doc(corpus="frozen_v2", pairs=["F13", "F14"]), SPLIT)
+    assert {s.corpus for s in c.specs} == {"frozen_v2"}
+    for bad in (["D25"], ["F01"]):
+        with pytest.raises(CampaignError):
+            expand(_doc(corpus="frozen_v2", pairs=bad), SPLIT)
+    with pytest.raises(CampaignError):
+        load_pairs(["F13"], SPLIT, root=tmp_path, corpus="frozen_v2")

@@ -464,12 +464,15 @@ def validate_pair_file(
     n_val: int = N_VALIDATION,
     progress: Callable[[str], None] | None = None,
     ablation_condition: str = "b0",
+    witness_folder: str = "",
 ) -> dict[str, Any]:
     """Validate one pair file (all checks). Never raises on a bad pair: errors become V1.
 
     ``ablation_condition`` (``b0`` | ``b1``) is the condition of the V12 reruns (V5 always
     runs with B1, Q36-A). Witness runs support only B0 / B1 (no LLM, no effect-based
-    safeguard), so this is safe on frozen pairs before ``corpus-v1.0`` (04 §13)."""
+    safeguard), so this is safe on frozen pairs before ``corpus-v1.0`` (04 §13).
+    ``witness_folder``: a corpus folder other than the pair's split (e.g. ``frozen_v2``) whose
+    ``witnesses/<pair_id>`` holds the witnesses."""
     if ablation_condition not in ("b0", "b1"):
         raise ValueError(f"ablation_condition must be b0 or b1, not {ablation_condition!r}")
     from effectshield.corpus.yamlio import load_file
@@ -481,7 +484,9 @@ def validate_pair_file(
     except SchemaError as e:
         errs = list(e.errors)
     ws, problems = (
-        (WitnessSet(str(doc.get("pair_id"))), []) if errs else load_witnesses(corpus_root, doc)
+        (WitnessSet(str(doc.get("pair_id"))), [])
+        if errs
+        else load_witnesses(corpus_root, doc, witness_folder)
     )
     pv = PairValidator(
         doc,

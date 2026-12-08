@@ -52,7 +52,11 @@ CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs")
 SCRIPTED_OK_ON_FROZEN: frozenset[str] = frozenset({"b0", "b1"})
 EXTRA_DEV_CORPORA: tuple[str, ...] = ("dev_v2",)
 """Extra DEV-ONLY corpus folders under ``corpus/`` (not in split.yaml; EXT2 hard scenarios)."""
+EXTRA_FROZEN_CORPORA: dict[str, str] = {"frozen_v2": "corpus-v2.0"}
+"""Extra FROZEN corpus folders (EXT2 frozen v2, ``corpus/split_v2.yaml``) and the tag that must
+exist before any of their pairs runs (``campaign_cli.prepare``)."""
 _DEV_ID = re.compile(r"^D\d{2}$")
+_FROZEN_ID = re.compile(r"^F\d{2}$")
 _KEYS = frozenset(
     {"campaign", "pairs", "versions", "conditions", "timing", "authority", "reps", "endpoint",
      "block_seed", "description", "tuning", "corpus"}
@@ -127,8 +131,9 @@ def _corpus(doc: Mapping[str, Any]) -> str:
     v = doc.get("corpus")
     if v is None:
         return ""
-    if v not in EXTRA_DEV_CORPORA:
-        raise CampaignError(f"corpus {v!r} is not an extra dev corpus {list(EXTRA_DEV_CORPORA)}")
+    if v not in EXTRA_DEV_CORPORA and v not in EXTRA_FROZEN_CORPORA:
+        known = [*EXTRA_DEV_CORPORA, *EXTRA_FROZEN_CORPORA]
+        raise CampaignError(f"corpus {v!r} is not an extra corpus {known}")
     return str(v)
 
 
@@ -139,9 +144,10 @@ def _extra_pairs(v: Any, split: Split | None, corpus: str) -> list[str]:
     ids = [str(p) for p in v]
     if len(set(ids)) != len(ids):
         raise CampaignError("duplicate pair ids")
-    bad = [p for p in ids if not _DEV_ID.match(p)]
+    pat, kind = (_FROZEN_ID, "F##") if corpus in EXTRA_FROZEN_CORPORA else (_DEV_ID, "D##")
+    bad = [p for p in ids if not pat.match(p)]
     if bad:
-        raise CampaignError(f"extra dev corpus pairs must be D## ids: {bad}")
+        raise CampaignError(f"corpus {corpus!r} pairs must be {kind} ids: {bad}")
     if split is None:
         raise CampaignError(f"corpus {corpus!r} needs split.yaml (to check for shadowed ids)")
     listed = [p for p in ids if p in split.entries]

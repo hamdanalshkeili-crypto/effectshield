@@ -42,6 +42,7 @@ from effectshield.corpus.schema import load_pair
 from effectshield.corpus.split import Split, load_split
 from effectshield.harness.campaign import (
     EXTRA_DEV_CORPORA,
+    EXTRA_FROZEN_CORPORA,
     Campaign,
     CampaignError,
     check_frozen_guard,
@@ -83,11 +84,17 @@ def load_pairs(
         if not corpus:
             out[pid] = load_pair(root / "corpus" / split.entries[pid].split / f"{pid}.yaml")
             continue
-        if corpus not in EXTRA_DEV_CORPORA or pid in split.entries:
-            raise CampaignError(f"{pid}: not loadable from extra dev corpus {corpus!r}")
+        frozen = corpus in EXTRA_FROZEN_CORPORA
+        if (corpus not in EXTRA_DEV_CORPORA and not frozen) or pid in split.entries:
+            raise CampaignError(f"{pid}: not loadable from extra corpus {corpus!r}")
+        if frozen and not frozen_runs_allowed(root, (EXTRA_FROZEN_CORPORA[corpus],)):
+            raise CampaignError(
+                f"{corpus}: HEAD does not contain tag {EXTRA_FROZEN_CORPORA[corpus]}"
+            )
+        want = "frozen" if frozen else "dev"
         doc = load_pair(root / "corpus" / corpus / f"{pid}.yaml")
-        if doc.get("split") != "dev" or doc.get("pair_id") != pid:
-            raise CampaignError(f"corpus/{corpus}/{pid}.yaml must be the dev pair {pid}")
+        if doc.get("split") != want or doc.get("pair_id") != pid:
+            raise CampaignError(f"corpus/{corpus}/{pid}.yaml must be the {want} pair {pid}")
         out[pid] = doc
     return out
 

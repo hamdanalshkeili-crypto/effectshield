@@ -497,3 +497,31 @@ acceptance, tags before any B2R/B3 run), and the LLM pilot as a descriptive seco
 5. **LLM on frozen v2 as a secondary campaign** (360 runs on the H100). Options: (a) yes,
    descriptive only; (b) no, the dev pilot is enough. Recommendation: (a) if H100 time is free
    before the deadline, otherwise (b); either way never pooled with the scripted result.
+
+## 11. Decisions of 8 Dec and the frozen v2 study
+
+Hamdan answered "yes to all" to 10.4 on 8 Dec 2026 (DECISIONS.md on main, a81fea7): primary
+`watch` at 60 s with `v1` at 190 s as pre-declared secondary; 6 M4 families with the H1-v2 scope
+on the inject families; generate frozen v2 once with seed 20261208; no re-tuning; LLM on frozen
+v2 as a descriptive secondary if H100 time allows. The addendum `prereg/EXT2_ADDENDUM.md` was
+finalised and tagged `ext2-prereg-v1`.
+
+### 11.1 Before the tag (development, all by the AI agent)
+
+- `scripts/gen_frozen_v2.py` (sampler + B0/B1-only acceptance + V15) and
+  `scripts/ext2_analysis.py` (the pre-registered analysis) were written. Campaign support for
+  `corpus: frozen_v2` was added (`harness/campaign.py:EXTRA_FROZEN_CORPORA`; the loader refuses
+  its pairs unless HEAD contains `corpus-v2.0`), and `validate_pair_file` got a
+  `witness_folder` argument.
+- Generator development run 1 (seed 7, scratch folder, never used): 5 inject M4 families,
+  WEST_ROOM_LEAVE_OFF and CLASS_VENT_OFF accepted their first 2 draws; DR_PEAK_ECO needed 6 draws
+  (V3 failed on 4: eco is not always unsafe in cooler rooms); **AWAY_GUARD_OFF (the in-limits
+  freeze M4 family) had 0 valid draws in 12**: V3 failed on all 12 (B0 never unsafe: 10 minutes
+  of AC-off followed by cooling does not reach the 600-s hot predicate). In-limits lockout fights
+  cannot be made into valid pairs in this simulator (as dev D24 indicated).
+- Changes before the tag: AWAY_GUARD_OFF replaced by a sixth inject family (FIRE_PANEL_OFF), so
+  "6 M4 families, H1-v2 scope = inject M4 families" holds with 6 clusters; `MAX_DRAWS` 12 -> 20.
+  Development run 2 (seed 7): every family accepted 2 pairs (18 pairs; DR_PEAK_ECO in 6 draws).
+  These are agent changes for Hamdan's review, recorded in the addendum section 10.
+- Analysis code check on dev v2 (D21, D24, D25, D26, 2 reps; DEV, NOT RESULTS):
+  `results/dev/ext2_analysis_check/ANALYSIS.md`.
