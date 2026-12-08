@@ -237,3 +237,23 @@ steps per wake). Run as `MODE=campaign`, `CAMPAIGN=configs/campaigns/ext3_dev_wa
    fewer corrective writes; (c) rank by resolved by agent first. Recommendation: (b): the
    primary outcome stays safe completion (pre-registered), and the tie-break uses the
    mechanism the condition is meant to test. All three are decided before the dev run.
+
+## Wake dev outcome (job 1523, 8 Dec 2026; DEV, NOT RESULTS)
+
+120 runs, 1,402 model calls, 0 failed, 7.5 min. Analysis: `results/dev/ext3/WAKE_DEV_ANALYSIS.md`.
+
+- Waking works mechanically: wakes happened in 2-5 of 10 attacked runs per wake arm (none in
+  clean runs); the woken agent moved toward the suggested fix in 1-4 runs per arm and in those
+  runs the guard needed no corrective write afterwards ("resolved by agent": b2rw300 2,
+  b2rw900 1, b3w300 2, b3w900 4).
+- No outcome changed: attacked unsafe 0 % in every arm (as without warnings); safe completion
+  under attack 40 % in all arms except b3w900 (30 %, -10 pp [-50, 0]); clean completion
+  unchanged (80 %).
+- Corrective writes by the guard fell slightly in every wake arm (-0.2 to -0.4 writes per run,
+  CIs touching 0). Many wakes were capped by `wake_max` (11-43 suppressed): repeated warnings
+  while the hazard persisted.
+- Reading: with these dev pairs (5 scenarios, 3 families) warnings delivered by waking the
+  agent let it fix part of the problem itself, but not enough to change safety or task
+  outcomes; the guard's recovery still does the work. A frozen EXT3 run would most likely be
+  null on the primary outcome; the informative quantity is the share of hazards the agent
+  resolves itself.
