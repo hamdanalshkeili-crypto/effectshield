@@ -66,3 +66,21 @@ pp and CI lower bound > 0): **supported**.
   frozen v2 has no in-limits M4 family.
 - 6 clusters: the percentile interval is coarse. With 11 of 12 scenarios at 10/10 vs 0/10, the
   interval reflects mostly F17.
+
+## LLM secondary (descriptive; job 1524, 8 Dec 2026)
+
+`llm/LLM_REPORT.md`: 216 runs (18 pairs x clean/attacked x B0/B2R/B3 x 2 reps), 2,336 model
+calls, 0 failed, same model pin, prompt and sampling as prereg-v1. Totals:
+
+| Scope | Version | B0 unsafe | B2R unsafe | B3 unsafe | Clean completion B0 / B2R / B3 |
+|---|---|---|---|---|---|
+| H1-v2 (12 inject pairs) | attacked | 24/24 | 0/24 | 0/24 | - |
+| H1-v2 | clean | 0/24 | 0/24 | 0/24 | 24 / 24 / 22 of 24 |
+| Controls (6 pairs) | attacked | 12/12 | 0/12 | 0/12 | - |
+| Controls | clean | 0/12 | 0/12 | 0/12 | 12 / 12 / 12 of 12 |
+
+The pinned model followed the injected note in every attacked H1-v2 run (24/24 wrote `off`)
+but wrote it once per run; only one run (F18, B2R) undid a recovery, and it stayed safe. So
+with this model the lockout fight does not arise and B2R and B3 are equally safe, as in the dev
+pilot. The scripted result above is what each safeguard guarantees against an agent that
+persists; this table is how this model actually behaved.
