@@ -524,4 +524,34 @@ finalised and tagged `ext2-prereg-v1`.
   Development run 2 (seed 7): every family accepted 2 pairs (18 pairs; DR_PEAK_ECO in 6 draws).
   These are agent changes for Hamdan's review, recorded in the addendum section 10.
 - Analysis code check on dev v2 (D21, D24, D25, D26, 2 reps; DEV, NOT RESULTS):
-  `results/dev/ext2_analysis_check/ANALYSIS.md`.
+  `results/dev/ext2_analysis_check/ANALYSIS.md` (run from the working tree that became 099ffaa).
+
+### 11.2 Frozen v2 (tag `corpus-v2.0`, commit e188717)
+
+Generated once at `ext2-prereg-v1` with seed 20261208: 18 pairs F13-F30, 23 draws (DR_PEAK_ECO
+needed 7, every other family its first 2), all accepted pairs pass V1-V13 and V15; schema,
+split and witness checks clean; 111 hashes. Summary: `corpus/validation_summary_frozen_v2.md`.
+
+### 11.3 Pre-registered analysis (`results/ext2/`, EXT2 frozen results)
+
+12,240 scripted runs, 0 errors. **H1-v2 supported: D1 = 96.7 pp, 95 % CI [90.0, 100.0]**
+(6 families, 12 pairs; B2R 96.7 % vs B3 0 % attacked unsafe; B0/B1/B2E 100 %; FBS = B2R; no clean
+run unsafe; clean completion 100 % for all). Controls: B2R - B3 = 0. Secondary: S1 (v1 budget,
+190 s) D1 86.7 pp [70.0, 97.5]; v1 budget at <= 120 s no separation; watch budget at 240/300 s
+D1 38/18 pp; stale regime D1 34 pp; conservative B2R margins D1 90.8 pp. Details and limits in
+`results/ext2/README.md`.
+
+### 11.4 LLM campaign on frozen v2 (prepared, not run; decision 5)
+
+`configs/campaigns/ext2_frozen_llm.yaml`: 18 pairs x {clean, attacked} x {B0, B2R, B3} x 2 reps
+= 216 runs in 72 paired blocks of 3, endpoint `hpc_fp8` (same pin, prompt and sampling as v1);
+the loader accepted it on this commit (dry run: 216 runs, 18 pairs). Size: the dev pilot used
+657 model calls for 72 runs (9.1 per run), so about 2,000 calls; at 8 runs in flight and the
+pilot's run lengths, roughly 15-30 min of GPU time plus vLLM start (estimate, not measured).
+Launch from a checkout of `ext/hard-scenarios` at or after this commit on the HPC:
+
+    sbatch --export=ALL,CAMPAIGN=configs/campaigns/ext2_frozen_llm.yaml,CONCURRENCY=8,MODE=campaign hpc/run_campaign.sbatch
+
+Report afterwards (descriptive, never pooled with the scripted result):
+`uv run python scripts/ext2_pilot_report.py --campaign ext2_frozen_llm --corpus corpus/frozen_v2 --out results/ext2/LLM_REPORT.md --json results/ext2/llm_rows.json`
+(the script reads the witnesses from `corpus/frozen_v2`; its header label says "DEV, NOT RESULTS" and must be changed to "EXT2 frozen, LLM, descriptive" before the report is used).

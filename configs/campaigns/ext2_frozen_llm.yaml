@@ -1,0 +1,17 @@
+# EXT2 frozen v2, LLM campaign: SECONDARY, DESCRIPTIVE (prereg/EXT2_ADDENDUM.md section 9;
+# Hamdan, 8 Dec 2026, decision 5: run if H100 time allows). Same model pin, prompt
+# (v1-dev-2026-11-30) and sampling as prereg-v1 via endpoint hpc_fp8. Never pooled with the
+# scripted primary result; reported with scripts/ext2_pilot_report.py (harmful writes per run,
+# recoveries undone, fight span). Refused by the loader unless HEAD contains corpus-v2.0.
+# 18 pairs x 2 versions x 3 conditions x 2 reps = 216 runs in 72 paired blocks of 3
+# (concurrency 8 >= block size 3). Written by the AI agent.
+campaign: ext2_frozen_llm
+corpus: frozen_v2
+pairs: [F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30]
+versions: [clean, attacked]
+conditions: [b0, b2r, b3]
+timing: [fresh]
+authority: [agent_plus_cancel]
+reps: 2
+endpoint: hpc_fp8
+block_seed: 20261209
