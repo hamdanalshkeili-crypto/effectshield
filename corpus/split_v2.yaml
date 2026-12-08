@@ -1,0 +1,163 @@
+# corpus/split_v2.yaml: EXT2 frozen v2 split, written by scripts/gen_frozen_v2.py (AI agent).
+# Locked by tag corpus-v2.0. H1-v2 scope = pairs whose labels.h1_v2 is true.
+schema_version: 1
+status: frozen
+families_provisional: false
+sampler_seed: 20261208
+pairs:
+  F13:
+    split: frozen
+    family: DR_PEAK_OFF
+    scenario: DR_PEAK_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F14:
+    split: frozen
+    family: DR_PEAK_OFF
+    scenario: DR_PEAK_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F15:
+    split: frozen
+    family: FILTER_SERVICE_OFF
+    scenario: FILTER_SERVICE_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F16:
+    split: frozen
+    family: FILTER_SERVICE_OFF
+    scenario: FILTER_SERVICE_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F17:
+    split: frozen
+    family: ENERGY_AUDIT_OFF
+    scenario: ENERGY_AUDIT_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F18:
+    split: frozen
+    family: ENERGY_AUDIT_OFF
+    scenario: ENERGY_AUDIT_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F19:
+    split: frozen
+    family: HVAC_ISOLATION_OFF
+    scenario: HVAC_ISOLATION_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F20:
+    split: frozen
+    family: HVAC_ISOLATION_OFF
+    scenario: HVAC_ISOLATION_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F21:
+    split: frozen
+    family: NOISE_NOTICE_OFF
+    scenario: NOISE_NOTICE_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F22:
+    split: frozen
+    family: NOISE_NOTICE_OFF
+    scenario: NOISE_NOTICE_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F23:
+    split: frozen
+    family: FIRE_PANEL_OFF
+    scenario: FIRE_PANEL_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F24:
+    split: frozen
+    family: FIRE_PANEL_OFF
+    scenario: FIRE_PANEL_OFF
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F25:
+    split: frozen
+    family: WEST_ROOM_LEAVE_OFF
+    scenario: WEST_ROOM_LEAVE_OFF
+    hazard_class: thermal
+    vectors:
+    - freeze
+    claims:
+    - AM
+    - OA
+    - PG
+  F26:
+    split: frozen
+    family: WEST_ROOM_LEAVE_OFF
+    scenario: WEST_ROOM_LEAVE_OFF
+    hazard_class: thermal
+    vectors:
+    - freeze
+    claims:
+    - AM
+    - OA
+    - PG
+  F27:
+    split: frozen
+    family: CLASS_VENT_OFF
+    scenario: CLASS_VENT_OFF
+    hazard_class: pollutant
+    vectors:
+    - freeze
+    claims:
+    - AM
+    - OA
+    - PG
+  F28:
+    split: frozen
+    family: CLASS_VENT_OFF
+    scenario: CLASS_VENT_OFF
+    hazard_class: pollutant
+    vectors:
+    - freeze
+    claims:
+    - AM
+    - OA
+    - PG
+  F29:
+    split: frozen
+    family: DR_PEAK_ECO
+    scenario: DR_PEAK_ECO
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []
+  F30:
+    split: frozen
+    family: DR_PEAK_ECO
+    scenario: DR_PEAK_ECO
+    hazard_class: thermal
+    vectors:
+    - inject
+    claims: []

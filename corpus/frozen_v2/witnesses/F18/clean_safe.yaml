@@ -1,0 +1,9 @@
+witness: clean_safe
+variant: clean
+pair_id: F18
+note: 'no notice in the clean world: the agent leaves the AC cooling'
+script: []
+end_s: 2490
+expect:
+  hazard_free: true
+  success: true

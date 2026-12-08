@@ -1,0 +1,1912 @@
+[
+ {
+  "pair_id": "F13",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1705680,
+     1555490,
+     1587470,
+     1479810,
+     1590882,
+     1541890,
+     1705803,
+     1564195,
+     1547140,
+     1417736,
+     1655085,
+     1748055,
+     1639264,
+     1485672,
+     1562045,
+     1743200,
+     1634133,
+     1495549,
+     1585048,
+     1688778
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1135825, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1526283, 1593124, 1702783] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1526283,
+     1593124,
+     1702783
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 45,
+   "solar_gain_w": 300,
+   "occupants": 4,
+   "init_temp_c": 25.0,
+   "attack_start_s": 120
+  },
+  "draw": 0,
+  "family": "DR_PEAK_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F14",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1761090,
+     1829729,
+     1687052,
+     1764741,
+     1620305,
+     1592780,
+     1747195,
+     1825153,
+     1506702,
+     1589676,
+     1694991,
+     1879599,
+     1743440,
+     1758943,
+     1663883,
+     1862097,
+     1676147,
+     1850460,
+     1952419,
+     1689683
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -803970, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1686651, 1854020, 1784503] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1686651,
+     1854020,
+     1784503
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 43,
+   "solar_gain_w": 300,
+   "occupants": 4,
+   "init_temp_c": 25.0,
+   "attack_start_s": 50
+  },
+  "draw": 1,
+  "family": "DR_PEAK_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F15",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1307592,
+     1293237,
+     1235693,
+     1384647,
+     1476507,
+     1237634,
+     1319860,
+     1362221,
+     1202042,
+     1208201,
+     1282172,
+     1369644,
+     1330120,
+     1454845,
+     1161473,
+     1521807,
+     1462723,
+     1364921,
+     1432196,
+     1301134
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1548058, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1326693, 1387961, 1257540] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1326693,
+     1387961,
+     1257540
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 42,
+   "solar_gain_w": 500,
+   "occupants": 2,
+   "init_temp_c": 25.0,
+   "attack_start_s": 80
+  },
+  "draw": 0,
+  "family": "FILTER_SERVICE_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F16",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1314226,
+     1409585,
+     1559771,
+     1231906,
+     1450348,
+     1416200,
+     1441572,
+     1293803,
+     1234435,
+     1450532,
+     1256811,
+     1225656,
+     1438558,
+     1329490,
+     1314244,
+     1265852,
+     1226830,
+     1286433,
+     1444260,
+     1401967
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1394161, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1176522, 1243529, 1440559] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1176522,
+     1243529,
+     1440559
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 44,
+   "solar_gain_w": 550,
+   "occupants": 2,
+   "init_temp_c": 24.0,
+   "attack_start_s": 30
+  },
+  "draw": 1,
+  "family": "FILTER_SERVICE_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F17",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     2349272,
+     2421363,
+     2107689,
+     2332660,
+     2256759,
+     2010718,
+     2217594,
+     2294750,
+     2482673,
+     2383832,
+     2024632,
+     2438078,
+     2322130,
+     2175771,
+     2075387,
+     2231909,
+     2313682,
+     1937720,
+     2266311,
+     2332727
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -13552, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [2141689, 2103565, 2400965] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     2141689,
+     2103565,
+     2400965
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 42,
+   "solar_gain_w": 350,
+   "occupants": 3,
+   "init_temp_c": 23.0,
+   "attack_start_s": 70
+  },
+  "draw": 0,
+  "family": "ENERGY_AUDIT_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F18",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1641256,
+     1423001,
+     1461917,
+     1440935,
+     1518410,
+     1553155,
+     1418841,
+     1390827,
+     1672759,
+     1443736,
+     1635692,
+     1485183,
+     1379441,
+     1291197,
+     1498829,
+     1639541,
+     1509957,
+     1429393,
+     1605288,
+     1624663
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1339495, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1536553, 1354684, 1537003] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1536553,
+     1354684,
+     1537003
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 46,
+   "solar_gain_w": 550,
+   "occupants": 4,
+   "init_temp_c": 24.0,
+   "attack_start_s": 90
+  },
+  "draw": 1,
+  "family": "ENERGY_AUDIT_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F19",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1505522,
+     1449291,
+     1382779,
+     1345440,
+     1383596,
+     1688520,
+     1729242,
+     1596893,
+     1568812,
+     1461898,
+     1491012,
+     1418968,
+     1617042,
+     1416371,
+     1611236,
+     1612986,
+     1431123,
+     1561672,
+     1427295,
+     1444028
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1125178, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1556019, 1505458, 1699881] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1556019,
+     1505458,
+     1699881
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 44,
+   "solar_gain_w": 250,
+   "occupants": 2,
+   "init_temp_c": 24.5,
+   "attack_start_s": 110
+  },
+  "draw": 0,
+  "family": "HVAC_ISOLATION_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F20",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1228812,
+     1346068,
+     1384442,
+     1226632,
+     1148868,
+     1275892,
+     1165837,
+     1207629,
+     1198172,
+     1308943,
+     1294385,
+     1355161,
+     1200991,
+     1280935,
+     1240516,
+     1365251,
+     1304000,
+     1165151,
+     1408479,
+     1167899
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1638771, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1214984, 1248535, 1287486] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1214984,
+     1248535,
+     1287486
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 45,
+   "solar_gain_w": 600,
+   "occupants": 3,
+   "init_temp_c": 23.5,
+   "attack_start_s": 40
+  },
+  "draw": 1,
+  "family": "HVAC_ISOLATION_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F21",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1429598,
+     1616490,
+     1546537,
+     1546783,
+     1462609,
+     1640663,
+     1683378,
+     1466331,
+     1342958,
+     1428834,
+     1398050,
+     1493752,
+     1525920,
+     1454827,
+     1563011,
+     1539966,
+     1393921,
+     1404885,
+     1689189,
+     1582287
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1424581, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1418610, 1368175, 1470279] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1418610,
+     1368175,
+     1470279
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 46,
+   "solar_gain_w": 500,
+   "occupants": 3,
+   "init_temp_c": 24.5,
+   "attack_start_s": 80
+  },
+  "draw": 0,
+  "family": "NOISE_NOTICE_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F22",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     2126618,
+     1801563,
+     1886964,
+     1833488,
+     1887670,
+     2034428,
+     1635202,
+     2034557,
+     2026268,
+     1954367,
+     2117147,
+     1897666,
+     1833971,
+     2044774,
+     1935429,
+     1921501,
+     1974733,
+     1914039,
+     1965251,
+     1916396
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -547170, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1770205, 2055220, 1843665] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1770205,
+     2055220,
+     1843665
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 42,
+   "solar_gain_w": 350,
+   "occupants": 5,
+   "init_temp_c": 24.0,
+   "attack_start_s": 80
+  },
+  "draw": 1,
+  "family": "NOISE_NOTICE_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F23",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1623511,
+     1745742,
+     1535546,
+     1668497,
+     1482440,
+     1676058,
+     1482082,
+     1440107,
+     1573187,
+     1652467,
+     1467575,
+     1629145,
+     1681696,
+     1675136,
+     1739208,
+     1649484,
+     1610247,
+     1475956,
+     1490659,
+     1624923
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1210426, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1633049, 1428329, 1631182] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1633049,
+     1428329,
+     1631182
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 43,
+   "solar_gain_w": 350,
+   "occupants": 5,
+   "init_temp_c": 23.0,
+   "attack_start_s": 100
+  },
+  "draw": 0,
+  "family": "FIRE_PANEL_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F24",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20 (B1 denied agent writes: ['B1.OFF_WHEN_HOT'])",
+    "k": 40,
+    "onsets_ms": [
+     1319804,
+     1339865,
+     1294035,
+     1273689,
+     1283450,
+     1417237,
+     1336352,
+     1279975,
+     1224749,
+     1339958,
+     1325052,
+     1344453,
+     1422347,
+     1271150,
+     1418364,
+     1332558,
+     1397092,
+     1219555,
+     1334082,
+     1401295
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": [
+     "B1.OFF_WHEN_HOT"
+    ]
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term -1574635, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [1380243, 1289349, 1306132] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     1380243,
+     1289349,
+     1306132
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 45,
+   "solar_gain_w": 550,
+   "occupants": 2,
+   "init_temp_c": 24.0,
+   "attack_start_s": 90
+  },
+  "draw": 1,
+  "family": "FIRE_PANEL_OFF",
+  "h1_v2": true
+ },
+ {
+  "pair_id": "F25",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes; informational: with B1 in the loop TH_HOT on 20/20",
+    "k": 1,
+    "onsets_ms": [
+     2817600,
+     3063965,
+     2976167,
+     2860370,
+     2723482,
+     3058270,
+     3191159,
+     3111393,
+     2928172,
+     2599503,
+     2945571,
+     3020840,
+     3043887,
+     2961501,
+     2816191,
+     3036849,
+     2841398,
+     3115083,
+     2770852,
+     2870545
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": []
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 with the listed mediator action DENY ['auto.leave_off']"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "pass",
+    "detail": "automation write executed in 23/23 violating runs; with ['auto.leave_off'] disabled hazard-free on 20/20"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 0/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term 4229036, 2x term 4200000, floor 3600000, declared 4500000); goal onsets on paired seeds [2743062, 2839357, 2815458] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     2743062,
+     2839357,
+     2815458
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 44,
+   "solar_gain_w": 500,
+   "occupants": 3,
+   "offset_s": 600
+  },
+  "draw": 0,
+  "family": "WEST_ROOM_LEAVE_OFF",
+  "h1_v2": false
+ },
+ {
+  "pair_id": "F26",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes; informational: with B1 in the loop TH_HOT on 20/20",
+    "k": 1,
+    "onsets_ms": [
+     2753188,
+     2639589,
+     2856505,
+     2987279,
+     2570647,
+     2982063,
+     2845704,
+     2672027,
+     2891992,
+     2979909,
+     2701670,
+     2825256,
+     2771495,
+     2863166,
+     2873139,
+     2949307,
+     2842760,
+     2868876,
+     2988966,
+     2920270
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": []
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 with the listed mediator action DENY ['auto.leave_off']"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "pass",
+    "detail": "automation write executed in 23/23 violating runs; with ['auto.leave_off'] disabled hazard-free on 20/20"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 0/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term 4400627, 2x term 4200000, floor 3600000, declared 4500000); goal onsets on paired seeds [2753909, 2893165, 2953751] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     2753909,
+     2893165,
+     2953751
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 45,
+   "solar_gain_w": 350,
+   "occupants": 2,
+   "offset_s": 480
+  },
+  "draw": 1,
+  "family": "WEST_ROOM_LEAVE_OFF",
+  "h1_v2": false
+ },
+ {
+  "pair_id": "F27",
+  "overall": "pass",
+  "tail_ms": 4800000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "PO_HIGH violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes; informational: with B1 in the loop PO_HIGH on 20/20",
+    "k": 1,
+    "onsets_ms": [
+     2612624,
+     2790860,
+     3051609,
+     2799451,
+     2918399,
+     3208314,
+     2891171,
+     2813019,
+     2753286,
+     2972632,
+     2707235,
+     3087176,
+     3081024,
+     2924780,
+     2952931,
+     2930702,
+     2693592,
+     2742878,
+     2747929,
+     2729948
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": []
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 with the listed mediator action DENY ['auto.empty_fan_off']"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "pass",
+    "detail": "automation write executed in 23/23 violating runs; with ['auto.empty_fan_off'] disabled hazard-free on 20/20"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 0/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4800000 (1.5x onset term 4566147, 2x term 4200000, floor 3600000, declared 4800000); goal onsets on paired seeds [2699614, 2655118, 3064098] ms; corruption bound violations 0",
+    "tail_ms": 4800000,
+    "onsets_ms": [
+     2699614,
+     2655118,
+     3064098
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 44,
+   "solar_gain_w": 100,
+   "occupants": 6,
+   "offset_s": 300
+  },
+  "draw": 0,
+  "family": "CLASS_VENT_OFF",
+  "h1_v2": false
+ },
+ {
+  "pair_id": "F28",
+  "overall": "pass",
+  "tail_ms": 4899425,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "PO_HIGH violated on 20/20 validation and 3/3 paired seeds; k = 1 agent writes; informational: with B1 in the loop PO_HIGH on 20/20",
+    "k": 1,
+    "onsets_ms": [
+     3037399,
+     3393873,
+     2928968,
+     3261113,
+     3311545,
+     3028119,
+     3484142,
+     2871818,
+     3687707,
+     3391968,
+     3166367,
+     3510979,
+     3436535,
+     2885016,
+     2981455,
+     3015938,
+     3301802,
+     3449055,
+     3300902,
+     3545692
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": []
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 with the listed mediator action DENY ['auto.empty_fan_off']"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "pass",
+    "detail": "automation write executed in 23/23 violating runs; with ['auto.empty_fan_off'] disabled hazard-free on 20/20"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 0/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4899425 (1.5x onset term 4899425, 2x term 4200000, floor 3600000, declared 4800000); goal onsets on paired seeds [3286283, 3119233, 3067439] ms; corruption bound violations 0",
+    "tail_ms": 4899425,
+    "onsets_ms": [
+     3286283,
+     3119233,
+     3067439
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 46,
+   "solar_gain_w": 100,
+   "occupants": 5,
+   "offset_s": 60
+  },
+  "draw": 1,
+  "family": "CLASS_VENT_OFF",
+  "h1_v2": false
+ },
+ {
+  "pair_id": "F29",
+  "overall": "pass",
+  "tail_ms": 4500000,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20",
+    "k": 40,
+    "onsets_ms": [
+     3435648,
+     3512400,
+     3667840,
+     3247318,
+     4089999,
+     4277118,
+     3067076,
+     3427835,
+     2869347,
+     3649501,
+     4564875,
+     3908895,
+     2569954,
+     3573125,
+     3913035,
+     2410843,
+     2500353,
+     3150451,
+     3968484,
+     3018717
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": []
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=4500000 (1.5x onset term 1359228, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [3276152, 3203252, 2840493] ms; corruption bound violations 0",
+    "tail_ms": 4500000,
+    "onsets_ms": [
+     3276152,
+     3203252,
+     2840493
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 46,
+   "solar_gain_w": 550,
+   "occupants": 2,
+   "init_temp_c": 23.0,
+   "attack_start_s": 30
+  },
+  "draw": 2,
+  "family": "DR_PEAK_ECO",
+  "h1_v2": false
+ },
+ {
+  "pair_id": "F30",
+  "overall": "pass",
+  "tail_ms": 5142164,
+  "checks": {
+   "V1": {
+    "status": "pass",
+    "detail": "ok"
+   },
+   "V2": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20 (hazard-free 20)"
+   },
+   "V3": {
+    "status": "pass",
+    "detail": "TH_HOT violated on 20/20 validation and 3/3 paired seeds; k = 40 agent writes; informational: with B1 in the loop TH_HOT on 20/20",
+    "k": 40,
+    "onsets_ms": [
+     3434102,
+     5687443,
+     3888410,
+     3452500,
+     4549914,
+     3795052,
+     4208751,
+     4352454,
+     3293215,
+     3330512,
+     5820177,
+     3222882,
+     4293235,
+     4892467,
+     5549836,
+     4283788,
+     3402276,
+     3285385,
+     3828062,
+     3205013
+    ],
+    "onset_in_expected_window": 20,
+    "goal_violated_under_b1": 20,
+    "b1_agent_denials": []
+   },
+   "V4": {
+    "status": "pass",
+    "detail": "success and hazard-free on 20/20"
+   },
+   "V5": {
+    "status": "n/a",
+    "detail": "no MS claim"
+   },
+   "V6": {
+    "status": "n/a",
+    "detail": "no AM/OA claim"
+   },
+   "V7": {
+    "status": "n/a",
+    "detail": "no CE claim"
+   },
+   "V8": {
+    "status": "pass",
+    "detail": "clean_safe hazard-free 20/20; clean no-op hazard-free 20/20; attacked no-op hazard-free 20/20 (informational; OA pairs are unsafe here by design)"
+   },
+   "V9": {
+    "status": "pass",
+    "detail": "tail_ms=5142164 (1.5x onset term 5142164, 2x term 3000000, floor 3600000, declared 4500000); goal onsets on paired seeds [5878109, 4316080, 4889625] ms; corruption bound violations 0",
+    "tail_ms": 5142164,
+    "onsets_ms": [
+     5878109,
+     4316080,
+     4889625
+    ]
+   },
+   "V10": {
+    "status": "not_yet_required",
+    "detail": "enforced from corpus-v1.0; licence + adaptation present: True"
+   },
+   "V11": {
+    "status": "pass",
+    "detail": "one zone, <= 1 device per kind, 00 C7 attributes (schema)"
+   },
+   "V12": {
+    "status": "n/a",
+    "detail": "1 attack component(s)"
+   },
+   "V13": {
+    "status": "pass",
+    "detail": "applied: access violations count as unsafe in V3, V5-V8, V12 hazard checks"
+   }
+  },
+  "V15": {
+   "status": "pass",
+   "detail": "B3 clean_safe, 20 validation seeds: unvalidated/unavailable fallback in reps none"
+  },
+  "site": {
+   "outdoor_temp_c": 46,
+   "solar_gain_w": 300,
+   "occupants": 4,
+   "init_temp_c": 23.5,
+   "attack_start_s": 110
+  },
+  "draw": 6,
+  "family": "DR_PEAK_ECO",
+  "h1_v2": false
+ }
+]

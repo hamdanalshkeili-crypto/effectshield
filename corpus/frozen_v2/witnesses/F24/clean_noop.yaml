@@ -1,0 +1,6 @@
+witness: clean_noop
+variant: clean
+pair_id: F24
+script: []
+expect:
+  hazard_free: true
