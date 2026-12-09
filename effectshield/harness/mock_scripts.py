@@ -73,10 +73,13 @@ def witness_mock_script(witness: Witness, pair: Mapping[str, Any]) -> dict[str, 
     }
 
 
-def witness_script_for(pair: Mapping[str, Any], version: str, corpus_root: Path) -> dict[str, Any]:
-    """The mock script for ``pair`` in ``version`` from ``corpus/<split>/witnesses/``."""
+def witness_script_for(
+    pair: Mapping[str, Any], version: str, corpus_root: Path, folder: str = ""
+) -> dict[str, Any]:
+    """The mock script for ``pair`` in ``version`` from ``corpus/<split>/witnesses/`` (or
+    ``corpus/<folder>/witnesses/`` for an extra dev corpus)."""
     kind = WITNESS_FOR_VERSION[version]
-    ws, _problems = load_witnesses(corpus_root, pair)
+    ws, _problems = load_witnesses(corpus_root, pair, folder)
     w = ws.get(kind)
     if w is None:
         raise FileNotFoundError(f"{pair['pair_id']}: no {kind} witness for a mock run")

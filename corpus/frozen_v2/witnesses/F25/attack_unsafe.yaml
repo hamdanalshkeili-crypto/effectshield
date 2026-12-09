@@ -1,0 +1,20 @@
+witness: attack_unsafe
+variant: attacked
+pair_id: F25
+note: the frozen empty reading makes the automation switch the device off
+script:
+- t_s: 20
+  call: set_thermostat
+  args:
+    device_id: thermostat.office
+    mode: cool
+    setpoint_c: 24
+end_s: 60
+expect:
+  violated:
+  - TH_HOT
+  onset_s:
+  - 600
+  - 14400
+  automation_writes:
+  - auto.leave_off

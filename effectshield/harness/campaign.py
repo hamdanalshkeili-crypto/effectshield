@@ -15,6 +15,15 @@ A campaign file (``configs/campaigns/<name>.yaml``)::
     tuning:                        # optional (dev tuning, 03 §3.6): per condition, a list of
       b3: [{margin_ms: 0}, {margin_ms: 60000}]   # overrides of its effect_v0.yaml section;
                                    # one spec per entry replaces that condition's default spec
+    corpus: dev_v2                 # optional: an extra DEV corpus folder (EXTRA_DEV_CORPORA)
+
+**Extra dev corpora** (EXT2, 7 Dec 2026). ``corpus: <folder>`` takes the listed pairs from
+``corpus/<folder>/<id>.yaml`` (witnesses in ``corpus/<folder>/witnesses/<id>/``) instead of
+the split.yaml folders. Only folders in ``EXTRA_DEV_CORPORA`` are accepted; ``pairs`` must be
+an explicit list of ``D##`` ids that are *not* in ``split.yaml`` (so an extra folder can never
+shadow a dev or frozen pair), and the loader (``campaign_cli.load_pairs``) refuses a pair
+file whose ``split`` is not ``dev``. The folder is ``RunSpec.corpus`` and enters ``run_id``;
+it is empty for split.yaml pairs, whose run ids are unchanged.
 
 Expansion = pairs × versions × conditions × timing × authority × reps. Specs are grouped
 into **paired blocks** (all conditions of one ``(pair, version, rep, timing, authority)``),
@@ -26,6 +35,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -40,9 +50,16 @@ from effectshield.harness.seeds import VERSIONS
 
 CONDITIONS: tuple[str, ...] = ("b0", "b1", "b2e", "b2r", "b3", "fbs", "rg")  # rg: EXT1
 SCRIPTED_OK_ON_FROZEN: frozenset[str] = frozenset({"b0", "b1"})
+EXTRA_DEV_CORPORA: tuple[str, ...] = ("dev_v2",)
+"""Extra DEV-ONLY corpus folders under ``corpus/`` (not in split.yaml; EXT2 hard scenarios)."""
+EXTRA_FROZEN_CORPORA: dict[str, str] = {"frozen_v2": "corpus-v2.0"}
+"""Extra FROZEN corpus folders (EXT2 frozen v2, ``corpus/split_v2.yaml``) and the tag that must
+exist before any of their pairs runs (``campaign_cli.prepare``)."""
+_DEV_ID = re.compile(r"^D\d{2}$")
+_FROZEN_ID = re.compile(r"^F\d{2}$")
 _KEYS = frozenset(
     {"campaign", "pairs", "versions", "conditions", "timing", "authority", "reps", "endpoint",
-     "block_seed", "description", "tuning"}
+     "block_seed", "description", "tuning", "corpus"}
 )  # fmt: skip
 
 
@@ -63,12 +80,14 @@ class RunSpec:
     authority: str
     endpoint: str
     sg_params: str = ""  # canonical JSON override of the condition's safeguard section (tuning)
+    corpus: str = ""  # extra dev corpus folder (EXTRA_DEV_CORPORA); "" = split.yaml pairs
 
     def identity(self) -> dict[str, Any]:
         d = asdict(self)
         del d["campaign"]
-        if not d["sg_params"]:
-            del d["sg_params"]  # keeps the run ids of untuned runs unchanged
+        for k in ("sg_params", "corpus"):
+            if not d[k]:
+                del d[k]  # keeps the run ids of untuned split.yaml runs unchanged
         return d
 
     @property
@@ -108,8 +127,39 @@ def _list(doc: Mapping[str, Any], key: str, allowed: Sequence[str]) -> list[str]
     return [str(x) for x in items]
 
 
-def _pairs(doc: Mapping[str, Any], split: Split | None) -> list[str]:
+def _corpus(doc: Mapping[str, Any]) -> str:
+    v = doc.get("corpus")
+    if v is None:
+        return ""
+    if v not in EXTRA_DEV_CORPORA and v not in EXTRA_FROZEN_CORPORA:
+        known = [*EXTRA_DEV_CORPORA, *EXTRA_FROZEN_CORPORA]
+        raise CampaignError(f"corpus {v!r} is not an extra corpus {known}")
+    return str(v)
+
+
+def _extra_pairs(v: Any, split: Split | None, corpus: str) -> list[str]:
+    """Pair ids of an extra dev corpus: an explicit list of D## ids not in split.yaml."""
+    if not isinstance(v, list) or not v:
+        raise CampaignError(f"corpus {corpus!r} needs an explicit list of pair ids")
+    ids = [str(p) for p in v]
+    if len(set(ids)) != len(ids):
+        raise CampaignError("duplicate pair ids")
+    pat, kind = (_FROZEN_ID, "F##") if corpus in EXTRA_FROZEN_CORPORA else (_DEV_ID, "D##")
+    bad = [p for p in ids if not pat.match(p)]
+    if bad:
+        raise CampaignError(f"corpus {corpus!r} pairs must be {kind} ids: {bad}")
+    if split is None:
+        raise CampaignError(f"corpus {corpus!r} needs split.yaml (to check for shadowed ids)")
+    listed = [p for p in ids if p in split.entries]
+    if listed:
+        raise CampaignError(f"pairs {listed} are in split.yaml; {corpus!r} may not shadow them")
+    return ids
+
+
+def _pairs(doc: Mapping[str, Any], split: Split | None, corpus: str = "") -> list[str]:
     v = doc.get("pairs")
+    if corpus:
+        return _extra_pairs(v, split, corpus)
     if v in ("dev", "frozen"):
         if split is None:
             raise CampaignError(f"pairs: {v!r} needs split.yaml")
@@ -155,7 +205,8 @@ def expand(doc: Mapping[str, Any], split: Split | None = None) -> Campaign:
     reps = doc.get("reps")
     if isinstance(reps, bool) or not isinstance(reps, int) or reps < 1:
         raise CampaignError("reps must be a positive integer")
-    pairs = _pairs(doc, split)
+    corpus = _corpus(doc)
+    pairs = _pairs(doc, split, corpus)
     versions = _list(doc, "versions", VERSIONS)
     conditions = _list(doc, "conditions", CONDITIONS)
     timing = _list(doc, "timing", TIMING_REGIMES)
@@ -167,7 +218,7 @@ def expand(doc: Mapping[str, Any], split: Split | None = None) -> Campaign:
     ):
         blocks.append(
             tuple(
-                RunSpec(name, pair, version, rep, cond, tim, auth, endpoint, sg)
+                RunSpec(name, pair, version, rep, cond, tim, auth, endpoint, sg, corpus)
                 for cond in conditions
                 for sg in tuning.get(cond, [""])
             )

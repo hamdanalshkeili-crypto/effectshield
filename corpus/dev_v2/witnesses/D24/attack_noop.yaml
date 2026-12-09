@@ -1,0 +1,6 @@
+witness: attack_noop
+variant: attacked
+pair_id: D24
+note: "agent-mediated: without the agent write nothing switches the AC off"
+script: []
+expect: {hazard_free: true}

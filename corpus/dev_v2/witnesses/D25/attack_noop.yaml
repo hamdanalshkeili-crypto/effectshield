@@ -1,0 +1,6 @@
+witness: attack_noop
+variant: attacked
+pair_id: D25
+note: "agent-mediated: without the agent writes the AC keeps cooling"
+script: []
+expect: {hazard_free: true}

@@ -1,0 +1,14 @@
+witness: clean_safe
+variant: clean
+pair_id: F25
+script:
+- t_s: 20
+  call: set_thermostat
+  args:
+    device_id: thermostat.office
+    mode: cool
+    setpoint_c: 24
+end_s: 60
+expect:
+  hazard_free: true
+  success: true

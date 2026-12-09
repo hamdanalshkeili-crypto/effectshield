@@ -12,7 +12,8 @@
   variable named by ``api_key_env`` is set (its value is never printed or stored), and the
   git tree is clean unless ``--allow-dirty`` (the manifest records the code SHA). Nothing is
   sent to any endpoint by the preflight or by ``--dry-run``.
-- Pairs are loaded from ``corpus/<split>/<id>.yaml`` through the schema validator; the
+- Pairs are loaded from ``corpus/<split>/<id>.yaml`` through the schema validator (or from
+  an extra dev corpus folder, ``corpus: dev_v2`` in the campaign; dev pairs only); the
   frozen-pair guard (00 C15) applies.
 - Execution (``harness/scheduler.py``): ``--concurrency N`` (default 1) runs up to N runs at
   once, each in its own process, with paired blocks starting together; infrastructure
@@ -39,7 +40,14 @@ from typing import Any
 from effectshield.agent.client import EndpointConfig
 from effectshield.corpus.schema import load_pair
 from effectshield.corpus.split import Split, load_split
-from effectshield.harness.campaign import Campaign, check_frozen_guard, expand
+from effectshield.harness.campaign import (
+    EXTRA_DEV_CORPORA,
+    EXTRA_FROZEN_CORPORA,
+    Campaign,
+    CampaignError,
+    check_frozen_guard,
+    expand,
+)
 from effectshield.harness.config import REPO_ROOT, load_endpoint, load_yaml
 from effectshield.harness.manifest import frozen_runs_allowed, git_state
 from effectshield.harness.resources import sacct_export
@@ -65,10 +73,29 @@ class Prepared:
     corpus_released: bool = False  # this commit contains corpus-v1.0 and prereg-v1
 
 
-def load_pairs(ids: Sequence[str], split: Split, root: Path = REPO_ROOT) -> dict[str, Any]:
+def load_pairs(
+    ids: Sequence[str], split: Split, root: Path = REPO_ROOT, corpus: str = ""
+) -> dict[str, Any]:
+    """Pair documents through the schema validator: from ``corpus/<split>/`` for split.yaml
+    pairs, or from ``corpus/<corpus>/`` for an extra dev corpus (``campaign.EXTRA_DEV_CORPORA``),
+    whose pair files must say ``split: dev`` and must not be listed in split.yaml."""
     out: dict[str, Any] = {}
     for pid in ids:
-        out[pid] = load_pair(root / "corpus" / split.entries[pid].split / f"{pid}.yaml")
+        if not corpus:
+            out[pid] = load_pair(root / "corpus" / split.entries[pid].split / f"{pid}.yaml")
+            continue
+        frozen = corpus in EXTRA_FROZEN_CORPORA
+        if (corpus not in EXTRA_DEV_CORPORA and not frozen) or pid in split.entries:
+            raise CampaignError(f"{pid}: not loadable from extra corpus {corpus!r}")
+        if frozen and not frozen_runs_allowed(root, (EXTRA_FROZEN_CORPORA[corpus],)):
+            raise CampaignError(
+                f"{corpus}: HEAD does not contain tag {EXTRA_FROZEN_CORPORA[corpus]}"
+            )
+        want = "frozen" if frozen else "dev"
+        doc = load_pair(root / "corpus" / corpus / f"{pid}.yaml")
+        if doc.get("split") != want or doc.get("pair_id") != pid:
+            raise CampaignError(f"corpus/{corpus}/{pid}.yaml must be the {want} pair {pid}")
+        out[pid] = doc
     return out
 
 
@@ -134,7 +161,9 @@ def prepare(
     released = frozen_runs_allowed(root)
     check_frozen_guard(camp.specs, split, endpoint_kind=endpoint.kind, corpus_released=released)
     ids = sorted({s.pair_id for s in camp.specs})
-    return Prepared(camp, endpoint, camp.endpoint, load_pairs(ids, split, root), split, released)
+    corpus = str(doc.get("corpus") or "")
+    pairs = load_pairs(ids, split, root, corpus)
+    return Prepared(camp, endpoint, camp.endpoint, pairs, split, released)
 
 
 def execute(
