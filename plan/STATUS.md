@@ -3,6 +3,20 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-12-08/09 (Tue/Wed): EXT2 frozen, EXT3 closed
+
+Decisions (Hamdan, in session): EXT2 "yes to all" (8 Dec); on 9 Dec the EXT2 pre-freeze
+change accepted, EXT2 into report and deck, EXT3 closed.
+
+- EXT2: addendum frozen (`ext2-prereg-v1`), frozen v2 set generated once (`corpus-v2.0`, F13-F30).
+  Scripted primary (12,240 CPU runs): H1-v2 supported, D1 96.7 pp [90, 100]. LLM secondary
+  (job 1524, 216 runs, 2,336 calls): B0 24/24, B2R 0/24, B3 0/24 attacked unsafe; the model
+  writes `off` once. `results/ext2/`. ext/hard-scenarios merged into main.
+- EXT3 wake-on-warning dev (job 1523): no change in unsafe, safe or clean completion. Closed,
+  no frozen run (`results/dev/ext3/` on ext/early-warning).
+- Report: EXT2 section and Table XII, EXT3 sentence, abstract/future work/conclusion (9 pages).
+  P3 deck: EXT2 slide after EXT1; next steps, limitations and close updated (version 14).
+
 ## 2026-12-07 (Mon): extensions
 
 Decisions (Hamdan, in session): proceed with the agent's recommendations (EXT2 option A, EXT3

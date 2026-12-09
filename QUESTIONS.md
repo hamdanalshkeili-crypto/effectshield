@@ -79,3 +79,5 @@ DEFAULT applies 48 h after Hamdan is asked, if Q31 is accepted.
 |---|---|---|
 | H1 | Where to push this repo? | ANSWERED 2026-10-04: private GitHub repo hamdanalshkeili-crypto/effectshield; invite members |
 | H2 | OK to send the batch-1 intro and questions to DavorProject? | ANSWERED: approved and sent 2026-10-04 16:37 |
+| EXT3-1..7 | Early-warning open questions (lead grid, prompt note, wake defaults, wake arms, lead selection, frozen comparison; listed on branch ext/early-warning) | CLOSED 2026-12-09: Hamdan closed EXT3 as a negative dev result, no frozen run (DECISIONS 2026-12-09) |
+| EXT2-pre | Accept the EXT2 pre-freeze change (family swap, MAX_DRAWS 20)? | ANSWERED 2026-12-09: yes (Hamdan) |
