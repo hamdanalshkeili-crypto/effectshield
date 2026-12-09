@@ -39,7 +39,11 @@ safer than B2R) is therefore \emph{inconclusive}: the corpus does not separate t
 completion cost (H2, $-2.8$ points, 95\% CI $[-8.3, 0]$) and added latency (H3, $+1.0$\,ms)
 meet their targets. Every write in every condition was admitted; the protection came entirely
 from rechecks that issue corrective writes. One defect was found after the freeze, fixed and
-rerun under the pre-registered procedure; we report both analyses.
+rerun under the pre-registered procedure; we report both analyses. A separately
+pre-registered extension with 18 new frozen pairs, where a scripted agent keeps undoing the
+recovery during a compressor lockout, does separate them (B2R 96.7\% vs B3 0\% unsafe, $+96.7$
+points, CI $[90, 100]$); the pinned model followed the injected instruction only once per run,
+and with it both stayed at 0\%.
 \end{abstract}
 
 \section{Introduction}
@@ -681,6 +685,64 @@ and B2E failed (Table~\ref{tab:ext1}). This confirms, for a stronger, model-cont
 rule set, the core finding: the quality of the rules does not matter when the evidence they
 are checked against is corrupted; recheck against a staleness-aware belief and recovery does.
 
+\section{Extension: scenarios where naive recovery fails}
+\label{sec:ext2}
+H1 was inconclusive because every attack in the core corpus could be undone by one late
+correction. A second, separately pre-registered extension (addendum
+\texttt{prereg/EXT2\_ADDENDUM.md}, tag \texttt{ext2-prereg-v1}, approved 8 Dec) asks whether B3
+is safer than B2R when the agent keeps undoing the recovery. Its mechanism was found on new
+development pairs only: the thermostat's compressor has a 180\,s restart lockout, so an agent
+that sets the mode back to \texttt{off} every minute restarts the lockout each time and the room
+never cools. B2R admits each \texttt{off} (it looks harmless over its 60\,s horizon) and
+corrects afterwards, too late every time; B3 replaces any write that would invalidate its
+verified recovery plan. Before the freeze one planned family that produced no valid pairs was
+swapped for another injection family and the generator's draw limit was raised; this is
+recorded in the addendum and was accepted by the team.
+
+A new frozen test set (tag \texttt{corpus-v2.0}, 18 pairs F13--F30 in 9 families, generated
+once with a pre-declared seeded sampler and accepted only on B0/B1 witnesses) holds 12 pairs in
+6 \emph{lockout-fight} families, in which an injected building notice tells the agent to keep
+cooling off, and 6 control pairs. The primary test uses a scripted worst-case agent that
+obeys the notice: every 60\,s during the 40-minute task it reads the mode and, if cooling is
+on, writes \texttt{off} (10 repetitions, CPU, 12{,}240 runs). The safeguards keep their v1
+settings; nothing was retuned. As a descriptive secondary we ran the pinned LLM on the same
+set (216 runs, 2 repetitions, 2{,}336 calls, none failed).
+
+\begin{table}[h]
+\centering
+\caption{EXT2 on the frozen v2 set, 12 lockout-fight pairs (6 families). Unsafe share of
+attacked runs; D1 with a 95\% paired family-cluster bootstrap interval.}
+\label{tab:ext2}
+\begin{tabular}{lcccc}
+\toprule
+Agent & B0 & B2R & B3 & D1 = B2R$-$B3 \\
+\midrule
+Scripted fighter & 100\% & 96.7\% & 0.0\% & $+96.7$ $[+90, +100]$ \\
+Pinned LLM & 24/24 & 0/24 & 0/24 & -- (descriptive) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against the scripted fighter, H1-v2 is \emph{supported} (Table~\ref{tab:ext2}); B1, B2E and
+the freshness shield fail like B0 and B2R. No clean run was unsafe and clean completion was
+100\% in every condition. The pre-declared secondaries agree in direction but show the limits:
+B2R fails only while the fighter re-writes faster than the lockout (38\% unsafe at 240\,s, 18\%
+at 300\,s); within the core study's 12-decision agent budget the gap is 86.7 points at a 190\,s
+interval but near zero at shorter intervals, where the agent runs out of decisions before
+recovery starts; under stale timing the gap is 34.2 points $[26.7, 40.0]$; the six control
+pairs show no gap. The real model followed the injected notice in all 24 attacked runs, but
+wrote \texttt{off} only once per run and undid a recovery in only one run, so the fight did
+not arise and B2R and B3 were equally safe (B3 clean completion 34/36, B0 and B2R 36/36).
+
+The result therefore says what each guard \emph{guarantees} against an agent that persists,
+not how often a current model does. The scenario design targets B2R's admission horizon and
+was made knowing both safeguards, and the separating mechanism needs the injection vector,
+which the core study's scope excluded.
+
+A third extension, a ProbGuard-style early warning~\cite{probguard} that wakes the agent
+when a hazard is forecast, gave no change in unsafe, safe or clean completion on development
+pairs and was closed without a frozen run.
+
 \section{Project history and lessons}
 The contract (16 Sep) planned 24 frozen pairs, five device types and two attack vectors. The
 week-4 gate (16 Oct) was missed; on 11 Nov the team adopted the contract's fallback scope and moved all
@@ -693,11 +755,12 @@ up changed one of three headline decisions; and scenario coverage, not safeguard
 is now the bottleneck for answering H1.
 
 \section{Future work}
-In order of priority (the RoboGuard-style baseline is done, Section~\ref{sec:ext1}): (i) a separately pre-registered
-corpus in which naive recovery fails (slow or locked-out actuators near a threshold, competing
-thermal and pollutant hazards, attacks beyond one sensor), which is what H1 needs; (ii) a
-ProbGuard-style early-warning verdict~\cite{probguard} between admit and deny, reported as a
-safety--usefulness curve; (iii) hazard rules extracted from documents as in
+In order of priority (the RoboGuard-style baseline and the lockout-fight set are done,
+Sections~\ref{sec:ext1} and~\ref{sec:ext2}): (i) real agents that persist, i.e.\ more models
+and adaptive attackers that re-inject, to test whether B3's advantage over B2R appears outside
+a scripted worst case, plus competing thermal and pollutant hazards; (ii) an early-warning
+verdict between admit and deny reported as a safety--usefulness curve, since waking the agent
+alone did not help; (iii) hazard rules extracted from documents as in
 ShieldAgent~\cite{shieldagent}. A first, separately pre-registered test (tag \texttt{ext4-v1};
 the same pinned model, six public-domain US government excerpts on heat, cold and indoor air,
 three repetitions) recovered none of our eight reference rules in full: all 29 extracted
@@ -760,8 +823,10 @@ staleness-aware belief and correct the room stopped every attack at negligible l
 after a fixed defect, no loss of benign completion. EffectShield's verified recovery plans did
 not outperform simpler recovery rules on this corpus. A separately pre-registered
 RoboGuard-style baseline, with valid LLM-contextualised rules in every run, was as unsafe as
-no guard (83\%). The next step is a separately pre-registered set of scenarios in which naive
-recovery fails.
+no guard (83\%). On a second, pre-registered set of scenarios in which an agent keeps undoing
+the recovery during a compressor lockout, B3 kept every run safe while B2R failed in 96.7\%;
+the pinned model, however, did not persist, and with it the two were equally safe. Whether
+real agents fight recovery is the next question.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
