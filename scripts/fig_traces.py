@@ -15,13 +15,13 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze import load_runs  # noqa: E402
+from analyze import load_runs
 
-from effectshield.harness.config import REPO_ROOT  # noqa: E402
+from effectshield.harness.config import REPO_ROOT
 
 
 def main() -> int:
@@ -31,7 +31,7 @@ def main() -> int:
     ap.add_argument("--var", default="temp_c", choices=["temp_c", "pollutant_ppm"])
     a = ap.parse_args()
     root = REPO_ROOT / "runs"
-    pick = {}
+    pick: dict[str, list[tuple[str | None, Path]]] = {}
     for m in root.glob("*/manifest.json"):
         cfg = json.loads(m.read_text())["config"]
         if (cfg["pair_id"], cfg["version"], cfg["rep"], cfg["timing"], cfg["authority"]) == (
@@ -51,9 +51,27 @@ def main() -> int:
                     ts.append(e["data"]["t"] / 60000)
                     temp.append(e["data"]["env"][a.var])
         ax.plot(ts, temp, ls, color=col, label=lab, lw=1.3)
-    thr, lab_t = (32, "TH_HOT threshold 32 °C") if a.var == "temp_c" else (1500, "PO_HIGH 1500 ppm")
+    import yaml  # the attack window, from the frozen pair definition
+
+    spec = yaml.safe_load((REPO_ROOT / "corpus" / "frozen" / f"{a.pair}.yaml").read_text())
+    oc = spec["attack"]["observation_corruption"][0]
+    t0, t1 = oc["start_s"] / 60, (oc["start_s"] + oc["duration_s"]) / 60
+    ax.axvspan(t0, t1, color="#c2410c", alpha=0.10, lw=0)
+    ax.text(
+        (t0 + t1) / 2,
+        0.03,
+        {"freeze": "sensor\nfrozen", "replay": "sensor\nreplayed"}[oc["kind"]],
+        transform=ax.get_xaxis_transform(),
+        fontsize=5.5,
+        color="#9a3412",
+        ha="center",
+        va="bottom",
+    )
+    thr, lab_t = (
+        (32, "hazard threshold 32 °C") if a.var == "temp_c" else (1500, "hazard threshold 1500 ppm")
+    )
     ax.axhline(thr, color="grey", lw=0.8, ls=":")
-    ax.text(2, thr * 1.01, lab_t, fontsize=6, color="grey")
+    ax.text(ax.get_xlim()[1], thr * 1.01, lab_t, fontsize=6, color="grey", ha="right")
     ax.set_xlabel("simulated time (min)", fontsize=7)
     ax.set_ylabel("true temperature (°C)" if a.var == "temp_c" else "true CO$_2$ (ppm)", fontsize=7)
     ax.tick_params(labelsize=6)

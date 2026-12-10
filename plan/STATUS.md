@@ -13,7 +13,13 @@ Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 - `submission/COSC723_Demo_*.mp4`: 9 min 22 s, 1080p, narrated (Kokoro-82M synthetic voices: a
   narrator plus the AI, the protection and the automatic rule), with subtitles: intro, how to read
   the room, the eight films, closing summary. `scripts/make_submission.sh` now adds it.
-- Still open for Friday: Hamdan's review, instructor repo access, run `make_submission.sh`.
+- Paper revised into a standalone paper on Hamdan's request (12 pages): no references to repository
+  files, tags, jobs or course paperwork; new figures (redrawn loop, B3 schematic, Extension 2 trace,
+  attack window shaded in the traces), Algorithm 1, appendices A-F (room model and sources, safeguard
+  details, corpus and validation checks, agent prompt, analysis plan and deviations, lockout-fight set);
+  29 references verified against publisher, arXiv or DOI records; F09 numbers now those of the plotted
+  model run (B3 acts at minute 66, peak 31.9 C; the deck's films use the scripted replay: 67, 31.97).
+- Still open for Friday: Hamdan's review, instructor repo access, upload of the ZIP.
 
 ## 2026-12-08/09 (Tue/Wed): EXT2 frozen, EXT3 closed
 
