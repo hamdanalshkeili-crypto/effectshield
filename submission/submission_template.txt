@@ -22,6 +22,7 @@ Contents of this ZIP
 - AI_USE.md                  AI-use record (also in the repository as AUTHORSHIP.md / AI_USE.md)
 
 Key tags in the bundle: corpus-v1.0, split-v1, prereg-v1, code-freeze-v1, code-freeze-v1.1.
+Extension tags: ext1-v1 (EXT1), ext2-prereg-v1 and corpus-v2.0 (EXT2 and its frozen set), ext4-v1 (EXT4).
 Final results: results/final/ (ANALYSIS.md, README.md, SECONDARY.md, REPRODUCTION.md);
 pre-registration and deviations: prereg/.
 
