@@ -1,0 +1,30 @@
+<section id="belief" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">The shared belief</p>
+<h2 class="r" style="--i:1">Assume every reading may be 10 minutes old</h2>
+</div>
+<div style="position:relative; width:1664px; height:460px">
+<svg aria-label="Schematic: after a reading freezes at 25 degrees, the guard's upper temperature bound keeps rising while the true temperature climbs; when the bound reaches 32 degrees a recheck starts recovery and the true temperature falls" style="position:absolute; left:0; top:0" width="1664" height="460" viewBox="0 0 1664 460">
+<path d="M100 20 V420 H1640" stroke="#ECE6DA" stroke-opacity="0.25" stroke-width="2" fill="none"/>
+<path d="M100 134 H1640" stroke="#FF7A45" stroke-width="2" stroke-dasharray="10 8" fill="none"/>
+<path d="M511 20 V420" stroke="#FF7A45" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="4 8" fill="none"/>
+<path d="M100 317 L511 317 L1291 134 L1291 351 L100 351 Z" fill="#5CC8FF" fill-opacity="0.16" stroke="none" opacity="1"><animate attributeName="opacity" from="0" to="1" dur="1.2s" begin="0.6s"/></path>
+<path d="M100 317 L511 317 L1291 134" stroke="#5CC8FF" stroke-width="4" fill="none" stroke-dasharray="1300" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="1300" to="0" dur="2.4s" begin="0.6s"/></path>
+<path d="M100 334 H1640" stroke="#ECE6DA" stroke-width="4" fill="none"/>
+<path d="M100 334 L511 334 L613 314 L716 294 L819 274 L921 254 L1024 234 L1127 214 L1229 194 L1291 183 L1332 180 L1383 183 L1435 191 L1537 220 L1640 249" stroke="#FF7A45" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>
+<path d="M1291 134 V420" stroke="#5CC8FF" stroke-width="2" stroke-dasharray="4 8" fill="none"/>
+<circle cx="1291" cy="134" r="11" fill="#5CC8FF"/>
+</svg>
+<p class="lab" style="position:absolute; left:112px; top:94px; width:120px; color:#FF7A45">32 °C</p>
+<p class="lab" style="position:absolute; left:523px; top:24px; width:260px; color:#FF7A45">reading freezes</p>
+<p class="lab f" style="position:absolute; left:560px; top:150px; width:560px; color:#5CC8FF; --d:1800ms">guard’s upper bound keeps rising</p>
+<p class="lab" style="position:absolute; left:112px; top:368px; width:520px">the reading, stuck at 25 °C</p>
+<p class="lab f" style="position:absolute; left:1250px; top:248px; width:380px; text-align:right; color:#FF7A45; --d:1200ms">true temperature (hidden)</p>
+<p class="lab f" style="position:absolute; left:1040px; top:40px; width:600px; text-align:right; color:#5CC8FF; --d:2600ms">bound hits 32 °C → a recheck<br>starts recovery</p>
+<p class="lab" style="position:absolute; left:100px; top:428px; width:200px">0</p>
+<p class="lab" style="position:absolute; left:1440px; top:428px; width:200px; text-align:right">30 min</p>
+</div>
+<p class="lede r" style="--i:2; width:1600px">B2E, B2R, B3 and FBS share one interval belief, widened by sensor noise, ±10% physics, maximum occupancy and the attacker’s 10-minute limit. A frozen reading cannot pin it down. Schematic, not data.</p>
+<p class="foot-l">EffectShield · KU COSC 723</p>
+<p class="foot-r"></p>
+</section>

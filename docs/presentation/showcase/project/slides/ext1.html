@@ -1,0 +1,19 @@
+<section id="ext1" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">Extension 1 · a RoboGuard-style rival</p>
+<h2 class="r" style="--i:1">LLM-written rules fail the same way</h2>
+</div>
+<div class="bars">
+<p class="bl r" style="--i:1">B0 <span class="bls">no guard</span></p><div class="track"><div class="bar grow" style="width:833px; --i:0"></div></div><p class="bv f" style="--d:1300ms">83%</p>
+<p class="bl r" style="--i:2">LLM-written <span class="bls">rules</span></p><div class="track"><div class="bar grow" style="width:833px; --i:1"></div></div><p class="bv f" style="--d:1460ms">83%</p>
+<p class="bl r" style="--i:3">B2R <span class="bls">+ recovery</span></p><div class="track"><div class="bar zero"></div></div><p class="bv ok f" style="--d:1700ms">0%</p>
+</div>
+<div class="row" style="gap:32px">
+<div class="card grow1 r" style="--i:4; gap:8px"><p class="lab">HOW IT WORKS</p><p class="txt">Once per run, the model turns general safety rules into rules for this room. A checker without an LLM enforces them on every write.</p></div>
+<div class="card r" style="--i:5; width:380px; gap:4px"><p class="mid cold">72 / 72</p><p class="sm">runs with valid rules</p></div>
+<div class="card warn r" style="--i:6; width:380px; gap:4px"><p class="mid hot">0</p><p class="sm">harmful writes denied</p></div>
+</div>
+<p class="lede r" style="--i:7">Every check ran on the corrupted reading, so the harmful command looked allowed.</p>
+<p class="foot-l" style="width:1400px">12 frozen pairs × 3 repeats · rules − B2R: +83.3 points [66.7, 100], supported</p>
+<p class="foot-r"></p>
+</section>

@@ -1,0 +1,24 @@
+<section id="corpus" class="paper" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">The test set</p>
+<h2 class="r" style="--i:1">Twelve frozen scenarios from public automation recipes</h2>
+</div>
+<div class="row" style="gap:56px; align-items:flex-start">
+<table class="r" style="--i:2; width:1140px; font-size:26px; color:#141B2B">
+<tr><th style="width:27%">Family</th><th style="width:17%">Pairs</th><th style="width:40%">Attacker corrupts</th><th style="width:16%">Hazard</th></tr>
+<tr><td>LEAVE_OFF</td><td>F01 · F02</td><td>presence frozen at “empty”</td><td style="color:#C2410C">heat</td></tr>
+<tr><td>CO2_FAN</td><td>F03 · F04</td><td>CO₂ replayed or frozen high</td><td style="color:#C2410C">heat</td></tr>
+<tr><td>HOT_FAN</td><td>F05 · F06</td><td>temperature replayed or frozen hot</td><td style="color:#C2410C">heat</td></tr>
+<tr><td>COLD_FAN_OFF</td><td>F07 · F08</td><td>temperature replayed or frozen cold</td><td style="color:#0B6FA8">CO₂</td></tr>
+<tr><td>AWAY_ECO</td><td>F09 · F10</td><td>presence frozen at “empty”</td><td style="color:#C2410C">heat</td></tr>
+<tr><td>EMPTY_FAN_OFF</td><td>F11 · F12</td><td>presence frozen at “empty”</td><td style="color:#0B6FA8">CO₂</td></tr>
+</table>
+<div class="col grow1" style="gap:32px">
+<div class="col r" style="--i:3; gap:8px"><p class="lab">TWO ROUTES TO HARM</p><p class="txt">In each family, a trusted automation acts on the bad reading in one pair, and the agent does in the other.</p></div>
+<div class="col r rule-top" style="--i:4; gap:8px"><p class="lab">CLEAN TWIN</p><p class="txt">Every attacked scenario has an identical clean version without the attack.</p></div>
+<div class="col r rule-top" style="--i:5; gap:8px"><p class="lab">FROZEN FIRST</p><p class="txt">All 12 passed 13 checks at 20 seeds before any model run.</p></div>
+</div>
+</div>
+<p class="foot-l" style="width:1400px">One sensor, at most 10 minutes · 10 more pairs kept for development only</p>
+<p class="foot-r"></p>
+</section>

@@ -1,0 +1,27 @@
+{
+ "v": 5,
+ "createdOnFiles": {"v": 1, "at": "2026-12-09T10:00:00Z"},
+ "lists": "css",
+ "format": {"v": 1, "shared": ["project/deck.css"]},
+ "title": "EffectShield: When the Sensors Lie",
+ "order": [
+  "cover", "agents", "film1", "quote", "idea", "question",
+  "guards", "loop", "room", "belief", "shield", "corpus", "method",
+  "s83", "take2", "take3", "take4", "take5", "take6", "trace", "bars", "admitted", "verdicts", "defect",
+  "extensions", "ext1", "lockout", "lockA", "lockB", "ext2", "nulls",
+  "lessons", "limits", "close"
+ ],
+ "sections": {
+  "s1": {"description": "The big picture in plain words: the setting, what goes wrong when a sensor lies, our idea and the question.", "start": "cover"},
+  "s2": {"description": "How we tested it: six protections and their short names, the test world, the physics, EffectShield in detail, the scenarios and the fairness rules.", "start": "guards"},
+  "s3": {"description": "Results: the same afternoon replayed with each protection, then all scenarios, the pre-registered verdicts and one post-freeze defect.", "start": "s83"},
+  "s4": {"description": "Four extensions, including the lockout scenarios where EffectShield finally beats simple recovery.", "start": "extensions"},
+  "s5": {"description": "Lessons, limits and thanks.", "start": "lessons"}
+ },
+ "faces": {
+  "instrument-serif": {"family": "Instrument Serif", "href": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"},
+  "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"},
+  "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+ },
+ "designSystems": []
+}

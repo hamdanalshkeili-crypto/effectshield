@@ -15,6 +15,9 @@ Contents of this ZIP
 - submission.txt             this file
 - EffectShield_Research_Contract.pdf
 - COSC723_P3_EffectShield_AlShkeili_Alremeithi_AlBokisha.pdf   final presentation slides
+- COSC723_Demo_EffectShield_AlShkeili_Alremeithi_AlBokisha.mp4  demo video (6.5 min, silent, subtitled):
+                             one attacked afternoon replayed with each protection, plus the
+                             Extension 2 lockout fight, drawn from the simulator's logged numbers
 - report/                    IEEE report: main.pdf and LaTeX source (main.tex, refs.bib, figures/)
 - AI_USE.md                  AI-use record (also in the repository as AUTHORSHIP.md / AI_USE.md)
 

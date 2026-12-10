@@ -3,6 +3,17 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-12-10 (Thu): final deck, its PDF and the demo video
+
+- Final deck "EffectShield: When the Sensors Lie" (34 slides, claude.ai Slides artifact), reworked
+  on Hamdan's feedback: hand-drawn films of the room (one per protection on F09, two for the EXT2
+  lockout fight on F13), plain-language opening, no timeline or roles, short names introduced on
+  slide 7. Source: `docs/presentation/showcase/`.
+- `submission/COSC723_P3_*.pdf`: 34-page vector PDF, films shown as stills that point to the video.
+- `submission/COSC723_Demo_*.mp4`: 6 min 33 s, 1080p, silent with subtitles: intro, how to read
+  the room, the eight films, closing table of verdicts. `scripts/make_submission.sh` now adds it.
+- Still open for Friday: Hamdan's review, instructor repo access, run `make_submission.sh`.
+
 ## 2026-12-08/09 (Tue/Wed): EXT2 frozen, EXT3 closed
 
 Decisions (Hamdan, in session): EXT2 "yes to all" (8 Dec); on 9 Dec the EXT2 pre-freeze

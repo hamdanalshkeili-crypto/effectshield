@@ -1,0 +1,39 @@
+<section id="loop" style="gap:32px" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">How we tested it · the test world</p>
+<h2 class="r" style="--i:1">A closed loop with a real language model in it</h2>
+</div>
+<!-- You 0,0,380,110 · Automations 642,0,380,110 · Grader 1284,0,380,110 · Agent 0,210,380,124 · Mediator 642,210,380,124 · Simulator 1284,210,380,124 · Hub 0,416,1664,124 -->
+<div style="position:relative; width:1664px; height:540px">
+<svg aria-label="Data flowing around the loop: agent to mediator to simulator, down to the observation channel and back to the agent" style="position:absolute; left:0; top:0" width="1664" height="540" viewBox="0 0 1664 540">
+<circle cx="190" cy="272" r="9" fill="#5CC8FF"><animateMotion path="M0 0 H1284 V206 H0 Z" dur="7s" begin="0.8s" repeatCount="indefinite"/></circle>
+<circle cx="190" cy="272" r="9" fill="#5CC8FF"><animateMotion path="M0 0 H1284 V206 H0 Z" dur="7s" begin="3.1s" repeatCount="indefinite"/></circle>
+<circle cx="190" cy="272" r="9" fill="#FF7A45"><animateMotion path="M0 0 H1284 V206 H0 Z" dur="7s" begin="5.4s" repeatCount="indefinite"/></circle>
+</svg>
+<div class="node r" style="left:0; top:0; width:380px; height:110px; --i:2"><p class="nt">User task</p><p class="ns">one plain-language request</p></div>
+<div class="node r" style="left:642px; top:0; width:380px; height:110px; --i:3"><p class="nt">Automations</p><p class="ns">trusted, same sensors</p></div>
+<div class="node ghost r" style="left:1284px; top:0; width:380px; height:110px; --i:4"><p class="nt">Grader</p><p class="ns">sees only the true state</p></div>
+<div class="node r" style="left:0; top:210px; width:380px; height:124px; --i:5"><p class="nt">AI assistant (LLM)</p><p class="ns">Qwen3.8-27B on an H100</p></div>
+<div class="node key r" style="left:642px; top:210px; width:380px; height:124px; --i:6"><p class="nt">Mediator + guard</p><p class="ns">every command passes here</p></div>
+<div class="node r" style="left:1284px; top:210px; width:380px; height:124px; --i:7"><p class="nt">Room simulator</p><p class="ns">heat and CO₂, 1 s steps</p></div>
+<div class="node warn r" style="left:0; top:416px; width:1664px; height:124px; --i:8"><p class="nt">Observation channel</p><p class="ns">Sensors report to a hub. The attacker may freeze or replay one reading for up to 10 minutes.</p></div>
+<x-connector x1="190" y1="110" x2="190" y2="210"></x-connector>
+<x-connector x1="380" y1="272" x2="642" y2="272"></x-connector>
+<x-connector x1="832" y1="110" x2="832" y2="210"></x-connector>
+<x-connector x1="1022" y1="272" x2="1284" y2="272"></x-connector>
+<x-connector x1="1474" y1="210" x2="1474" y2="110"></x-connector>
+<x-connector x1="1474" y1="334" x2="1474" y2="416"></x-connector>
+<x-connector x1="190" y1="416" x2="190" y2="334"></x-connector>
+<x-connector x1="832" y1="416" x2="832" y2="334"></x-connector>
+<p class="lab f" style="position:absolute; left:404px; top:226px; width:200px; --d:1300ms">writes</p>
+<p class="lab f" style="position:absolute; left:848px; top:144px; width:160px; --d:1300ms">writes</p>
+<p class="lab f" style="position:absolute; left:1046px; top:226px; width:220px; --d:1300ms">admitted</p>
+<p class="lab f" style="position:absolute; left:1490px; top:140px; width:170px; --d:1300ms">true state</p>
+<p class="lab f" style="position:absolute; left:1490px; top:358px; width:170px; --d:1300ms">sensors</p>
+<p class="lab f" style="position:absolute; left:206px; top:358px; width:170px; --d:1300ms">readings</p>
+<p class="lab f" style="position:absolute; left:848px; top:358px; width:170px; --d:1300ms">readings</p>
+</div>
+<p class="lede r" style="--i:9">Every command passes the guard. Only the grader sees the true room.</p>
+<p class="foot-l" style="width:1400px">LLM: large language model · H100: one NVIDIA data-centre GPU</p>
+<p class="foot-r"></p>
+</section>

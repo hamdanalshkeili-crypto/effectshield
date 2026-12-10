@@ -1,0 +1,25 @@
+<section id="defect" class="paper" data-transition="push">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">Integrity · after the freeze</p>
+<h2 class="r" style="--i:1">A defect found after the freeze, and how we handled it</h2>
+</div>
+<div class="row" style="gap:64px; align-items:flex-start">
+<div class="col grow1" style="gap:28px">
+<div class="col r" style="--i:2; gap:6px"><p class="serif40 hot">1 · A surprise</p><p class="sm">B3 refused three benign tasks. We investigated instead of calling it caution.</p></div>
+<div class="col r" style="--i:3; gap:6px"><p class="serif40 hot">2 · The cause</p><p class="sm">The site model added up every occupancy window instead of taking the most people present at once. Assumed occupancy doubled in 6 pairs, no fan setting could be proven safe, and B3 refused everything.</p></div>
+<div class="col r" style="--i:4; gap:6px"><p class="serif40 hot">3 · The fix</p><p class="sm">Fixed under the pre-registered procedure, tagged code-freeze-v1.1, and every affected block rerun in all conditions (522 runs). Both analyses are reported.</p></div>
+</div>
+<div class="col" style="width:760px; gap:24px">
+<table class="r" style="--i:5; font-size:26px; color:#141B2B">
+<tr><th style="width:44%">B3</th><th>Before fix</th><th>After fix</th></tr>
+<tr><td>Clean completion</td><td>75%</td><td style="color:#0B6FA8">100%</td></tr>
+<tr><td>H2 verdict</td><td>inconclusive</td><td style="color:#0B6FA8">supported</td></tr>
+<tr><td>Attacked unsafe</td><td>0%</td><td>0%</td></tr>
+<tr><td>Edge under attack</td><td>apparent</td><td>gone: an artefact</td></tr>
+</table>
+<div class="card key r" style="--i:6; gap:8px"><p class="lab cold">REPRODUCTION WITH NEW SEEDS</p><p class="txt">All three decisions hold. 215 of 216 same-seed reruns agree.</p></div>
+</div>
+</div>
+<p class="foot-l" style="width:1400px">Recorded in prereg/DEVIATIONS.md · the fix changed no safety result</p>
+<p class="foot-r"></p>
+</section>

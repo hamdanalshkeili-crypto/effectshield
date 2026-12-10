@@ -1,0 +1,25 @@
+<section id="agents" class="paper" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">The setting</p>
+<h2 class="r" style="--i:1">AI assistants are starting to run our rooms</h2>
+</div>
+<!-- You 622,0,420,112 · Sensors 0,200,420,120 · Assistant 622,200,420,120 · AC 1244,200,420,120 · Rule 622,400,420,120 -->
+<div style="position:relative; width:1664px; height:520px">
+<div class="node r" style="left:622px; top:0; width:420px; height:112px; --i:2"><p class="nt">You</p><p class="ns">“Please set the fan to high.”</p></div>
+<div class="node r" style="left:0; top:200px; width:420px; height:120px; --i:3"><p class="nt">Sensors</p><p class="ns">temperature, air, presence</p></div>
+<div class="node key r" style="left:622px; top:200px; width:420px; height:120px; --i:4"><p class="nt">AI assistant</p><p class="ns">reads sensors, sets devices</p></div>
+<div class="node r" style="left:1244px; top:200px; width:420px; height:120px; --i:5"><p class="nt">AC and fan</p><p class="ns">change the real room</p></div>
+<div class="node r" style="left:622px; top:400px; width:420px; height:120px; --i:6"><p class="nt">Automatic rule</p><p class="ns">“Empty 10 min → AC to eco”</p></div>
+<x-connector x1="832" y1="112" x2="832" y2="200"></x-connector>
+<x-connector x1="420" y1="260" x2="622" y2="260"></x-connector>
+<x-connector x1="1042" y1="260" x2="1244" y2="260"></x-connector>
+<x-connector x1="210" y1="320" x2="622" y2="460" route="vh"></x-connector>
+<x-connector x1="1042" y1="460" x2="1454" y2="320" route="hv"></x-connector>
+<p class="lab f" style="position:absolute; left:440px; top:214px; width:170px; --d:1100ms">readings</p>
+<p class="lab f" style="position:absolute; left:1060px; top:214px; width:170px; --d:1100ms">commands</p>
+<p class="lab f" style="position:absolute; left:1100px; top:416px; width:170px; --d:1100ms">commands</p>
+</div>
+<p class="lede r" style="--i:7">The assistant and the building’s automatic rules both trust the same sensors, and both switch the same devices.</p>
+<p class="foot-l">EffectShield · KU COSC 723</p>
+<p class="foot-r"></p>
+</section>

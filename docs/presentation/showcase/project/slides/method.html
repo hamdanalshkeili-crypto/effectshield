@@ -1,0 +1,25 @@
+<section id="method" class="paper" data-transition="push">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">How we tested it · keeping it fair</p>
+<h2 class="r" style="--i:1">Every rule was fixed before the final runs</h2>
+</div>
+<div class="row" style="gap:56px; align-items:flex-start">
+<div class="col r" style="--i:2; width:980px; gap:18px">
+<p class="txt"><b>Pre-registration:</b> before the final runs we locked the hypotheses, how each one is decided, the analysis code and every safeguard setting. The software refuses final runs from any other version.</p>
+<table style="font-size:24px; color:#141B2B">
+<tr><th style="width:22%">Hypothesis</th><th>Supported if</th></tr>
+<tr><td>H1 · Safety</td><td>B2R is unsafe under attack at least 10 points more often than B3, and the 95% interval excludes 0</td></tr>
+<tr><td>H2 · Cost</td><td>B3 completes clean tasks within 10 points of B0 (upper bound of the interval)</td></tr>
+<tr><td>H3 · Speed</td><td>B3 adds under 200 ms per decision (estimate and upper bound)</td></tr>
+</table>
+<p class="sm">Intervals: paired 95% cluster bootstrap over the 6 scenario families, 2,000 resamples. Every guard faces exactly the same seeds.</p>
+</div>
+<div class="col grow1" style="gap:24px">
+<div class="card r" style="--i:3; gap:4px; padding:24px 32px"><p class="mid">1,566</p><p class="sm">graded runs in the main study</p></div>
+<div class="card r" style="--i:4; gap:4px; padding:24px 32px"><p class="mid">10,386</p><p class="sm">model calls, none failed</p></div>
+<div class="card r" style="--i:5; gap:4px; padding:24px 32px"><p class="mid">≈45</p><p class="sm">GPU-minutes on one H100</p></div>
+</div>
+</div>
+<p class="foot-l">EffectShield · KU COSC 723</p>
+<p class="foot-r"></p>
+</section>

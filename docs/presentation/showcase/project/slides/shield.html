@@ -1,0 +1,38 @@
+<section id="shield" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow cool-eyebrow r" style="--i:0">EffectShield (B3)</p>
+<h2 class="r" style="--i:1">How EffectShield decides on a write</h2>
+</div>
+<div class="row" style="gap:64px; align-items:flex-start">
+<div style="position:relative; width:980px; height:520px">
+<svg aria-label="Schematic of B3's check: from now, the predicted upper temperature bound after the write rises. Without a fallback it crosses 32 degrees. A fallback at recheck 1 or at recheck 2 brings it back down; recheck 2 is the latest plan that still keeps it under the line, so B3 stores it." style="position:absolute; left:0; top:0" width="980" height="520" viewBox="0 0 980 520">
+<rect x="860" y="330" width="110" height="170" rx="10" fill="#5CC8FF" fill-opacity="0.10" stroke="#5CC8FF" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M60 20 V500 H970" stroke="#ECE6DA" stroke-opacity="0.25" stroke-width="2" fill="none"/>
+<path d="M60 120 H970" stroke="#FF7A45" stroke-width="2" stroke-dasharray="10 8" fill="none"/>
+<path d="M380 20 V500 M700 20 V500" stroke="#ECE6DA" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 8" fill="none"/>
+<rect x="50" y="300" width="20" height="80" rx="4" fill="#5CC8FF"/>
+<path d="M60 330 Q380 250 700 135 Q830 92 960 40" stroke="#FF7A45" stroke-width="4" stroke-dasharray="12 10" fill="none" opacity="1"><animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="0.5s"/></path>
+<path d="M60 330 Q220 290 380 241 Q470 214 560 250 Q700 320 960 390" stroke="#8E9AAF" stroke-width="3" fill="none" opacity="1"><animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="1.3s"/></path>
+<path d="M60 330 Q380 250 700 135 Q760 116 820 160 Q890 230 960 300" stroke="#5CC8FF" stroke-width="6" fill="none" stroke-dasharray="1100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="1100" to="0" dur="1.8s" begin="2.1s"/></path>
+<circle cx="700" cy="135" r="10" fill="#5CC8FF"/>
+</svg>
+<p class="lab" style="position:absolute; left:32px; top:504px; width:120px">now</p>
+<p class="lab" style="position:absolute; left:300px; top:504px; width:200px; text-align:center">recheck 1</p>
+<p class="lab" style="position:absolute; left:600px; top:504px; width:200px; text-align:center">recheck 2</p>
+<p class="lab" style="position:absolute; left:72px; top:80px; width:220px; color:#FF7A45">32 °C</p>
+<p class="lab f" style="position:absolute; left:700px; top:0; width:240px; color:#FF7A45; --d:600ms">no plan: unsafe</p>
+<p class="lab f" style="position:absolute; left:400px; top:336px; width:300px; color:#8E9AAF; --d:1400ms">fallback at recheck 1</p>
+<p class="lab f" style="position:absolute; left:300px; top:20px; width:380px; text-align:right; color:#5CC8FF; --d:3000ms">latest plan that still<br>verifies: stored →</p>
+<p class="lab f" style="position:absolute; left:846px; top:448px; width:130px; text-align:center; color:#5CC8FF; --d:3400ms">settled</p>
+<p class="lab" style="position:absolute; left:82px; top:350px; width:160px; color:#5CC8FF">belief</p>
+</div>
+<div class="col grow1" style="gap:28px">
+<div class="col r" style="--i:2; gap:6px"><p class="serif40 cold">1 · Predict</p><p class="sm">Roll the belief forward with every effect in flight, plus the new write.</p></div>
+<div class="col r" style="--i:3; gap:6px"><p class="serif40 cold">2 · Search</p><p class="sm">Wait, then one of four fallbacks (cool to 24 °C; fan high, medium, low or off) at one of the next two rechecks.</p></div>
+<div class="col r" style="--i:4; gap:6px"><p class="serif40 cold">3 · Admit or not</p><p class="sm">Admit only if some plan keeps every hazard false and settles the room safely for good. Otherwise clamp or deny.</p></div>
+<div class="col r" style="--i:5; gap:6px"><p class="serif40 cold">4 · Keep the plan</p><p class="sm">At each recheck, defer it if a later plan still verifies; otherwise run it.</p></div>
+</div>
+</div>
+<p class="foot-l" style="width:1400px">Schematic · admit w iff some recheck j ≤ 2 and fallback c make Safe ∧ Settled hold</p>
+<p class="foot-r"></p>
+</section>

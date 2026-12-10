@@ -1,0 +1,10 @@
+fonts/
+pages/
+segs/
+posters/
+ud/
+chk/
+index.json
+demo.mp4
+*.out
+*.log

@@ -1,0 +1,16 @@
+<section id="guards" class="paper" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">How we tested it · the contenders</p>
+<h2 class="r" style="--i:1">Six protections, and the short names we use from here on</h2>
+</div>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:32px">
+<div class="card r" style="--i:2; padding:28px 32px"><p class="tag mid">B0</p><p class="nt">No protection</p><p class="sm">Every command goes straight through.</p></div>
+<div class="card r" style="--i:3; padding:28px 32px"><p class="tag mid">B1</p><p class="nt">Fixed rules</p><p class="sm">Checks each command against simple rules on the current reading, e.g. no cooling off when hot.</p></div>
+<div class="card r" style="--i:4; padding:28px 32px"><p class="tag mid">B2E</p><p class="nt">Effect check</p><p class="sm">Allows a command only if no hazard can start in the next 60 s, for any room the readings allow.</p></div>
+<div class="card r" style="--i:5; padding:28px 32px"><p class="tag mid">B2R</p><p class="nt">Effect check + recovery rules</p><p class="sm">The effect check, plus a re-check every minute and fixed recovery steps: cool to 24 °C, fan high or off.</p></div>
+<div class="card key r" style="--i:6; padding:28px 32px"><p class="tag ok">B3</p><p class="nt">EffectShield</p><p class="sm">Allows a command only if a verified way back remains, and runs that plan at the last safe moment.</p></div>
+<div class="card r" style="--i:7; padding:28px 32px"><p class="tag mid">FBS</p><p class="nt">Freshness shield</p><p class="sm">Recovery rules, but a decision only counts while its newest reading is under 60 s old.</p></div>
+</div>
+<p class="foot-l" style="width:1400px">All six see the same readings and physics, with equal tuning budgets</p>
+<p class="foot-r"></p>
+</section>

@@ -37,7 +37,10 @@ don't review code"), which deviates from the proposal's "all members cross-revie
   R1-R4;
 - drafted the implementation plan (`plan/`), the pre-registration text (`prereg/`), the report
   (`report/main.tex`) and the slides (`docs/presentation/`), and the decision briefs put to the
-  team.
+  team;
+- made the final presentation (`docs/presentation/showcase/`): the deck, its hand-drawn films
+  (each one replays a logged simulator run with a scripted agent), the PDF export and the demo
+  video (`submission/`), from the scripts in that folder.
 
 **The students:**
 - designed the study (the proposal, `docs/EffectShield_Research_Contract.pdf`);

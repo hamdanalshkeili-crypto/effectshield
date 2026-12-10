@@ -46,3 +46,11 @@ Messages sent: 2026-10-04 16:37 intro + Q1-Q8. Gateway pushes new messages live 
 | 20:44 | Khalfan | "What are the current progress" | No work happened 8-9 Oct (session not running); applied Friday defaults; replied with honest status; resumed build |
 | 20:58 | (agent → group) | Honest progress reply to Khalfan posted (approved by Hamdan in gateway) | — |
 | (session) | — | Frozen-pair drafting stopped: a safety classifier withheld part of the agent's attack-content output; V5-with-B1 change done (528 tests); F01/F02 drafts kept outside the repo | Asked Hamdan who writes frozen attack content (Q45) |
+
+## 2026-12-09/10 (Hamdan, in session)
+
+| Date | Member | Said (summary) | Agent action |
+|---|---|---|---|
+| 9 Dec | Hamdan | Make a second, self-explanatory presentation the professor can run alone | Built the showcase deck (claude.ai Slides artifact) |
+| 9 Dec | Hamdan | (1) films of a real room instead of simulations, one per guard; (2) big ideas first, no jargon early; (3) no timeline or roles; (4) no abbreviations before they are introduced | Hand-drawn films from simulator numbers; plain opening; timeline and roles removed; codes introduced on slide 7 |
+| 10 Dec | Hamdan | Submit the presentation as PDF plus a video of the demo part | `submission/COSC723_P3_*.pdf` (34 pages) and `submission/COSC723_Demo_*.mp4` (6:33); both added to the ZIP script |

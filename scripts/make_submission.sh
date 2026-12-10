@@ -14,6 +14,7 @@ sed -e "s|@HEAD@|$HEAD|" -e "s|@ACCESS@|${1:?access statement}|" -e "s|@EVIDENCE
   submission/submission_template.txt > "$OUT/submission.txt"
 cp docs/EffectShield_Research_Contract.pdf "$OUT/"
 cp "submission/COSC723_P3_$NAME.pdf" "$OUT/"
+cp "submission/COSC723_Demo_$NAME.mp4" "$OUT/"
 cp report/main.pdf report/main.tex report/refs.bib "$OUT/report/"
 cp -r report/figures "$OUT/report/"
 cp AI_USE.md "$OUT/"
