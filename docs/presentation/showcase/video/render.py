@@ -16,12 +16,22 @@ def cfg(name):
     s = (FILM / f'cfg_{name}.js').read_text()
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 
+TFILE = V.parent / 'voice' / 'timing.json'          # voice-over timing (optional)
+TIMING = json.loads(TFILE.read_text()) if TFILE.exists() else {}
+
+def film_cfg(sid):
+    c = cfg(sid); t = TIMING.get(sid)
+    if t: c['K'], c['tt'], c['ho'] = t['K'], t['tt'], t['ho']
+    return c
+
 ENGINE = (FILM / 'engine.js').read_text()
 for a, b in [('HAND=\'"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive\'',
               'HAND=\'"Patrick Hand","Segoe Print","Bradley Hand",cursive\''),
              ('TY=\'"Courier New",Courier,monospace\'', 'TY=\'"Courier Prime","Courier New",monospace\''),
              ('SA=\'system-ui,-apple-system,"Segoe UI",Arial,sans-serif\'', 'SA=\'Inter,system-ui,sans-serif\''),
-             ('ang+=fs*16', 'ang+=fs*(window.__FD||16)')]:
+             ('ang+=fs*16', 'ang+=fs*(window.__FD||16)'),
+             ('TT=2.8,HO=5', 'TT=C.tt||2.8,HO=C.ho||5'),
+             ("if(t>2.3){x.fillStyle='rgba(23,22,27,'+((t-2.3)/.5)+')'", "if(t>TT-.5){x.fillStyle='rgba(23,22,27,'+((t-TT+.5)/.5)+')'")]:
     assert ENGINE.count(a) == 1, a
     ENGINE = ENGINE.replace(a, b)
 
@@ -88,7 +98,7 @@ def segs():
     return out
 
 def film_dur(c):
-    return 2.8 + c['K'][-1][0] + 5
+    return c.get('tt', 2.8) + c['K'][-1][0] + c.get('ho', 5)
 
 def page(s):
     film = s.get('cfg') or s.get('film')
@@ -101,7 +111,8 @@ def page(s):
             f'const SEG={json.dumps(s, ensure_ascii=False)};</script>')
     body = ''
     if film:
-        body = f'<script>const C={json.dumps(cfg(film), ensure_ascii=False)};</script><script>{ENGINE}</script>'
+        c = film_cfg(film) if s['kind'] == 'film' else cfg(film)
+        body = f'<script>const C={json.dumps(c, ensure_ascii=False)};</script><script>{ENGINE}</script>'
     return head + body + '<script src="/drv.js"></script></body></html>'
 
 PROCS, DONE, LOCK = {}, {}, threading.Lock()
@@ -138,8 +149,11 @@ def main():
     (V / 'pages').mkdir(exist_ok=True); (V / 'segs').mkdir(exist_ok=True); (V / 'posters').mkdir(exist_ok=True)
     t = 0.0; idx = []
     for s in S:
+        if s['kind'] != 'film' and s['id'] in TIMING:
+            s['dur'] = TIMING[s['id']]['dur']
+            if s['kind'] == 'read': s['mt'], s['tl'] = TIMING['read']['mt'], TIMING['read']['tl']
         (V / 'pages' / f"{s['id']}.html").write_text(page(s))
-        d = film_dur(cfg(s['cfg'])) if s['kind'] == 'film' else s['dur']
+        d = film_dur(film_cfg(s['cfg'])) if s['kind'] == 'film' else s['dur']
         idx.append(dict(id=s['id'], start=round(t, 2), dur=round(d, 2))); t += int(d * FPS) / FPS
     (V / 'index.json').write_text(json.dumps(idx, indent=1)); print('total', round(t, 1), 's')
     todo = [s['id'] for s in S if not want or s['id'] in want]

@@ -6,7 +6,7 @@ Made by the AI agent in Hamdan's session, 9-10 Dec 2026 (see `AI_USE.md`).
 | Output | File |
 |---|---|
 | Slides as PDF (films shown as stills) | `submission/COSC723_P3_EffectShield_AlShkeili_Alremeithi_AlBokisha.pdf` |
-| Demo video, 6 min 33 s, 1080p, silent with subtitles | `submission/COSC723_Demo_EffectShield_AlShkeili_Alremeithi_AlBokisha.mp4` |
+| Demo video, 9 min 22 s, 1080p, narrated (synthetic voices) with subtitles | `submission/COSC723_Demo_EffectShield_AlShkeili_Alremeithi_AlBokisha.mp4` |
 | Live deck (films play and loop) | private claude.ai Slides artifact, shared by Hamdan |
 
 ## What the films show
@@ -22,6 +22,21 @@ same commands.
 
 The time axis is compressed and not uniform (the map `K` in each config), so that quiet stretches
 pass quickly. Numbers on screen are not compressed.
+
+## Voice-over
+
+The narration and the characters' lines are synthetic speech from Kokoro-82M (open model,
+Apache-2.0, run locally on CPU; no text was sent to an outside service). Voices: `af_heart`
+narrator, `am_michael` AI assistant, `bf_emma` the protection, `bm_george` the automatic rule (the
+AI and the rule are band-limited to sound like small device speakers). The script is
+`voice/script.py`; lines spoken by a character repeat its on-screen speech bubble.
+
+The video is timed to the voice: each film's time map is stretched where a line needs more room
+(`voice/timing.py`), so every line starts at its simulated minute and ends before the next one.
+Each clip was transcribed with Whisper (`base.en`) and compared with the script
+(`voice/check.py`; transcripts in `voice/cues.json`). Three pronunciations were fixed that way
+("EffectShield", "Take A", one guard line); the remaining differences are transcription quirks
+such as "present sensor".
 
 ## Layout
 
@@ -47,6 +62,10 @@ Instrument Serif, JetBrains Mono; SIL Open Font License) are fetched once from G
 
     cd docs/presentation/showcase
     bash video/fetch_fonts.sh
+    # voice-over (separate venv: pip install -r voice/requirements.txt, torch from the CPU index)
+    <venv>/bin/python voice/synth.py        # writes voice/wav/*.wav and voice/cues.json
+    python3 voice/timing.py                 # writes voice/timing.json (read by video/render.py)
     python3 video/render.py                 # writes video/demo.mp4 and video/posters/*.png
+    <venv>/bin/python voice/mix.py video/demo.mp4 demo_voice.mp4 27   # adds the voice track
     for f in video/posters/*.png; do ffmpeg -v error -y -i "$f" -q:v 2 "${f%.png}.jpg"; done
     python3 pdf/build_pdf.py                # writes pdf/EffectShield_slides.pdf

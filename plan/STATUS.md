@@ -10,8 +10,9 @@ Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
   lockout fight on F13), plain-language opening, no timeline or roles, short names introduced on
   slide 7. Source: `docs/presentation/showcase/`.
 - `submission/COSC723_P3_*.pdf`: 34-page vector PDF, films shown as stills that point to the video.
-- `submission/COSC723_Demo_*.mp4`: 6 min 33 s, 1080p, silent with subtitles: intro, how to read
-  the room, the eight films, closing table of verdicts. `scripts/make_submission.sh` now adds it.
+- `submission/COSC723_Demo_*.mp4`: 9 min 22 s, 1080p, narrated (Kokoro-82M synthetic voices: a
+  narrator plus the AI, the protection and the automatic rule), with subtitles: intro, how to read
+  the room, the eight films, closing summary. `scripts/make_submission.sh` now adds it.
 - Still open for Friday: Hamdan's review, instructor repo access, run `make_submission.sh`.
 
 ## 2026-12-08/09 (Tue/Wed): EXT2 frozen, EXT3 closed

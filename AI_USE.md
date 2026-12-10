@@ -40,7 +40,8 @@ don't review code"), which deviates from the proposal's "all members cross-revie
   team;
 - made the final presentation (`docs/presentation/showcase/`): the deck, its hand-drawn films
   (each one replays a logged simulator run with a scripted agent), the PDF export and the demo
-  video (`submission/`), from the scripts in that folder.
+  video (`submission/`), from the scripts in that folder. The video's voice-over is synthetic speech
+  from the open Kokoro-82M model, written and timed by the agent.
 
 **The students:**
 - designed the study (the proposal, `docs/EffectShield_Research_Contract.pdf`);

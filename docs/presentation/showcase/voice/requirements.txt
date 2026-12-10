@@ -1,0 +1,8 @@
+espeakng-loader==0.2.4
+faster-whisper==1.2.1
+kokoro==0.9.4
+misaki==0.9.4
+numpy==2.5.5
+phonemizer-fork==3.3.2
+soundfile==0.14.0
+torch==2.15.0+cpu

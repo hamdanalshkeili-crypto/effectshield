@@ -59,11 +59,13 @@ function readRoom(t) {
   header('Before the films', 'How to read the room', '');
   const now = t * 1000 + 40000; stillFrame(S.m, now, true);
   o.drawImage(cv, 32, 196);
-  const k = 1856 / 1664, step = S.step, t0 = 0.9, cur = Math.floor((t - t0) / step);
+  const k = 1856 / 1664, n = S.marks.length;
+  const MT = S.mt || S.marks.map((_, i) => 0.9 + i * S.step), TL = S.tl || (0.9 + n * S.step);
+  let cur = -1; MT.forEach((m, i) => { if (t >= m) cur = i; });
   S.marks.forEach((mk, i) => {
-    if (t < t0 + i * step) return;
-    const X = 32 + mk[0] * k, Y = 196 + mk[1] * k, u = (t - t0 - i * step);
-    if (i === cur) {
+    if (t < MT[i]) return;
+    const X = 32 + mk[0] * k, Y = 196 + mk[1] * k, u = t - MT[i];
+    if (i === cur && t < TL) {
       const p = (u % 1.0), rad = 26 + p * 26;
       o.beginPath(); o.arc(X, Y, rad, 0, 6.2832); o.strokeStyle = 'rgba(255,122,69,' + (1 - p) + ')'; o.lineWidth = 4; o.stroke();
     }
@@ -71,15 +73,14 @@ function readRoom(t) {
     o.lineWidth = 3; o.strokeStyle = BG; o.stroke();
     T(String(i + 1), X, Y + 9, '600 26px ' + INTER, BG, 'center');
   });
-  const endT = t0 + S.marks.length * step;
-  if (t >= t0 && t < endT) {
-    const i = Math.min(cur, S.marks.length - 1), mk = S.marks[i], a = ease((t - t0 - i * step) / 0.35);
+  if (cur >= 0 && t < TL) {
+    const mk = S.marks[cur], a = ease((t - MT[cur]) / 0.35);
     o.save(); o.globalAlpha = a;
     o.beginPath(); o.arc(84, 1024, 22, 0, 6.2832); o.fillStyle = HEATc; o.fill();
-    T(String(i + 1), 84, 1033, '600 26px ' + INTER, BG, 'center');
+    T(String(cur + 1), 84, 1033, '600 26px ' + INTER, BG, 'center');
     T(mk[2], 124, 1035, '600 34px ' + INTER, FG); o.font = '600 34px ' + INTER; const w = o.measureText(mk[2]).width;
     T(mk[3], 124 + w + 18, 1035, '400 34px ' + INTER, MUTE); o.restore();
-  } else if (t >= endT) item(t, endT, () => T(S.last, 64, 1035, '400 32px ' + INTER, FG));
+  } else if (t >= TL) item(t, TL, () => T(S.last, 64, 1035, '400 32px ' + INTER, FG));
 }
 function takes(t) {
   item(t, 0.3, () => T(S.eb, 128, 190, '500 24px ' + MONO, HEATc, 'left', '4px'));
