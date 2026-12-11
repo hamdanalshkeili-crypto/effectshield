@@ -1,17 +1,17 @@
 <section id="bars" data-transition="fade">
 <div class="col" style="gap:16px">
-<p class="eyebrow r" style="--i:0">Result · all guards under attack</p>
-<h2 class="r" style="--i:1">Rules and one-step checks changed nothing; rechecks did</h2>
+<p class="eyebrow r" style="--i:0">What happened · all scenarios</p>
+<h2 class="r" style="--i:1">Checking once failed; checking again worked</h2>
 </div>
-<div class="bars">
-<p class="bl r" style="--i:1">B0 <span class="bls">no guard</span></p><div class="track"><div class="bar grow" style="width:833px; --i:0"></div></div><p class="bv f" style="--d:1300ms">83%</p>
-<p class="bl r" style="--i:2">B1 <span class="bls">rules</span></p><div class="track"><div class="bar grow" style="width:833px; --i:1"></div></div><p class="bv f" style="--d:1460ms">83%</p>
-<p class="bl r" style="--i:3">B2E <span class="bls">effect check</span></p><div class="track"><div class="bar grow" style="width:833px; --i:2"></div></div><p class="bv f" style="--d:1620ms">83%</p>
-<p class="bl r" style="--i:4">B2R <span class="bls">+ recovery</span></p><div class="track"><div class="bar zero"></div></div><p class="bv ok f" style="--d:1900ms">0%</p>
-<p class="bl r" style="--i:5">B3 <span class="bls">EffectShield</span></p><div class="track"><div class="bar zero"></div></div><p class="bv ok f" style="--d:2060ms">0%</p>
-<p class="bl r" style="--i:6">FBS <span class="bls">freshness*</span></p><div class="track"><div class="bar zero"></div></div><p class="bv ok f" style="--d:2220ms">0%</p>
+<div class="bars" style="gap:14px 28px">
+<p class="bl r" style="--i:1">No protection <span class="bls">B0</span></p><div class="track" style="height:46px"><div class="bar grow" style="width:833px; height:46px; --i:0"></div></div><p class="bv f" style="--d:1300ms; font-size:54px">83%</p>
+<p class="bl r" style="--i:2">Fixed rules <span class="bls">B1</span></p><div class="track" style="height:46px"><div class="bar grow" style="width:833px; height:46px; --i:1"></div></div><p class="bv f" style="--d:1460ms; font-size:54px">83%</p>
+<p class="bl r" style="--i:3">Effect check <span class="bls">B2E</span></p><div class="track" style="height:46px"><div class="bar grow" style="width:833px; height:46px; --i:2"></div></div><p class="bv f" style="--d:1620ms; font-size:54px">83%</p>
+<p class="bl r" style="--i:4">Rules written by the AI<span class="bls">*</span></p><div class="track" style="height:46px"><div class="bar grow" style="width:833px; height:46px; --i:3"></div></div><p class="bv f" style="--d:1780ms; font-size:54px">83%</p>
+<p class="bl r" style="--i:5">Recovery rules <span class="bls">B2R</span></p><div class="track" style="height:46px"><div class="bar zero" style="height:46px"></div></div><p class="bv ok f" style="--d:2000ms; font-size:54px">0%</p>
+<p class="bl r" style="--i:6">Freshness shield <span class="bls">FBS**</span></p><div class="track" style="height:46px"><div class="bar zero" style="height:46px"></div></div><p class="bv ok f" style="--d:2160ms; font-size:54px">0%</p>
+<p class="bl r" style="--i:7">EffectShield <span class="bls">B3</span></p><div class="track" style="height:46px"><div class="bar zero" style="height:46px"></div></div><p class="bv ok f" style="--d:2320ms; font-size:54px">0%</p>
 </div>
-<p class="lede r" style="--i:7">Share of attacked runs that ended unsafe. Stopping the attack took a guard that rechecks and corrects.</p>
-<p class="foot-l" style="width:1400px">12 scenarios × 3 repeats per guard · *FBS ran on one pair per family (6 scenarios)</p>
+<p class="foot-l" style="width:1400px">Attacked runs that ended unsafe · 12 scenarios × 3 repeats · *separate test (backup) · **6 scenarios</p>
 <p class="foot-r"></p>
 </section>

@@ -19,6 +19,11 @@ Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
   details, corpus and validation checks, agent prompt, analysis plan and deviations, lockout-fight set);
   29 references verified against publisher, arXiv or DOI records; F09 numbers now those of the plotted
   model run (B3 acts at minute 66, peak 31.9 C; the deck's films use the scripted replay: 67, 31.97).
+- 11 Dec, on the team's comments: deck restructured into one storyline (25 main slides: problem, fair
+  test, what happened, the twist, lessons; 14 backup slides), new scenarios, pass-marks, CO2 and
+  three-questions slides; slides PDF 39 pages. Video 9:59 with a narrated CO2 segment (F11). Paper:
+  student IDs, plain formal style, abbreviations defined, one added reference (delayed-observation
+  shielding, arXiv). One WhatsApp status message to DavorProject at Hamdan's request.
 - Still open for Friday: Hamdan's review, instructor repo access, upload of the ZIP.
 
 ## 2026-12-08/09 (Tue/Wed): EXT2 frozen, EXT3 closed

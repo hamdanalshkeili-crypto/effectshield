@@ -158,7 +158,8 @@ attack~\cite{cardenas2008,fawzi2014}, including attacks that replay earlier
 measurements~\cite{mo2009}. Runtime assurance architectures such as Simplex~\cite{simplex} switch to a
 verified fallback controller when the primary controller may leave a safe envelope; control barrier
 functions keep a system inside a safe set~\cite{ames2019}; and shielding admits an action only if a
-safety game remains winnable~\cite{shielding}, also under bounded perception error~\cite{ipomdp}.
+safety game remains winnable~\cite{shielding}, also under bounded perception error~\cite{ipomdp}
+and when observations and actions are delayed~\cite{delayshield}.
 Shraga et al.~\cite{toolate} show that a safeguard's approval can expire before the action executes,
 propose a freshness-bounded shield, and evaluate it mainly by relabelling recorded actions.
 EffectShield is not a new shielding algorithm. It adapts bounded shielding, with a horizon of two

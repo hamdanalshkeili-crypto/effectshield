@@ -76,10 +76,12 @@ def build():
             html, k = re.subn(r'(<p class="foot-l"[^>]*>)[^<]*(</p>)', lambda m: m.group(1) + foot[0].upper() + foot[1:] + m.group(2), html)
             assert k == 1, sid
         if sid == 'cover':
-            a = 'Self-running deck · press → or click to advance · 34 slides, about 20 min'
+            a = 'Self-running deck · press → or click to advance · 25 slides, about 15 min, then backup'
             assert a in html
-            html = html.replace(a, '34 slides · the films play in the demo video that comes with this PDF')
+            html = html.replace(a, '25 slides plus backup · the films play in the demo video that comes with this PDF')
         assert '<x-embed' not in html, sid
+        # print the end state: drop one-shot reveal animations (none of them freezes)
+        html = re.sub(r'<animate attributeName="(?:width|opacity|stroke-dashoffset)"[^>]*/>', '', html)
         page = (f'<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/video/fonts/fonts.css">'
                 f'<style>{base}</style><style>{css}</style>'
                 f'<style>body{{counter-reset: page {i - 1}}} .r,.f,.grow,.zoom,.n{{animation:none!important}}</style>'

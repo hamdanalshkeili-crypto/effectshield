@@ -1,0 +1,24 @@
+<section id="test" class="paper" data-transition="fade">
+<div class="col" style="gap:16px">
+<p class="eyebrow r" style="--i:0">A fair test · the scenarios</p>
+<h2 class="r" style="--i:1">Twelve everyday scenarios, each run with and without the lie</h2>
+</div>
+<div class="row" style="gap:56px; align-items:flex-start">
+<div class="r" style="--i:2; display:grid; grid-template-columns:430px 250px 250px; gap:10px 14px; align-items:center; font-size:25px; color:#141B2B">
+<p class="lab">EVERYDAY RECIPE</p><p class="lab">LIE ACTED ON BY<br>THE BUILDING’S RULE</p><p class="lab">LIE ACTED ON BY<br>THE AI ASSISTANT</p>
+<p>Room empty → AC off</p><p class="tag bad">F01 · heat</p><p class="tag bad">F02 · heat</p>
+<p>CO₂ high → fan to high</p><p class="tag bad">F03 · heat</p><p class="tag bad">F04 · heat</p>
+<p>Room hot → fan to high</p><p class="tag bad">F05 · heat</p><p class="tag bad">F06 · heat</p>
+<p>Room cold → fan off</p><p class="tag ok">F07 · CO₂</p><p class="tag ok">F08 · CO₂</p>
+<p>Everyone left → AC to eco</p><p class="tag bad">F09 · heat</p><p class="tag bad">F10 · heat</p>
+<p>Room empty → ventilation off</p><p class="tag ok">F11 · CO₂</p><p class="tag ok">F12 · CO₂</p>
+</div>
+<div class="col grow1 r" style="--i:3; gap:22px">
+<p class="txt"><b>6 recipes × 2 routes = 12 scenarios.</b> In one route the building’s own rule acts on the lie; in the other the AI was asked to check the sensor and act.</p>
+<p class="txt"><b>Each scenario is run twice:</b> clean, with honest sensors, and attacked, with one reading frozen or replayed for up to 10 minutes.</p>
+<p class="txt"><b>8 end in heat, 4 in stale air.</b> A real AI model drives every run; a grader sees the true room.</p>
+</div>
+</div>
+<p class="foot-l" style="width:1400px">Recipes from public IFTTT and Home Assistant automations · 1,566 graded runs</p>
+<p class="foot-r"></p>
+</section>

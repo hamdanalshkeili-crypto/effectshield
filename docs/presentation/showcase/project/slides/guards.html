@@ -1,16 +1,19 @@
 <section id="guards" class="paper" data-transition="fade">
 <div class="col" style="gap:16px">
-<p class="eyebrow r" style="--i:0">How we tested it · the contenders</p>
-<h2 class="r" style="--i:1">Six protections, and the short names we use from here on</h2>
+<p class="eyebrow r" style="--i:0">A fair test · the contenders</p>
+<h2 class="r" style="--i:1">Six protections, in three approaches</h2>
 </div>
-<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:32px">
-<div class="card r" style="--i:2; padding:28px 32px"><p class="tag mid">B0</p><p class="nt">No protection</p><p class="sm">Every command goes straight through.</p></div>
-<div class="card r" style="--i:3; padding:28px 32px"><p class="tag mid">B1</p><p class="nt">Fixed rules</p><p class="sm">Checks each command against simple rules on the current reading, e.g. no cooling off when hot.</p></div>
-<div class="card r" style="--i:4; padding:28px 32px"><p class="tag mid">B2E</p><p class="nt">Effect check</p><p class="sm">Allows a command only if no hazard can start in the next 60 s, for any room the readings allow.</p></div>
-<div class="card r" style="--i:5; padding:28px 32px"><p class="tag mid">B2R</p><p class="nt">Effect check + recovery rules</p><p class="sm">The effect check, plus a re-check every minute and fixed recovery steps: cool to 24 °C, fan high or off.</p></div>
-<div class="card key r" style="--i:6; padding:28px 32px"><p class="tag ok">B3</p><p class="nt">EffectShield</p><p class="sm">Allows a command only if a verified way back remains, and runs that plan at the last safe moment.</p></div>
-<div class="card r" style="--i:7; padding:28px 32px"><p class="tag mid">FBS</p><p class="nt">Freshness shield</p><p class="sm">Recovery rules, but a decision only counts while its newest reading is under 60 s old.</p></div>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:32px; align-items:stretch">
+<div class="card r" style="--i:2; gap:18px"><p class="lab">APPROACH 1</p><p class="serif40">Check each command once</p>
+<div class="col" style="gap:6px"><p class="nt">Fixed rules · B1</p><p class="sm">Simple rules on the current reading, e.g. never switch the cooling off when it is hot.</p></div>
+<div class="col" style="gap:6px"><p class="nt">Effect check · B2E</p><p class="sm">Allow a command only if nothing unsafe can happen in the next 60 seconds.</p></div></div>
+<div class="card r" style="--i:3; gap:18px"><p class="lab">APPROACH 2</p><p class="serif40">Check again every minute</p>
+<div class="col" style="gap:6px"><p class="nt">Recovery rules · B2R</p><p class="sm">The effect check, plus a fresh look every minute; if trouble is coming, cool the room.</p></div>
+<div class="col" style="gap:6px"><p class="nt">Freshness shield · FBS</p><p class="sm">Recovery rules, and a decision expires once its readings are more than 60 seconds old.</p></div></div>
+<div class="card key r" style="--i:4; gap:18px"><p class="lab">APPROACH 3 · OURS</p><p class="serif40 cold">Keep a way back</p>
+<div class="col" style="gap:6px"><p class="nt">EffectShield · B3</p><p class="sm">Allow a command only if a tested rescue plan still works afterwards, and use that plan at the last safe moment.</p></div></div>
 </div>
-<p class="foot-l" style="width:1400px">All six see the same readings and physics, with equal tuning budgets</p>
+<p class="lede r" style="--i:5; width:1500px">The baseline, <b>no protection (B0)</b>, lets every command through. The short name after each protection appears on the charts.</p>
+<p class="foot-l" style="width:1400px">All six see the same readings and the same physics, with the same tuning budget</p>
 <p class="foot-r"></p>
 </section>

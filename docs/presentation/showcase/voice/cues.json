@@ -160,6 +160,46 @@
   "wer": 0.33
  },
  {
+  "id": "co2_00",
+  "seg": "co2",
+  "kind": "card",
+  "voice": "N",
+  "text": "Four of the twelve scenarios are about stale air instead of heat.",
+  "dur": 3.466,
+  "heard": "Four of the 12 scenarios are about stale air instead of heat.",
+  "wer": 0.08
+ },
+ {
+  "id": "co2_01",
+  "seg": "co2",
+  "kind": "card",
+  "voice": "N",
+  "text": "In this boardroom, six people are in a meeting. A frozen empty reading makes an automation switch the ventilation off while they are back inside.",
+  "dur": 8.578,
+  "heard": "In this boardroom, six people are in a meeting. A frozen empty reading makes an automation switch the ventilation off while they are back inside.",
+  "wer": 0.0
+ },
+ {
+  "id": "co2_02",
+  "seg": "co2",
+  "kind": "card",
+  "voice": "N",
+  "text": "Without protection, carbon dioxide passes fifteen hundred parts per million at minute forty-six, and keeps rising.",
+  "dur": 7.019,
+  "heard": "Without protection, carbon dioxide passes 1500 parts per million at minute 46 and keeps rising.",
+  "wer": 0.24
+ },
+ {
+  "id": "co2_03",
+  "seg": "co2",
+  "kind": "card",
+  "voice": "N",
+  "text": "Recovery rules switch the fan back on at minute forty-three, so the air never reaches the line. EffectShield waits until minute fifty-three: the air stays above the line for ten minutes, still inside the fifteen-minute allowance.",
+  "dur": 13.678,
+  "heard": "Recovery rules switch the fan back on at minute 43, so the air never reaches the line. Effect shield weights until minute 53. The air stays above the line for 10 minutes, still inside the 15-minute allowance.",
+  "wer": 0.23
+ },
+ {
   "id": "ext_00",
   "seg": "ext",
   "kind": "card",

@@ -1,27 +1,97 @@
 {
  "v": 5,
- "createdOnFiles": {"v": 1, "at": "2026-12-09T10:00:00Z"},
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-09T10:00:00Z"
+ },
  "lists": "css",
- "format": {"v": 1, "shared": ["project/deck.css"]},
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
  "title": "EffectShield: When the Sensors Lie",
  "order": [
-  "cover", "agents", "film1", "quote", "idea", "question",
-  "guards", "loop", "room", "belief", "shield", "corpus", "method",
-  "s83", "take2", "take3", "take4", "take5", "take6", "trace", "bars", "admitted", "verdicts", "defect",
-  "extensions", "ext1", "lockout", "lockA", "lockB", "ext2", "nulls",
-  "lessons", "limits", "close"
+  "cover",
+  "agents",
+  "film1",
+  "quote",
+  "idea",
+  "question",
+  "guards",
+  "test",
+  "fair",
+  "s83",
+  "take2",
+  "take4",
+  "take6",
+  "trace",
+  "co2",
+  "bars",
+  "admitted",
+  "answers",
+  "lockout",
+  "lockA",
+  "lockB",
+  "ext2",
+  "lessons",
+  "limits",
+  "close",
+  "backup",
+  "loop",
+  "room",
+  "belief",
+  "shield",
+  "corpus",
+  "method",
+  "verdicts",
+  "take3",
+  "take5",
+  "defect",
+  "extensions",
+  "ext1",
+  "nulls"
  ],
  "sections": {
-  "s1": {"description": "The big picture in plain words: the setting, what goes wrong when a sensor lies, our idea and the question.", "start": "cover"},
-  "s2": {"description": "How we tested it: six protections and their short names, the test world, the physics, EffectShield in detail, the scenarios and the fairness rules.", "start": "guards"},
-  "s3": {"description": "Results: the same afternoon replayed with each protection, then all scenarios, the pre-registered verdicts and one post-freeze defect.", "start": "s83"},
-  "s4": {"description": "Four extensions, including the lockout scenarios where EffectShield finally beats simple recovery.", "start": "extensions"},
-  "s5": {"description": "Lessons, limits and thanks.", "start": "lessons"}
+  "s1": {
+   "description": "The problem in plain words: the setting, what goes wrong when a sensor lies, our idea and the three questions.",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "A fair test: six protections in three approaches, twelve everyday scenarios run with and without the lie, and pass marks fixed in advance.",
+   "start": "guards"
+  },
+  "s3": {
+   "description": "What happened: the lie works, checking once fails, checking again works, the same for stale air, and the answers to the three questions.",
+   "start": "s83"
+  },
+  "s4": {
+   "description": "The twist: an AI that keeps switching the AC off during a compressor lockout, where only EffectShield holds.",
+   "start": "lockout"
+  },
+  "s5": {
+   "description": "Lessons, limits and thanks.",
+   "start": "lessons"
+  },
+  "s6": {
+   "description": "Backup: the test world, physics, reasoning of the protections, scenarios in detail, exact hypotheses and verdicts, the other two films, a defect and the other extensions.",
+   "start": "backup"
+  }
  },
  "faces": {
-  "instrument-serif": {"family": "Instrument Serif", "href": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"},
-  "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"},
-  "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  "instrument-serif": {
+   "family": "Instrument Serif",
+   "href": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+  },
+  "jetbrains-mono": {
+   "family": "JetBrains Mono",
+   "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+  }
  },
  "designSystems": []
 }

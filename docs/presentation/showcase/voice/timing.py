@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FILM = HERE.parent / 'film'
-BASE = {'intro': 13, 'read': 17.5, 'takes': 12, 'ext': 13, 'outro': 16}
+BASE = {'intro': 13, 'read': 17.5, 'takes': 12, 'co2': 16, 'ext': 13, 'outro': 16}
 GAP, CARD_START, CARD_GAP, CARD_TAIL = 0.45, 0.8, 0.5, 1.6
 
 def cfg(name):

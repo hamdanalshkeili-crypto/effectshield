@@ -34,6 +34,16 @@ CARDS = {
         ('N', 'Now, the same afternoon, five more times. Same attack, a different protection each time.'),
         ('N', 'Fixed rules. An effect check. Recovery rules. A freshness shield. And EffectShield.'),
     ],
+    'co2': [
+        ('N', 'Four of the twelve scenarios are about stale air instead of heat.'),
+        ('N', 'In this boardroom, six people are in a meeting. A frozen empty reading makes an automation '
+              'switch the ventilation off while they are back inside.'),
+        ('N', 'Without protection, carbon dioxide passes fifteen hundred parts per million at minute '
+              'forty-six, and keeps rising.'),
+        ('N', 'Recovery rules switch the fan back on at minute forty-three, so the air never reaches the line. '
+              'EffectShield waits until minute fifty-three: the air stays above the line for ten minutes, '
+              'still inside the fifteen-minute allowance.'),
+    ],
     'ext': [
         ('N', 'Extension two. A harder fight.'),
         ('N', 'A fake notice in the air conditioner’s notes tells the AI to keep it off, '

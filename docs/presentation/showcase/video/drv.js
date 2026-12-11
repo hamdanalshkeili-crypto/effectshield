@@ -117,7 +117,44 @@ function outro(t) {
   item(t, 1.1 + 6 * 0.3, () => T(S.sep, 128, 330 + 6 * 70 + 4, '500 20px ' + MONO, HEATc, 'left', '3px'));
   item(t, 4.6, () => S.notes.forEach((s, i) => T(s, 128, 950 + i * 40, '400 26px ' + INTER, MUTE)));
 }
-const CARDS = { intro, read: readRoom, takes, ext, outro };
+function chart(t) {
+  header(S.eb, S.title, '');
+  const X0 = 210, X1 = 1800, Y0 = 880, Y1 = 250, xm = m => X0 + (X1 - X0) * m / S.xmax,
+    yv = v => Y0 - (Y0 - Y1) * (v - S.ymin) / (S.ymax - S.ymin);
+  o.fillStyle = 'rgba(255,122,69,0.12)'; o.fillRect(xm(S.fz[0]), Y1, xm(S.fz[1]) - xm(S.fz[0]), Y0 - Y1);
+  T('sensor frozen', (xm(S.fz[0]) + xm(S.fz[1])) / 2, Y0 - 16, '500 20px ' + INTER, HEATc, 'center');
+  o.strokeStyle = 'rgba(236,230,218,0.10)'; o.lineWidth = 2;
+  for (const v of S.yt) { o.beginPath(); o.moveTo(X0, yv(v)); o.lineTo(X1, yv(v)); o.stroke();
+    T(v.toLocaleString('en-US'), X0 - 18, yv(v) + 8, '400 22px ' + INTER, MUTE, 'right'); }
+  for (const m of S.xt) T(String(m), xm(m), Y0 + 38, '400 22px ' + INTER, MUTE, 'center');
+  T('simulated minutes', X1, Y0 + 72, '400 22px ' + INTER, MUTE, 'right');
+  T('true CO₂ (ppm)', X0 - 18, Y1 - 24, '500 22px ' + INTER, MUTE, 'right');
+  o.strokeStyle = 'rgba(236,230,218,0.35)'; o.beginPath(); o.moveTo(X0, Y0); o.lineTo(X1, Y0); o.stroke();
+  o.setLineDash([10, 9]); o.strokeStyle = HEATc; o.lineWidth = 2.5;
+  o.beginPath(); o.moveTo(X0, yv(S.thr)); o.lineTo(X1, yv(S.thr)); o.stroke(); o.setLineDash([]);
+  T(S.thrlab, X1, yv(S.thr) - 14, '500 22px ' + INTER, HEATc, 'right');
+  const u = Math.max(0, Math.min(1, (t - S.d0) / (S.d1 - S.d0))), mmax = S.xmax * u;
+  [...S.series].reverse().forEach(sr => {          // no-protection line drawn last, so its shared start shows
+    o.strokeStyle = sr.col; o.lineWidth = 5; o.lineJoin = 'round'; o.setLineDash(sr.dash ? [14, 10] : []);
+    o.beginPath(); let started = false;
+    for (const [m, v] of sr.pts) { if (m > mmax) break; const X = xm(m), Y = yv(v);
+      if (!started) { o.moveTo(X, Y); started = true; } else o.lineTo(X, Y); }
+    o.stroke(); o.setLineDash([]);
+  });
+  if (t >= S.dl) S.marks.forEach(mk => item(t, S.dl, () => {
+    const X = xm(mk[0]), Y = yv(mk[1]);
+    o.beginPath(); o.arc(X, Y, 9, 0, 6.2832); o.fillStyle = mk[3]; o.fill();
+    T(mk[2], X + (mk[4] || 18), Y + (mk[5] || 8), '500 22px ' + INTER, mk[3], mk[4] < 0 ? 'right' : 'left');
+  }));
+  let lx = X0;
+  S.series.forEach(sr => {
+    o.strokeStyle = sr.col; o.lineWidth = 5; o.setLineDash(sr.dash ? [14, 10] : []);
+    o.beginPath(); o.moveTo(lx, 1012); o.lineTo(lx + 56, 1012); o.stroke(); o.setLineDash([]);
+    T(sr.lab, lx + 72, 1020, '400 24px ' + INTER, FG); o.font = '400 24px ' + INTER;
+    lx += 72 + o.measureText(sr.lab).width + 64;
+  });
+}
+const CARDS = { intro, read: readRoom, takes, ext, outro, chart };
 
 // ---------- main loop ----------
 try {
