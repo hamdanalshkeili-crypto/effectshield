@@ -24,6 +24,10 @@ Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
   three-questions slides; slides PDF 39 pages. Video 9:59 with a narrated CO2 segment (F11). Paper:
   student IDs, plain formal style, abbreviations defined, one added reference (delayed-observation
   shielding, arXiv). One WhatsApp status message to DavorProject at Hamdan's request.
+- 11 Dec evening: requirements status page (`plan/status/`, generator `scripts/gen_requirements_status.py`)
+  updated to the final status (45 contract requirements + 12 added) and republished; its PDF added to
+  the ZIP (release r4). Newly listed shortfalls: unrecoverable states and search-cap hits not tabulated
+  for the final runs; review items R3 (B3 ablation) and R5 (replay gap) not run; resource record partial.
 - Still open for Friday: Hamdan's review, instructor repo access, upload of the ZIP.
 
 ## 2026-12-08/09 (Tue/Wed): EXT2 frozen, EXT3 closed

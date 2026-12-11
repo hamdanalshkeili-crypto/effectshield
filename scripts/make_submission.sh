@@ -13,6 +13,7 @@ HEAD=$(git rev-parse HEAD)
 sed -e "s|@HEAD@|$HEAD|" -e "s|@ACCESS@|${1:?access statement}|" -e "s|@EVIDENCE@|${2:-none}|" \
   submission/submission_template.txt > "$OUT/submission.txt"
 cp docs/EffectShield_Research_Contract.pdf "$OUT/"
+cp plan/status/EffectShield_Requirements_Status.pdf "$OUT/"
 cp "submission/COSC723_P3_$NAME.pdf" "$OUT/"
 cp "submission/COSC723_Demo_$NAME.mp4" "$OUT/"
 cp report/main.pdf report/main.tex report/refs.bib "$OUT/report/"

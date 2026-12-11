@@ -14,6 +14,8 @@ Contents of this ZIP
 - project.bundle             git bundle --all (full history, all branches and tags)
 - submission.txt             this file
 - EffectShield_Research_Contract.pdf
+- EffectShield_Requirements_Status.pdf   final status of the contract's 45 requirements (completed,
+                             changed, partly met, not done, dropped) and 12 requirements added later
 - COSC723_P3_EffectShield_AlShkeili_Alremeithi_AlBokisha.pdf   final presentation slides
 - COSC723_Demo_EffectShield_AlShkeili_Alremeithi_AlBokisha.mp4  demo video (9.5 min, narrated, subtitled):
                              one attacked afternoon replayed with each protection, plus the
