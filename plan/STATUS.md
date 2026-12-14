@@ -3,6 +3,12 @@
 Daily status of the build (written by the AI agent). Plan: `plan/IMPLEMENTATION_PLAN.md` §6.
 Interfaces: `plan/sections/00_interfaces.md` (wins on conflict).
 
+## 2026-12-14 (Mon): resubmission after the instructor's email
+- The instructor could not process the submission and asked for one ZIP per his instructions by 15:00 UAE.
+- History cleaned (phone numbers redacted, personal commit e-mail replaced by the GitHub noreply),
+  force-pushed; old releases r1-r4 deleted; repository made public for instructor access.
+- ZIP rebuilt from a fresh clone, files at the ZIP's top level; release r5.
+
 ## 2026-12-10 (Thu): final deck, its PDF and the demo video
 
 - Final deck "EffectShield: When the Sensors Lie" (34 slides, claude.ai Slides artifact), reworked

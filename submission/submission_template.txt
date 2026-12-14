@@ -34,4 +34,14 @@ the repository (gitignored). They are kept on the team's KU HPC storage and in t
 and are available from the team on request. results/final/ holds every number in the report;
 scripts/analyze.py reproduces them from runs/.
 
+Personal data and history
+Following the "no secrets / no personal data" rule, the history was rewritten on 14 Dec 2026
+(git filter-repo) before this bundle was made: three team phone numbers in early project
+records (DECISIONS.md, FEEDBACK.md, QUESTIONS.md, October 2026) were replaced by
+"[phone redacted]", and a personal e-mail address on the commits was replaced by the GitHub
+noreply address. Nothing else changed: every tag (prereg-v1, code-freeze-v1.1, ...) holds the
+same files as before apart from those redacted lines, so commit hashes differ from earlier
+copies while code, data and results do not. A scan of the full history found no API keys,
+passwords or tokens.
+
 Evidence package: @EVIDENCE@
